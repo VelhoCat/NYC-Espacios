@@ -1,0 +1,236 @@
+/* CONTENEDOR GENERAL */
+
+.catalogo {
+  min-height: 100vh;
+  background-color: #f5f7f9;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* ENCABEZADO */
+
+.encabezado-catalogo {
+  background-color: #0d304d;
+  color: white;
+  padding: 35px 8%;
+}
+
+.encabezado-catalogo h1 {
+  margin: 0 0 8px 0;
+  font-size: 30px;
+}
+
+.encabezado-catalogo p {
+  margin: 0;
+  color: #d6e2ec;
+}
+
+
+/* CONTENIDO */
+
+.contenido-catalogo {
+  display: flex;
+  gap: 25px;
+  max-width: 1200px;
+  margin: 30px auto;
+  padding: 0 20px;
+}
+
+
+/* PANEL DE FILTROS */
+
+.filtros {
+  width: 250px;
+  min-width: 250px;
+  background-color: white;
+  padding: 20px;
+  border: 1px solid #dcdcdc;
+  border-radius: 6px;
+  height: fit-content;
+}
+
+.filtros-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.filtros-titulo h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.btn-limpiar {
+  border: none;
+  background: none;
+  color: #536878;
+  cursor: pointer;
+}
+
+.btn-limpiar:hover {
+  text-decoration: underline;
+}
+
+
+/* CAMPOS DE FILTRO */
+
+.grupo-filtro {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+.grupo-filtro label {
+  font-weight: bold;
+  margin-bottom: 7px;
+  font-size: 14px;
+}
+
+.grupo-filtro select,
+.grupo-filtro input {
+  padding: 9px;
+  border: 1px solid #cfd5da;
+  border-radius: 4px;
+}
+
+
+/* RESULTADOS */
+
+.resultados {
+  flex: 1;
+}
+
+.resultados h2 {
+  margin-top: 0;
+}
+
+
+/* GRID DE TARJETAS */
+
+.lista-espacios {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+
+/* TARJETA */
+
+.tarjeta {
+  background-color: white;
+  border: 1px solid #dcdcdc;
+  border-radius: 6px;
+  overflow: hidden;
+  transition: 0.2s;
+}
+
+.tarjeta:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.10);
+}
+
+.tipo-espacio {
+  display: inline-block;
+  margin: 12px;
+  padding: 5px 9px;
+  background-color: #0d304d;
+  color: white;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.contenido-tarjeta {
+  padding: 0 15px 15px 15px;
+}
+
+.contenido-tarjeta h3 {
+  margin-top: 5px;
+  margin-bottom: 8px;
+  font-size: 19px;
+}
+
+.ubicacion {
+  color: #5d6870;
+  font-size: 14px;
+}
+
+.descripcion {
+  color: #555;
+  min-height: 55px;
+  line-height: 1.4;
+}
+
+
+/* DATOS */
+
+.datos {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #eeeeee;
+  padding-top: 12px;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+
+/* BOTÓN */
+
+.btn-detalle {
+  width: 100%;
+  margin-top: 15px;
+  padding: 11px;
+
+  background-color: #0d304d;
+  color: white;
+
+  border: none;
+  border-radius: 3px;
+
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-detalle:hover {
+  background-color: #16486d;
+}
+
+
+/* SIN RESULTADOS */
+
+.sin-resultados {
+  background-color: white;
+  border: 1px solid #ddd;
+  padding: 20px;
+  text-align: center;
+  border-radius: 5px;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+
+  .lista-espacios {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+}
+
+
+@media (max-width: 650px) {
+
+  .contenido-catalogo {
+    flex-direction: column;
+  }
+
+  .filtros {
+    width: auto;
+  }
+
+  .lista-espacios {
+    grid-template-columns: 1fr;
+  }
+
+}

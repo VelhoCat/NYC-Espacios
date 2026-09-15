@@ -1,0 +1,294 @@
+.detalle {
+  max-width: 1050px;
+  margin: 30px auto;
+  padding: 20px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* VOLVER */
+
+.volver {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: #596874;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.volver:hover {
+  text-decoration: underline;
+}
+
+
+/* PARTE SUPERIOR */
+
+.detalle-principal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+}
+
+
+/* IMAGEN */
+
+.imagen-espacio img {
+  width: 100%;
+  height: 350px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.imagen-placeholder {
+  height: 350px;
+  background: #eeeeee;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  color: #777;
+}
+
+
+/* TIPO */
+
+.tipo {
+  display: inline-block;
+
+  background-color: #0d304d;
+  color: white;
+
+  padding: 5px 10px;
+
+  font-size: 12px;
+  font-weight: bold;
+
+  border-radius: 3px;
+}
+
+
+.informacion h1 {
+  margin: 10px 0;
+  font-size: 30px;
+}
+
+
+.ubicacion {
+  color: #666;
+}
+
+
+/* CARACTERÍSTICAS */
+
+.caracteristicas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+
+  margin: 25px 0 20px 0;
+}
+
+
+.dato {
+  border: 1px solid #d6dce1;
+
+  padding: 15px;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  min-height: 75px;
+}
+
+
+.dato .icono {
+  font-size: 20px;
+}
+
+
+.dato strong {
+  margin: 5px 0;
+}
+
+
+.dato small {
+  color: #666;
+}
+
+
+/* SERVICIOS */
+
+.informacion h4 {
+  margin-bottom: 8px;
+}
+
+
+.servicios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+
+  margin-bottom: 20px;
+}
+
+
+.servicios span {
+  background-color: #edf1f4;
+
+  padding: 6px 10px;
+
+  font-size: 12px;
+  font-weight: bold;
+
+  border-radius: 3px;
+}
+
+
+/* BOTÓN */
+
+.btn-reservar {
+  width: 100%;
+
+  padding: 13px;
+
+  background-color: #0d304d;
+  color: white;
+
+  border: none;
+
+  font-weight: bold;
+
+  cursor: pointer;
+}
+
+
+.btn-reservar:hover {
+  background-color: #174866;
+}
+
+
+/* FORMULARIO */
+
+.formulario-reserva {
+  border: 1px solid #d6dce1;
+
+  padding: 18px;
+
+  margin-top: 20px;
+
+  border-radius: 5px;
+}
+
+
+.formulario-reserva h2 {
+  margin-top: 0;
+  font-size: 19px;
+}
+
+
+.formulario-reserva label {
+  display: block;
+
+  font-weight: bold;
+
+  font-size: 13px;
+
+  margin-top: 15px;
+  margin-bottom: 7px;
+}
+
+
+.formulario-reserva input,
+.formulario-reserva select,
+.formulario-reserva textarea {
+
+  width: 100%;
+
+  padding: 10px;
+
+  border: 1px solid #d4d9dd;
+
+  box-sizing: border-box;
+
+  border-radius: 3px;
+}
+
+
+.formulario-reserva textarea {
+  height: 75px;
+
+  resize: vertical;
+
+  margin-bottom: 15px;
+}
+
+
+/* HORAS */
+
+.fila-horas {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 15px;
+}
+
+
+/* PARTE INFERIOR */
+
+.informacion-extra {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 25px;
+
+  margin-top: 30px;
+}
+
+
+.caja {
+  border: 1px solid #d6dce1;
+
+  padding: 20px;
+
+  border-radius: 5px;
+}
+
+
+.caja h2 {
+  margin-top: 0;
+
+  font-size: 18px;
+}
+
+
+.caja p,
+.caja li {
+  color: #555;
+
+  line-height: 1.6;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 750px) {
+
+  .detalle-principal {
+    grid-template-columns: 1fr;
+  }
+
+  .informacion-extra {
+    grid-template-columns: 1fr;
+  }
+
+  .fila-horas {
+    grid-template-columns: 1fr;
+  }
+
+}
