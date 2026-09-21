@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, delay, map, of, throwError } from 'rxjs';
 
-import { CrearEspacioDTO } from '../models/dto/crear-espacio.dto';
-import { FiltroCubierto, FiltrosEspacioDTO } from '../models/dto/filtros-espacio.dto';
+import { FormularioEspacio } from '../models/formularios/formularioespacio';
+import { FiltroCubierto, FiltrosEspacioDTO } from '../models/formularios/filtrosespacio';
 import { Espacio } from '../models/espacio.model';
 import { AlmacenamientoService } from './almacenamiento.service';
-import { ESPACIOS_SEMILLA } from './datos-semilla';
+import { ESPACIOS_SEMILLA } from './datos_semilla';
 
 const CLAVE = 'nyc_espacios';
 
@@ -55,7 +55,7 @@ export class EspacioService {
     return true;
   }
 
-  crear(dto: CrearEspacioDTO): Observable<Espacio> {
+  crear(dto: FormularioEspacio): Observable<Espacio> {
     const nuevo: Espacio = {
       id: this.almacenamiento.nuevoId('esp'),
       nombre: dto.nombre,
