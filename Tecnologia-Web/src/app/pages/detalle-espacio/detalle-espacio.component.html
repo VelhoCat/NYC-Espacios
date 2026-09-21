@@ -1,0 +1,233 @@
+<div class="detalle" *ngIf="espacio">
+
+  <a routerLink="/catalogo" class="volver">
+    ← Volver al catálogo
+  </a>
+
+
+  <div class="detalle-principal">
+
+    <!-- IMAGEN -->
+    <div class="imagen-espacio">
+
+      <img
+        *ngIf="espacio.id === 1"
+        src="assets/cancha.jpg"
+        alt="Cancha Deportiva Riverside">
+
+      <div *ngIf="espacio.id !== 1" class="imagen-placeholder">
+        Imagen del espacio
+      </div>
+
+    </div>
+
+
+    <!-- INFORMACIÓN -->
+    <div class="informacion">
+
+      <span class="tipo">
+        {{ espacio.tipo }}
+      </span>
+
+      <h1>{{ espacio.nombre }}</h1>
+
+      <p class="ubicacion">
+        📍 {{ espacio.ubicacion }}
+      </p>
+
+
+      <div class="caracteristicas">
+
+        <div class="dato">
+          <span class="icono">♙</span>
+          <strong>{{ espacio.capacidad }}</strong>
+          <small>Capacidad</small>
+        </div>
+
+        <div class="dato">
+          <span class="icono">$</span>
+
+          <strong *ngIf="espacio.tarifa > 0">
+            ${{ espacio.tarifa }}
+          </strong>
+
+          <strong *ngIf="espacio.tarifa === 0">
+            Gratis
+          </strong>
+
+          <small>Por hora</small>
+        </div>
+
+        <div class="dato">
+          <span class="icono">◷</span>
+          <strong>{{ espacio.horario }}</strong>
+          <small>Horario</small>
+        </div>
+
+      </div>
+
+
+      <h4>Servicios</h4>
+
+      <div class="servicios">
+
+        <span *ngFor="let servicio of espacio.servicios">
+          {{ servicio }}
+        </span>
+
+      </div>
+
+
+      <!-- BOTÓN NORMAL -->
+      <button
+        *ngIf="!mostrarReserva"
+        class="btn-reservar"
+        (click)="mostrarFormularioReserva()">
+
+        Reservar este espacio
+
+      </button>
+
+
+      <!-- FORMULARIO DE RESERVA -->
+      <div
+        class="formulario-reserva"
+        *ngIf="mostrarReserva">
+
+        <h2>🛡 Solicitar reserva</h2>
+
+
+        <label for="fecha">
+          Fecha
+        </label>
+
+        <input
+          id="fecha"
+          type="date"
+          [(ngModel)]="fechaReserva">
+
+
+        <div class="fila-horas">
+
+          <div>
+            <label for="horaInicio">
+              Hora inicio
+            </label>
+
+            <select
+              id="horaInicio"
+              [(ngModel)]="horaInicio">
+
+              <option value="">Inicio</option>
+              <option value="08:00">08:00</option>
+              <option value="09:00">09:00</option>
+              <option value="10:00">10:00</option>
+              <option value="11:00">11:00</option>
+              <option value="12:00">12:00</option>
+              <option value="13:00">13:00</option>
+              <option value="14:00">14:00</option>
+              <option value="15:00">15:00</option>
+              <option value="16:00">16:00</option>
+              <option value="17:00">17:00</option>
+              <option value="18:00">18:00</option>
+              <option value="19:00">19:00</option>
+              <option value="20:00">20:00</option>
+
+            </select>
+          </div>
+
+
+          <div>
+            <label for="horaFin">
+              Hora fin
+            </label>
+
+            <select
+              id="horaFin"
+              [(ngModel)]="horaFin">
+
+              <option value="">Fin</option>
+              <option value="09:00">09:00</option>
+              <option value="10:00">10:00</option>
+              <option value="11:00">11:00</option>
+              <option value="12:00">12:00</option>
+              <option value="13:00">13:00</option>
+              <option value="14:00">14:00</option>
+              <option value="15:00">15:00</option>
+              <option value="16:00">16:00</option>
+              <option value="17:00">17:00</option>
+              <option value="18:00">18:00</option>
+              <option value="19:00">19:00</option>
+              <option value="20:00">20:00</option>
+              <option value="21:00">21:00</option>
+
+            </select>
+          </div>
+
+        </div>
+
+
+        <label for="asistentes">
+          Asistentes (máx {{ espacio.capacidad }})
+        </label>
+
+        <input
+          id="asistentes"
+          type="number"
+          [(ngModel)]="asistentes"
+          min="1"
+          [max]="espacio.capacidad">
+
+
+        <label for="proposito">
+          Propósito de la actividad
+        </label>
+
+        <textarea
+          id="proposito"
+          [(ngModel)]="proposito"
+          placeholder="Describe brevemente la actividad...">
+        </textarea>
+
+
+        <button class="btn-reservar">
+          Solicitar reserva
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- INFORMACIÓN INFERIOR -->
+
+  <div class="informacion-extra">
+
+    <section class="caja">
+
+      <h2>ⓘ Descripción</h2>
+
+      <p>
+        {{ espacio.descripcion }}
+      </p>
+
+    </section>
+
+
+    <section class="caja">
+
+      <h2>🛡 Reglas de uso</h2>
+
+      <ul>
+        <li *ngFor="let regla of espacio.reglas">
+          {{ regla }}
+        </li>
+      </ul>
+
+    </section>
+
+  </div>
+
+</div>
