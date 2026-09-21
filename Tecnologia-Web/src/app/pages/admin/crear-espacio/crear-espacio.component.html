@@ -1,0 +1,131 @@
+<div class="contenedor contenedor--medio seccion">
+
+  <h1>Crear nuevo espacio</h1>
+  <p class="texto-suave cabecera-pagina">
+    Registra un espacio público para que aparezca en el catálogo.
+  </p>
+
+  <div class="alerta alerta--ok" *ngIf="exito">{{ exito }}</div>
+  <div class="alerta alerta--error" *ngIf="error">{{ error }}</div>
+
+  <form class="tarjeta tarjeta__cuerpo" (ngSubmit)="crearEspacio()" novalidate>
+
+    <div class="campo-grupo">
+      <label class="etiqueta" for="nombre">Nombre *</label>
+      <input class="campo" id="nombre" name="nombre" [(ngModel)]="formulario.nombre" required />
+    </div>
+
+    <div class="grilla grilla--2">
+      <div class="campo-grupo">
+        <label class="etiqueta" for="tipo">Tipo</label>
+        <select class="campo" id="tipo" name="tipo" [(ngModel)]="formulario.tipo">
+          <option *ngFor="let t of tipos" [value]="t.valor">{{ t.etiqueta }}</option>
+        </select>
+      </div>
+      <div class="campo-grupo">
+        <label class="etiqueta" for="distrito">Distrito</label>
+        <select class="campo" id="distrito" name="distrito" [(ngModel)]="formulario.distrito">
+          <option *ngFor="let d of distritos" [value]="d">{{ d }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="campo-grupo">
+      <label class="etiqueta" for="direccion">Dirección</label>
+      <input class="campo" id="direccion" name="direccion" [(ngModel)]="formulario.direccion" />
+    </div>
+
+    <div class="grilla grilla--3">
+      <div class="campo-grupo">
+        <label class="etiqueta" for="capacidad">Capacidad</label>
+        <input class="campo" id="capacidad" name="capacidad" type="number" min="1"
+               [(ngModel)]="formulario.capacidad" />
+      </div>
+      <div class="campo-grupo">
+        <label class="etiqueta" for="tarifa">Tarifa/hora</label>
+        <input class="campo" id="tarifa" name="tarifa" type="number" min="0"
+               [(ngModel)]="formulario.tarifaHora" />
+      </div>
+      <div class="campo-grupo">
+        <label class="etiqueta" for="nivel">Nivel</label>
+        <select class="campo" id="nivel" name="nivel" [(ngModel)]="formulario.nivelPrecio">
+          <option *ngFor="let n of niveles" [value]="n.valor">{{ n.etiqueta }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grilla grilla--3">
+      <div class="campo-grupo">
+        <label class="etiqueta" for="apertura">Apertura</label>
+        <input class="campo" id="apertura" name="apertura" type="time"
+               [(ngModel)]="formulario.horaApertura" />
+      </div>
+      <div class="campo-grupo">
+        <label class="etiqueta" for="cierre">Cierre</label>
+        <input class="campo" id="cierre" name="cierre" type="time"
+               [(ngModel)]="formulario.horaCierre" />
+      </div>
+      <div class="campo-grupo">
+        <label class="etiqueta" for="cubierto">Cubierto</label>
+        <select class="campo" id="cubierto" name="cubierto" [(ngModel)]="formulario.esCubierto">
+          <option [ngValue]="true">Sí</option>
+          <option [ngValue]="false">No</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="campo-grupo">
+      <label class="etiqueta">Servicios</label>
+      <div class="fila fila--envuelve">
+        <button type="button" class="pastilla"
+                *ngFor="let s of servicios"
+                [class.pastilla--activa]="servicioMarcado(s)"
+                (click)="alternarServicio(s)">
+          {{ s }}
+        </button>
+      </div>
+    </div>
+
+    <div class="campo-grupo">
+      <label class="etiqueta" for="foto">URL de la fotografía</label>
+      <input class="campo" id="foto" name="foto" [(ngModel)]="formulario.urlFoto"
+             placeholder="https://..." />
+    </div>
+
+    <div class="campo-grupo">
+      <label class="etiqueta" for="descripcion">Descripción</label>
+      <textarea class="campo" id="descripcion" name="descripcion" rows="2"
+                [(ngModel)]="formulario.descripcion"></textarea>
+    </div>
+
+    <div class="campo-grupo">
+      <label class="etiqueta" for="reglas">Reglas de uso (una por línea)</label>
+      <textarea class="campo" id="reglas" name="reglas" rows="3"
+                [(ngModel)]="formulario.reglas"></textarea>
+    </div>
+
+    <div class="fila fila--separada">
+      <button type="button" class="boton boton--contorno" (click)="limpiar()">Limpiar</button>
+      <button type="submit" class="boton" [disabled]="creando">
+        <span class="girador" *ngIf="creando"></span>
+        {{ creando ? 'Creando...' : 'Crear espacio' }}
+      </button>
+    </div>
+  </form>
+
+  <h2 class="titulo-lista">Espacios en el catálogo ({{ espaciosCatalogo.length }})</h2>
+  <div class="lista">
+    <article class="tarjeta tarjeta__cuerpo fila fila--separada" *ngFor="let e of espaciosCatalogo">
+      <div class="crece">
+        <h3>{{ e.nombre }}</h3>
+        <p class="texto-chico texto-suave">
+          {{ e.tipo }} · {{ e.ubicacion }} · Cap. {{ e.capacidad }} · {{ e.horario }}
+        </p>
+      </div>
+      <span class="insignia insignia--gris">
+        {{ e.tarifa > 0 ? ('$' + e.tarifa + '/h') : 'Gratuito' }}
+      </span>
+    </article>
+  </div>
+
+</div>

@@ -1,0 +1,31 @@
+.cabecera-pagina { margin-bottom: 24px; }
+
+.titulo-lista { margin: 32px 0 12px; }
+
+.lista { display: flex; flex-direction: column; gap: 12px; }
+
+.grilla { gap: 12px; }
+
+
+.pastilla {
+  padding: 6px 12px;
+  border: 1px solid var(--linea-2);
+  border-radius: 999px;
+  background: var(--blanco);
+  color: var(--tx2);
+  font-family: var(--fuente-texto);
+  font-size: .8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pastilla:hover { border-color: var(--navy); color: var(--navy); }
+
+.pastilla--activa {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--blanco);
+}
+
+@media (max-width: 700px) {
+  .grilla--3 { grid-template-columns: 1fr 1fr; }
+}

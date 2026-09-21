@@ -4,8 +4,10 @@ import { LoginComponent } from './pages/login/login.component';
 import { CatalogoComponent } from './pages/catalogo/catalogo.component';
 import { ReservasComponent } from './pages/reservas/reservas.component';
 import { AdminComponent } from './pages/admin/admin.component';
+import { CrearEspacioComponent } from './pages/admin/crear-espacio/crear-espacio.component';
 
 const routes: Routes = [
+  {path: 'admin/crear-espacio', component: CrearEspacioComponent },
   {path: '', component: LoginComponent},
   {path: 'catalogo', component: CatalogoComponent},
   {path: 'reservas', component: ReservasComponent},
