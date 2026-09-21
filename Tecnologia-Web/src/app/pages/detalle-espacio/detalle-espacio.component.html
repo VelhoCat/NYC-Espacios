@@ -190,9 +190,12 @@
         </textarea>
 
 
-        <button class="btn-reservar">
-          Solicitar reserva
-        </button>
+        <button class="btn-reservar" (click)="solicitarReserva()">
+        Solicitar reserva
+          </button>
+        
+        
+        <p *ngIf="mensaje">{{ mensaje }}</p>
 
       </div>
 

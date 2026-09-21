@@ -14,38 +14,46 @@ export class ReservaService {
 
   getReservas(): Reserva[] {
     const texto = localStorage.getItem(this.LLAVE);
-
     if (texto === null) {
-      return [];   // nunca se ha guardado nada: no hay reservas
+      return [];
+    }
+    return JSON.parse(texto);
+  }
+
+  crearReserva(dto: CrearReservaDto): Reserva | null {   // NUEVO: "| null" en el retorno
+
+    // NUEVO: el guardia, primera línea del método
+    if (this.hayChoque(dto)) {
+      return null;   // horario ocupado: no se crea
     }
 
-    return JSON.parse(texto);   // texto -> arreglo de objetos Reserva
+    const reservas = this.getReservas();
+
+    const nueva: Reserva = {
+      ...dto,
+      id: Date.now().toString(),
+      estado: EstadoReserva.Pendiente,
+      fechaCreacion: new Date().toISOString()
+    };
+
+    reservas.push(nueva);
+    this.guardarReservas(reservas);
+    return nueva;
   }
 
-crearReserva(dto: CrearReservaDto): Reserva {
-
-  // 1. traer lo que ya existe
-  const reservas = this.getReservas();
-
-  // 2. construir la reserva completa: lo del usuario (...dto) + lo del motor
-  const nueva: Reserva = {
-    ...dto,
-    id: Date.now().toString(),
-    estado: EstadoReserva.Pendiente,
-    fechaCreacion: new Date().toISOString()
-  };
-
-  // 3. agregarla al arreglo
-  reservas.push(nueva);
-
-  // 4. guardar todo
-  this.guardarReservas(reservas);
-
-  // 5. devolver la creada (cumpliendo la promesa del ": Reserva")
-  return nueva;
+  // NUEVO: método completo, entre crearReserva y guardarReservas
+  private hayChoque(candidata: CrearReservaDto): boolean {
+    return this.getReservas().some(existente =>
+      existente.espacioId === candidata.espacioId &&
+      existente.fecha === candidata.fecha &&
+      existente.estado !== EstadoReserva.Cancelada &&
+      candidata.horaInicio < existente.horaFin &&
+      existente.horaInicio < candidata.horaFin
+    );
   }
+
   private guardarReservas(reservas: Reserva[]): void {
-  const texto = JSON.stringify(reservas);   // arreglo -> texto
-  localStorage.setItem(this.LLAVE, texto);
-}
+    const texto = JSON.stringify(reservas);
+    localStorage.setItem(this.LLAVE, texto);
+  }
 }

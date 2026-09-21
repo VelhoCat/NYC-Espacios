@@ -1,10 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { ReservaService } from '../../services/reserva.service';
 
 @Component({
   selector: 'app-detalle-espacio',
   templateUrl: './detalle-espacio.component.html',
-  styleUrls: ['./detalle-espacio.component.css']
+  styleUrls: ['./detalle-espacio.component.css'] //Integración Diego
 })
 export class DetalleEspacioComponent implements OnInit {
 
@@ -19,10 +20,42 @@ export class DetalleEspacioComponent implements OnInit {
   horaFin: string = '';
   asistentes: number = 1;
   proposito: string = '';
+  
+  mensaje: string = ''; //integración Diego
 
   mostrarFormularioReserva(): void {
     this.mostrarReserva = true;
   }
+
+  //método Diego
+  solicitarReserva(): void {
+  if (!this.fechaReserva || !this.horaInicio || !this.horaFin) {
+    this.mensaje = 'Completa fecha y horario antes de solicitar.';
+    return;
+  }
+  if (this.horaFin <= this.horaInicio) {
+    this.mensaje = 'La hora de término debe ser mayor que la de inicio.';
+    return;
+  }
+
+  const resultado = this.reservaService.crearReserva({
+    espacioId: this.espacio.id,
+    nombreEspacio: this.espacio.nombre,
+    fecha: this.fechaReserva,
+    horaInicio: this.horaInicio,
+    horaFin: this.horaFin,
+    asistentes: this.asistentes,
+    proposito: this.proposito,
+    usuarioId: 'u1'   // provisorio hasta que exista login
+  });
+
+  if (resultado === null) {
+    this.mensaje = 'Ese horario ya está reservado. Elige otro.';
+  } else {
+    this.mensaje = 'Solicitud enviada. Queda pendiente de aprobación.';
+    this.mostrarReserva = false;
+  }
+}
 
   espacios = [
     {
@@ -131,8 +164,8 @@ export class DetalleEspacioComponent implements OnInit {
       ]
     }
   ];
-
-  constructor(private route: ActivatedRoute) { }
+//Segundo parámetro Diego
+  constructor(private route: ActivatedRoute, private reservaService: ReservaService) { }
 
   ngOnInit(): void {
 
