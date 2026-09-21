@@ -1,1 +1,30 @@
-<p>login works!</p>
+<div class="login-container">
+
+    <div class="login-card">
+
+        <div class="login-header">
+
+            <h1>Iniciar Sesión</h1>
+            <p>Ingresa a tu cuenta para reservar tu espacio</p>
+
+        </div>
+
+        <from (ngSubmit)="IniciarSecion()">
+            <div class="from-group">
+                <label for="correo">Correo Electrónico</label>
+                <input type="email" name="correo" id="correo" [(ngModel)]="correo" 
+                placeholder="ejemplo@gmail.com" required/>
+            </div>
+
+            <div class="from-group">
+                <label for="contraseña">Contraseña</label>
+                <input type="password" name="contraseña" id="contraseña" [(ngModel)]="contraseña" 
+                placeholder="Ingrese su contraseña" required/>
+            </div>
+
+            <p class="error-message" *ngIf="mensajeError">{{mensajeError}}</p>
+            <button type="submit" class="login-button">Iniciar Sesión</button>
+        </from>
+
+    </div>
+</div>
