@@ -2,12 +2,13 @@ import { EstadoReserva } from './estado-reserva';
 
 export interface Reserva {
   id: string;
-  espacioId: string;
+  espacioId: number;
   nombreEspacio: string;
   fecha: string;        // ej: '2026-09-25'
-  bloque: string;       // ej: '09:00 - 10:00'
+  horaInicio: string;   // ej: '09:00'
+  horaFin: string;      // ej: '11:00'
   estado: EstadoReserva;
-  cantidadPersonas: number;
+  asistentes: number;
   proposito?: string;
   usuarioId: string;
   fechaCreacion: string;
