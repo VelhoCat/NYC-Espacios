@@ -19,6 +19,7 @@ import { EspacioService } from '../../../services/espacio.service';
 })
 export class CrearEspacioComponent {
 
+  /** parte vacia porque el ngModel lo va rellenando solo */
   formulario: FormularioEspacio = espacioVacio();
 
   tipos = TIPOS_ESPACIO;
@@ -35,7 +36,6 @@ export class CrearEspacioComponent {
     private catalogoService: CatalogoService
   ) { }
 
-  /** Lista que lee el catálogo: aquí se ve el espacio nuevo al crearlo. */
   get espaciosCatalogo(): EspacioCatalogo[] {
     return this.catalogoService.listar();
   }
@@ -60,6 +60,7 @@ export class CrearEspacioComponent {
     this.exito = '';
     this.error = '';
 
+    /** valido antes de llamar al service para no gastar la peticion si igual va a fallar */
     if (!this.formulario.nombre.trim()) {
       this.error = 'El nombre es obligatorio';
       return;

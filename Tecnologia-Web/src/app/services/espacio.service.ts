@@ -9,7 +9,7 @@ import { ESPACIOS_SEMILLA } from './datos_semilla';
 
 const CLAVE = 'nyc_espacios';
 
-
+/** Delay artificial */
 const LATENCIA = 350;
 
 @Injectable({ providedIn: 'root' })
@@ -84,6 +84,7 @@ export class EspacioService {
     return of(void 0).pipe(delay(LATENCIA));
   }
 
+  /** Cada cambio pasa por aca s guarda en storage y le avisa a todos los que estan suscritos */
   private guardar(lista: Espacio[]): void {
     this.almacenamiento.escribir(CLAVE, lista);
     this.espacios$.next(lista);

@@ -30,7 +30,7 @@ export class AlmacenamientoService {
     localStorage.removeItem(clave);
   }
 
-
+  /** va a generar un id simple con timestamp + algo random */
   nuevoId(prefijo: string): string {
     const aleatorio = Math.random().toString(36).slice(2, 8);
     return `${prefijo}-${Date.now().toString(36)}-${aleatorio}`;
