@@ -10,6 +10,9 @@ export class ReservaService {
 
   private readonly LLAVE = 'reservas';
 
+  // Política de anticipación mínima (HU-10). Confirmar cifra con el equipo.
+  readonly ANTICIPACION_MINIMA_HORAS = 24;
+
   constructor() { }
 
   getReservas(): Reserva[] {
@@ -20,11 +23,13 @@ export class ReservaService {
     return JSON.parse(texto);
   }
 
-  crearReserva(dto: CrearReservaDto): Reserva | null {   // NUEVO: "| null" en el retorno
+  getReservasPorUsuario(usuarioId: string): Reserva[] {
+    return this.getReservas().filter(r => r.usuarioId === usuarioId);
+  }
 
-    // NUEVO: el guardia, primera línea del método
+  crearReserva(dto: CrearReservaDto): Reserva | null {
     if (this.hayChoque(dto)) {
-      return null;   // horario ocupado: no se crea
+      return null;
     }
 
     const reservas = this.getReservas();
@@ -41,9 +46,49 @@ export class ReservaService {
     return nueva;
   }
 
-  // NUEVO: método completo, entre crearReserva y guardarReservas
-  private hayChoque(candidata: CrearReservaDto): boolean {
+  sePuedeCancelar(reserva: Reserva): boolean {
+    if (reserva.estado === EstadoReserva.Cancelada) {
+      return false;
+    }
+    const inicio = new Date(reserva.fecha + 'T' + reserva.horaInicio + ':00');
+    const horasRestantes = (inicio.getTime() - Date.now()) / 3600000;
+    return horasRestantes >= this.ANTICIPACION_MINIMA_HORAS;
+  }
+
+  cancelarReserva(id: string): boolean {
+    const reservas = this.getReservas();
+    const reserva = reservas.find(r => r.id === id);
+    if (!reserva || !this.sePuedeCancelar(reserva)) {
+      return false;
+    }
+    reserva.estado = EstadoReserva.Cancelada;
+    this.guardarReservas(reservas);
+    return true;
+  }
+
+  modificarReserva(
+    id: string,
+    cambios: { fecha: string; horaInicio: string; horaFin: string }
+  ): Reserva | null {
+    const reservas = this.getReservas();
+    const reserva = reservas.find(r => r.id === id);
+    if (!reserva) {
+      return null;
+    }
+    const candidata = { ...reserva, ...cambios };
+    if (this.hayChoque(candidata, id)) {
+      return null;
+    }
+    reserva.fecha = cambios.fecha;
+    reserva.horaInicio = cambios.horaInicio;
+    reserva.horaFin = cambios.horaFin;
+    this.guardarReservas(reservas);
+    return reserva;
+  }
+
+  private hayChoque(candidata: CrearReservaDto, idExcluida?: string): boolean {
     return this.getReservas().some(existente =>
+      existente.id !== idExcluida &&
       existente.espacioId === candidata.espacioId &&
       existente.fecha === candidata.fecha &&
       existente.estado !== EstadoReserva.Cancelada &&

@@ -1,1 +1,57 @@
-<p>reservas works!</p>
+<div class="mis-reservas">
+
+  <h1>Mis reservas</h1>
+
+  <p *ngIf="mensaje" class="mensaje" [ngClass]="tipoMensaje">{{ mensaje }}</p>
+
+  <p *ngIf="reservas.length === 0" class="vacio">
+    Aún no tienes reservas. Visita el <a routerLink="/catalogo">catálogo de espacios</a>.
+  </p>
+
+  <div class="tarjeta" *ngFor="let r of reservas">
+
+    <div class="tarjeta-info">
+      <h3>{{ r.nombreEspacio }}</h3>
+      <p>{{ r.fecha }} · {{ r.horaInicio }} - {{ r.horaFin }} · {{ r.asistentes }} asistentes</p>
+      <p *ngIf="r.proposito" class="proposito">{{ r.proposito }}</p>
+      <span class="estado" [ngClass]="r.estado">{{ r.estado }}</span>
+    </div>
+
+    <div class="tarjeta-acciones">
+      <button
+        (click)="editar(r)"
+        [disabled]="r.estado === 'Cancelada'">
+        Modificar
+      </button>
+      <button
+        class="peligro"
+        (click)="cancelar(r)"
+        [disabled]="!sePuedeCancelar(r)">
+        Cancelar
+      </button>
+    </div>
+
+    <!-- Panel de edición (HU-08) -->
+    <div class="edicion" *ngIf="reservaEnEdicion === r">
+      <label>Fecha</label>
+      <input type="date" [(ngModel)]="editFecha">
+
+      <label>Hora inicio</label>
+      <select [(ngModel)]="editHoraInicio">
+        <option *ngFor="let h of horas" [value]="h">{{ h }}</option>
+      </select>
+
+      <label>Hora fin</label>
+      <select [(ngModel)]="editHoraFin">
+        <option *ngFor="let h of horas" [value]="h">{{ h }}</option>
+      </select>
+
+      <div class="edicion-botones">
+        <button (click)="guardarEdicion()">Guardar cambios</button>
+        <button class="secundario" (click)="cerrarEdicion()">Descartar</button>
+      </div>
+    </div>
+
+  </div>
+
+</div>

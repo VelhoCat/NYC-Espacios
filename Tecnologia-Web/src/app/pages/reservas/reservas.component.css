@@ -1,0 +1,26 @@
+.mis-reservas { max-width: 800px; margin: 24px auto; padding: 0 16px; }
+h1 { color: #112F4E; }
+
+.mensaje { padding: 10px 14px; border-radius: 6px; }
+.mensaje.exito { background: #D2EBF1; color: #112F4E; }
+.mensaje.error { background: #fde5e3; color: #D83933; }
+
+.vacio { color: #555; }
+
+.tarjeta { border: 1px solid #d9d9d9; border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+.tarjeta h3 { margin: 0 0 6px; color: #112F4E; }
+.proposito { color: #555; font-style: italic; }
+
+.estado { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.85em; }
+.estado.Pendiente  { background: #fff3cd; color: #7a5c00; }
+.estado.Confirmada { background: #d9f2e5; color: #14532d; }
+.estado.Cancelada  { background: #fde5e3; color: #D83933; }
+
+.tarjeta-acciones { margin-top: 10px; display: flex; gap: 8px; }
+button { padding: 8px 14px; border: none; border-radius: 6px; background: #112F4E; color: white; cursor: pointer; }
+button:disabled { background: #b5bec7; cursor: not-allowed; }
+button.peligro { background: #D83933; }
+button.secundario { background: #6b7c8e; }
+
+.edicion { margin-top: 12px; padding: 12px; background: #f5f8fa; border-radius: 6px; display: grid; gap: 6px; }
+.edicion-botones { display: flex; gap: 8px; margin-top: 6px; }
