@@ -238,6 +238,86 @@
 }
 
 
+/* NOTIFICACIÓN (Integración Diego) */
+
+.notificacion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin-top: 15px;
+
+  padding: 12px 14px;
+
+  border-radius: 5px;
+
+  font-size: 13px;
+
+  animation: notificacion-entrada 0.25s ease-out;
+}
+
+
+.notificacion-icono {
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+
+.notificacion-texto {
+  flex: 1;
+}
+
+
+.notificacion-cerrar {
+  background: none;
+  border: none;
+
+  font-size: 18px;
+  line-height: 1;
+
+  cursor: pointer;
+  color: inherit;
+  opacity: 0.6;
+
+  padding: 0 2px;
+}
+
+.notificacion-cerrar:hover {
+  opacity: 1;
+}
+
+
+.notificacion.exito {
+  background-color: #e6f7ec;
+  color: #1e7a3b;
+  border: 1px solid #b7e4c7;
+}
+
+.notificacion.error {
+  background-color: #fdecea;
+  color: #b3261e;
+  border: 1px solid #f5c2bd;
+}
+
+.notificacion.advertencia {
+  background-color: #fff8e6;
+  color: #8a6100;
+  border: 1px solid #f2dd9a;
+}
+
+
+@keyframes notificacion-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
 /* PARTE INFERIOR */
 
 .informacion-extra {

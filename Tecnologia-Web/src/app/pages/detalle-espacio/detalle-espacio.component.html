@@ -193,9 +193,30 @@
         <button class="btn-reservar" (click)="solicitarReserva()">
         Solicitar reserva
           </button>
-        
-        
-        <p *ngIf="mensaje">{{ mensaje }}</p>
+
+      </div>
+
+
+      <!-- NOTIFICACIÓN (fuera del formulario, para que se vea aunque el formulario se cierre) -->
+      <div
+        class="notificacion"
+        [ngClass]="tipoMensaje"
+        *ngIf="mostrarMensaje">
+
+        <span class="notificacion-icono" [ngSwitch]="tipoMensaje">
+          <ng-container *ngSwitchCase="'exito'">✓</ng-container>
+          <ng-container *ngSwitchCase="'error'">✕</ng-container>
+          <ng-container *ngSwitchCase="'advertencia'">⚠</ng-container>
+        </span>
+
+        <span class="notificacion-texto">{{ mensaje }}</span>
+
+        <button
+          class="notificacion-cerrar"
+          (click)="cerrarMensaje()"
+          aria-label="Cerrar notificación">
+          ×
+        </button>
 
       </div>
 

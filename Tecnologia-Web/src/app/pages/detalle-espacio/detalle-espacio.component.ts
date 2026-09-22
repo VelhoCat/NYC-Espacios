@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ReservaService } from '../../services/reserva.service';
 
@@ -7,7 +7,7 @@ import { ReservaService } from '../../services/reserva.service';
   templateUrl: './detalle-espacio.component.html',
   styleUrls: ['./detalle-espacio.component.css'] //Integración Diego
 })
-export class DetalleEspacioComponent implements OnInit {
+export class DetalleEspacioComponent implements OnInit, OnDestroy {
 
   idEspacio: number = 0;
 
@@ -20,21 +20,58 @@ export class DetalleEspacioComponent implements OnInit {
   horaFin: string = '';
   asistentes: number = 1;
   proposito: string = '';
-  
-  mensaje: string = ''; //integración Diego
+
+  // --- Notificación --- //integración Diego
+  mensaje: string = '';
+  tipoMensaje: 'exito' | 'error' | 'advertencia' = 'error';
+  mostrarMensaje: boolean = false;
+  private mensajeTimeout: any;
 
   mostrarFormularioReserva(): void {
     this.mostrarReserva = true;
   }
 
+  private mostrarNotificacion(
+    texto: string,
+    tipo: 'exito' | 'error' | 'advertencia' = 'error'
+  ): void {
+    this.mensaje = texto;
+    this.tipoMensaje = tipo;
+    this.mostrarMensaje = true;
+
+    if (this.mensajeTimeout) {
+      clearTimeout(this.mensajeTimeout);
+    }
+
+    this.mensajeTimeout = setTimeout(() => {
+      this.mostrarMensaje = false;
+    }, 4000);
+  }
+
+  cerrarMensaje(): void {
+    this.mostrarMensaje = false;
+    if (this.mensajeTimeout) {
+      clearTimeout(this.mensajeTimeout);
+    }
+  }
+
   //método Diego
-  solicitarReserva(): void {
+solicitarReserva(): void {
   if (!this.fechaReserva || !this.horaInicio || !this.horaFin) {
-    this.mensaje = 'Completa fecha y horario antes de solicitar.';
+    this.mostrarNotificacion('Completa fecha y horario antes de solicitar.', 'advertencia');
     return;
   }
   if (this.horaFin <= this.horaInicio) {
-    this.mensaje = 'La hora de término debe ser mayor que la de inicio.';
+    this.mostrarNotificacion('La hora de término debe ser mayor que la de inicio.', 'advertencia');
+    return;
+  }
+
+  const horaInicioNum = Number(this.horaInicio.split(':')[0]);
+  const horaFinNum = Number(this.horaFin.split(':')[0]);
+  const duracion = horaFinNum - horaInicioNum;
+
+  if (duracion > 4) {
+    this.mostrarNotificacion('No se permite reservar más de 4 horas seguidas.', 'advertencia');
     return;
   }
 
@@ -50,9 +87,9 @@ export class DetalleEspacioComponent implements OnInit {
   });
 
   if (resultado === null) {
-    this.mensaje = 'Ese horario ya está reservado. Elige otro.';
+    this.mostrarNotificacion('Ese horario ya está reservado. Elige otro.', 'error');
   } else {
-    this.mensaje = 'Solicitud enviada. Queda pendiente de aprobación.';
+    this.mostrarNotificacion('Solicitud enviada. Queda pendiente de aprobación.', 'exito');
     this.mostrarReserva = false;
   }
 }
@@ -164,7 +201,7 @@ export class DetalleEspacioComponent implements OnInit {
       ]
     }
   ];
-//Segundo parámetro Diego
+  //Segundo parámetro Diego
   constructor(private route: ActivatedRoute, private reservaService: ReservaService) { }
 
   ngOnInit(): void {
@@ -177,6 +214,12 @@ export class DetalleEspacioComponent implements OnInit {
       espacio => espacio.id === this.idEspacio
     );
 
+  }
+
+  ngOnDestroy(): void {
+    if (this.mensajeTimeout) {
+      clearTimeout(this.mensajeTimeout);
+    }
   }
 
 }
