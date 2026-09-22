@@ -9,6 +9,7 @@ import { EstadoReserva } from '../models/estado-reserva';
 export class ReservaService {
 
   private readonly LLAVE = 'reservas';
+  private readonly HORAS_DESCANSO = 4;
 
   constructor() { }
 
@@ -20,11 +21,19 @@ export class ReservaService {
     return JSON.parse(texto);
   }
 
-  crearReserva(dto: CrearReservaDto): Reserva | null {   // NUEVO: "| null" en el retorno
+  // NUEVO: el tipo de retorno ahora incluye 'DUPLICADO'
+  crearReserva(dto: CrearReservaDto): Reserva | 'CHOQUE' | 'DESCANSO' | 'DUPLICADO' {
 
-    // NUEVO: el guardia, primera línea del método
+    if (this.esDuplicado(dto)) {   // NUEVO: se revisa primero
+      return 'DUPLICADO';
+    }
+
     if (this.hayChoque(dto)) {
-      return null;   // horario ocupado: no se crea
+      return 'CHOQUE';
+    }
+
+    if (this.faltaDescanso(dto)) {
+      return 'DESCANSO';
     }
 
     const reservas = this.getReservas();
@@ -41,7 +50,18 @@ export class ReservaService {
     return nueva;
   }
 
-  // NUEVO: método completo, entre crearReserva y guardarReservas
+  // NUEVO: método completo, mismo usuario intentando la MISMA reserva exacta
+  private esDuplicado(candidata: CrearReservaDto): boolean {
+    return this.getReservas().some(existente =>
+      existente.espacioId === candidata.espacioId &&
+      existente.usuarioId === candidata.usuarioId &&
+      existente.fecha === candidata.fecha &&
+      existente.horaInicio === candidata.horaInicio &&
+      existente.horaFin === candidata.horaFin &&
+      existente.estado !== EstadoReserva.Cancelada
+    );
+  }
+
   private hayChoque(candidata: CrearReservaDto): boolean {
     return this.getReservas().some(existente =>
       existente.espacioId === candidata.espacioId &&
@@ -50,6 +70,32 @@ export class ReservaService {
       candidata.horaInicio < existente.horaFin &&
       existente.horaInicio < candidata.horaFin
     );
+  }
+
+  private faltaDescanso(candidata: CrearReservaDto): boolean {
+
+    const inicioCandidata = Number(candidata.horaInicio.split(':')[0]);
+    const finCandidata = Number(candidata.horaFin.split(':')[0]);
+
+    return this.getReservas().some(existente => {
+
+      if (existente.espacioId !== candidata.espacioId) return false;
+      if (existente.fecha !== candidata.fecha) return false;
+      if (existente.estado === EstadoReserva.Cancelada) return false;
+
+      const inicioExistente = Number(existente.horaInicio.split(':')[0]);
+      const finExistente = Number(existente.horaFin.split(':')[0]);
+
+      const candidataMuyPronto =
+        inicioCandidata >= finExistente &&
+        inicioCandidata < finExistente + this.HORAS_DESCANSO;
+
+      const existenteMuyPronto =
+        inicioExistente >= finCandidata &&
+        inicioExistente < finCandidata + this.HORAS_DESCANSO;
+
+      return candidataMuyPronto || existenteMuyPronto;
+    });
   }
 
   private guardarReservas(reservas: Reserva[]): void {

@@ -56,43 +56,47 @@ export class DetalleEspacioComponent implements OnInit, OnDestroy {
   }
 
   //método Diego
-solicitarReserva(): void {
-  if (!this.fechaReserva || !this.horaInicio || !this.horaFin) {
-    this.mostrarNotificacion('Completa fecha y horario antes de solicitar.', 'advertencia');
-    return;
-  }
-  if (this.horaFin <= this.horaInicio) {
-    this.mostrarNotificacion('La hora de término debe ser mayor que la de inicio.', 'advertencia');
-    return;
-  }
+  solicitarReserva(): void {
+    if (!this.fechaReserva || !this.horaInicio || !this.horaFin) {
+      this.mostrarNotificacion('Completa fecha y horario antes de solicitar.', 'advertencia');
+      return;
+    }
+    if (this.horaFin <= this.horaInicio) {
+      this.mostrarNotificacion('La hora de término debe ser mayor que la de inicio.', 'advertencia');
+      return;
+    }
 
-  const horaInicioNum = Number(this.horaInicio.split(':')[0]);
-  const horaFinNum = Number(this.horaFin.split(':')[0]);
-  const duracion = horaFinNum - horaInicioNum;
+    const horaInicioNum = Number(this.horaInicio.split(':')[0]);
+    const horaFinNum = Number(this.horaFin.split(':')[0]);
+    const duracion = horaFinNum - horaInicioNum;
 
-  if (duracion > 4) {
-    this.mostrarNotificacion('No se permite reservar más de 4 horas seguidas.', 'advertencia');
-    return;
+    if (duracion > 4) {
+      this.mostrarNotificacion('No se permite reservar más de 4 horas seguidas.', 'advertencia');
+      return;
+    }
+
+    const resultado = this.reservaService.crearReserva({
+      espacioId: this.espacio.id,
+      nombreEspacio: this.espacio.nombre,
+      fecha: this.fechaReserva,
+      horaInicio: this.horaInicio,
+      horaFin: this.horaFin,
+      asistentes: this.asistentes,
+      proposito: this.proposito,
+      usuarioId: 'u1'   // provisorio hasta que exista login
+    });
+
+    if (resultado === 'DUPLICADO') {
+      this.mostrarNotificacion('Ya solicitó el mismo horario de reserva.', 'advertencia');
+    } else if (resultado === 'CHOQUE') {
+      this.mostrarNotificacion('Ese horario ya está reservado. Elige otro.', 'error');
+    } else if (resultado === 'DESCANSO') {
+      this.mostrarNotificacion('Debes esperar al menos 4 horas después de que termine la reserva anterior de este espacio.', 'advertencia');
+    } else {
+      this.mostrarNotificacion('Solicitud enviada. Queda pendiente de aprobación.', 'exito');
+      this.mostrarReserva = false;
+    }
   }
-
-  const resultado = this.reservaService.crearReserva({
-    espacioId: this.espacio.id,
-    nombreEspacio: this.espacio.nombre,
-    fecha: this.fechaReserva,
-    horaInicio: this.horaInicio,
-    horaFin: this.horaFin,
-    asistentes: this.asistentes,
-    proposito: this.proposito,
-    usuarioId: 'u1'   // provisorio hasta que exista login
-  });
-
-  if (resultado === null) {
-    this.mostrarNotificacion('Ese horario ya está reservado. Elige otro.', 'error');
-  } else {
-    this.mostrarNotificacion('Solicitud enviada. Queda pendiente de aprobación.', 'exito');
-    this.mostrarReserva = false;
-  }
-}
 
   espacios = [
     {
