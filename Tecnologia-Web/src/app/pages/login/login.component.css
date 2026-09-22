@@ -1,0 +1,21 @@
+.acceso-demo {
+  max-width: 640px;
+  margin: 80px auto;
+  padding: 32px;
+  border: 1px solid #dfe1e2;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.acceso-demo p { color: #565c65; }
+
+.acceso-demo a {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 10px 18px;
+  border-radius: 5px;
+  background: #112f4e;
+  color: white;
+  text-decoration: none;
+  font-weight: 700;
+}
