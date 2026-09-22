@@ -1,91 +1,121 @@
+/* Contenedor principal centrado */
 .login-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    background-color: #f0f4f8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background-color: #eaf4f8; /* Fondo celeste claro */
+  font-family: Arial, sans-serif;
+  padding: 20px;
 }
 
-.login-card {
-    width: 400px;
-    padding: 35px;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    background-color: white;
+/* Encabezado e Icono */
+.header {
+  text-align: center;
+  margin-bottom: 20px;
 }
 
-.login-header {
-    text-align: center;
-    margin-bottom: 30px;
+.icon-box {
+  background-color: #0d314f;
+  color: #fff;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
 }
 
-.login-header h1 {
-    font-size: 28px;
-    color: #1e4d78;
-    margin-bottom: 10px;
+.header h2 {
+  margin: 0;
+  font-size: 24px;
+  color: #1a202c;
+  font-weight: bold;
 }
 
-.login-header p {
-    font-size: 16px;
-    color: #666;
+.header p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #64748b;
 }
 
-.from-group {
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 20px;
+/* Tarjeta */
+.card {
+  background-color: #ffffff;
+  padding: 32px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  width: 100%;
+  max-width: 400px;
+  box-sizing: border-box;
 }
 
-.from-group label {
-    font-size: 14px;
-    color: #333;
-    margin-bottom: 8px;
+/* Formulario e Inputs */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 16px;
 }
 
-.from-group input {
-    padding: 12px;
-    border-radius: 6px;
-    border: 1px solid #ccc;
-    font-size: 15px;
-    color: #333;
+.form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 6px;
 }
 
-.from-group input:focus {
-    outline: none;
-    border-color: #1e4d78;
+.form-group input {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
 }
 
-.login-button {
-    padding: 12px;
-    border-radius: 6px;
-    border: none;
-    background-color: #1e4d78;
-    color: white;
-    font-size: 16px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
+.form-group input:focus {
+  border-color: #0d314f;
 }
 
-.login-button:hover {
-    background-color: #1e4d78;
+/* Enlace Olvidaste tu contraseña */
+.forgot-password {
+  margin-bottom: 16px;
 }
 
-.error-message {
-    color: red;
-    font-size: 14px;
-    margin-top: 10px;
+.forgot-password a {
+  font-size: 12px;
+  color: #0d314f;
+  font-weight: 600;
+  text-decoration: none;
 }
 
-.login-footer {
-    text-align: center;
-    margin-top: 20px;
+/* Botón Ingresar */
+.btn-submit {
+  width: 100%;
+  padding: 12px;
+  background-color: #0d314f;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
 }
 
-.login-footer a {
-    color: #1e4d78;
-    text-decoration: none;
+.btn-submit:hover {
+  background-color: #092238;
 }
 
-.login-footer a:hover {
-    text-decoration: underline;
+/* Enlace inferior */
+.footer-link {
+  margin-top: 20px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.footer-link a {
+  color: #0d314f;
+  font-weight: 600;
+  text-decoration: none;
 }
