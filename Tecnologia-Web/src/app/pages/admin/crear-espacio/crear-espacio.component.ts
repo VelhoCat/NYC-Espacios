@@ -1,12 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 
-import { DISTRITOS, SERVICIOS } from '../../../models/espacio.model';
-import { aEspacioCatalogo, espacioVacio, FormularioEspacio } from '../../../models/formularios/formularioespacio';
+import { DISTRITOS, Espacio, SERVICIOS } from '../../../models/espacio.model';
+import { espacioVacio, FormularioEspacio } from '../../../models/formularios/formularioespacio';
 import { NIVELES_PRECIO } from '../../../models/nivelprecio.enum';
-import { TIPOS_ESPACIO } from '../../../models/tipoespacio.enum';
-import { CatalogoService, EspacioCatalogo } from '../../../services/catalogo.service';
+import { ETIQUETA_TIPO_ESPACIO, TIPOS_ESPACIO } from '../../../models/tipoespacio.enum';
 import { EspacioService } from '../../../services/espacio.service';
 
 
@@ -17,9 +17,8 @@ import { EspacioService } from '../../../services/espacio.service';
   templateUrl: './crear-espacio.component.html',
   styleUrls: ['./crear-espacio.component.css']
 })
-export class CrearEspacioComponent {
+export class CrearEspacioComponent implements OnInit, OnDestroy {
 
-  /** parte vacia porque el ngModel lo va rellenando solo */
   formulario: FormularioEspacio = espacioVacio();
 
   tipos = TIPOS_ESPACIO;
@@ -31,13 +30,31 @@ export class CrearEspacioComponent {
   exito = '';
   error = '';
 
-  constructor(
-    private espacioService: EspacioService,
-    private catalogoService: CatalogoService
-  ) { }
+  private espacios: Espacio[] = [];
+  private sub?: Subscription;
 
-  get espaciosCatalogo(): EspacioCatalogo[] {
-    return this.catalogoService.listar();
+  constructor(private espacioService: EspacioService) { }
+
+  ngOnInit(): void {
+    this.sub = this.espacioService.listar().subscribe(espacios => {
+      this.espacios = espacios;
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.sub?.unsubscribe();
+  }
+
+  get espaciosCatalogo(): { nombre: string; tipo: string; ubicacion: string; capacidad: number; horario: string; tarifa: number }[] {
+    return this.espacios.map(e => ({
+      nombre: e.nombre,
+      tipo: ETIQUETA_TIPO_ESPACIO[e.tipo],
+      ubicacion: e.distrito,
+      capacidad: e.capacidad,
+      horario: e.horaApertura + ' - ' + e.horaCierre,
+      tarifa: e.tarifaHora
+    }));
+
   }
 
   servicioMarcado(s: string): boolean {
@@ -60,7 +77,6 @@ export class CrearEspacioComponent {
     this.exito = '';
     this.error = '';
 
-    /** valido antes de llamar al service para no gastar la peticion si igual va a fallar */
     if (!this.formulario.nombre.trim()) {
       this.error = 'El nombre es obligatorio';
       return;
@@ -77,7 +93,6 @@ export class CrearEspacioComponent {
     this.creando = true;
     this.espacioService.crear(this.formulario).subscribe({
       next: espacio => {
-        this.catalogoService.agregar(aEspacioCatalogo(this.formulario));
         this.exito = `Espacio "${espacio.nombre}" creado`;
         this.formulario = espacioVacio();
         this.creando = false;

@@ -9,7 +9,6 @@ import { ESPACIOS_SEMILLA } from './datos_semilla';
 
 const CLAVE = 'nyc_espacios';
 
-/** Delay artificial */
 const LATENCIA = 350;
 
 @Injectable({ providedIn: 'root' })
@@ -28,7 +27,7 @@ export class EspacioService {
     return this.espacios$.asObservable();
   }
 
-  obtenerPorId(id: string): Observable<Espacio> {
+  obtenerPorId(id: number): Observable<Espacio> {
     const encontrado = this.espacios$.value.find(e => e.id === id);
     if (!encontrado) {
       return throwError(() => new Error('Espacio no encontrado'));
@@ -57,7 +56,7 @@ export class EspacioService {
 
   crear(dto: FormularioEspacio): Observable<Espacio> {
     const nuevo: Espacio = {
-      id: this.almacenamiento.nuevoId('esp'),
+      id: this.siguienteId(),
       nombre: dto.nombre,
       tipo: dto.tipo,
       distrito: dto.distrito,
@@ -79,12 +78,16 @@ export class EspacioService {
     return of(nuevo).pipe(delay(LATENCIA));
   }
 
-  eliminar(id: string): Observable<void> {
+  eliminar(id: number): Observable<void> {
     this.guardar(this.espacios$.value.filter(e => e.id !== id));
     return of(void 0).pipe(delay(LATENCIA));
   }
 
-  /** Cada cambio pasa por aca s guarda en storage y le avisa a todos los que estan suscritos */
+  private siguienteId(): number {
+    const ids = this.espacios$.value.map(e => e.id);
+    return ids.length ? Math.max(...ids) + 1 : 1;
+  }
+
   private guardar(lista: Espacio[]): void {
     this.almacenamiento.escribir(CLAVE, lista);
     this.espacios$.next(lista);

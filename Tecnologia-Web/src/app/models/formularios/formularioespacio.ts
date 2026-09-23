@@ -1,6 +1,5 @@
 import { NivelPrecio } from '../nivelprecio.enum';
-import { ETIQUETA_TIPO_ESPACIO, TipoEspacio } from '../tipoespacio.enum';
-import { EspacioCatalogo } from '../../services/catalogo.service';
+import { TipoEspacio } from '../tipoespacio.enum';
 
 export interface FormularioEspacio {
   nombre: string;
@@ -35,20 +34,5 @@ export function espacioVacio(): FormularioEspacio {
     reglas: '',
     horaApertura: '08:00',
     horaCierre: '22:00'
-  };
-}
-
-export function aEspacioCatalogo(f: FormularioEspacio): Omit<EspacioCatalogo, 'id'> {
-  return {
-    nombre: f.nombre.trim(),
-    tipo: ETIQUETA_TIPO_ESPACIO[f.tipo],
-    ubicacion: f.distrito,
-    direccion: f.direccion ? `${f.direccion}, ${f.distrito}` : f.distrito,
-    capacidad: f.capacidad,
-    tarifa: f.tarifaHora,
-    horario: `${f.horaApertura} - ${f.horaCierre}`,
-    descripcion: f.descripcion,
-    servicios: f.servicios,
-    reglas: f.reglas.split('\n').map(r => r.trim()).filter(r => r)
   };
 }
