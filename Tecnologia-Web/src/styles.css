@@ -1,1 +1,15 @@
-/* You can add global styles to this file, and also import other style files */
+/* Estilos base provisionales. El Lote 1 podrá reemplazarlos por el Design System. */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: #1b1b1b;
+  background: #fff;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  line-height: 1.5;
+}
+
+.estado--pendiente { background: #e7f6f8; color: #1a4480; }
+.estado--confirmada { background: #ecf3ec; color: #008817; }
+.estado--cancelada { background: #f0f0f0; color: #565c65; }
+.estado--rechazada { background: #f4e3db; color: #b50909; }

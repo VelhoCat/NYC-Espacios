@@ -1,0 +1,54 @@
+<main class="pagina-detalle">
+  <p *ngIf="cargando">Cargando reserva...</p>
+
+  <section class="no-encontrada" *ngIf="!cargando && !reserva">
+    <h1>Reserva no encontrada</h1>
+    <p>La reserva no existe o no pertenece al usuario actual.</p>
+    <a routerLink="/reservas" class="boton">Volver a Mis reservas</a>
+  </section>
+
+  <ng-container *ngIf="reserva">
+    <a routerLink="/reservas" class="volver">← Volver a Mis reservas</a>
+
+    <article class="detalle">
+      <header>
+        <div>
+          <small>Reserva {{ reserva.id }}</small>
+          <h1>{{ reserva.nombreEspacio }}</h1>
+        </div>
+        <span class="estado" [ngClass]="configEstado[reserva.estado].clase">
+          {{ configEstado[reserva.estado].etiqueta }}
+        </span>
+      </header>
+
+      <dl>
+        <div><dt>Fecha</dt><dd>{{ reserva.fecha }}</dd></div>
+        <div><dt>Horario</dt><dd>{{ reserva.horaInicio }}–{{ reserva.horaFin }}</dd></div>
+        <div><dt>Asistentes</dt><dd>{{ reserva.asistentes }}</dd></div>
+        <div>
+          <dt>Tarifa por hora</dt>
+          <dd>{{ reserva.tarifaHora === undefined ? 'No informada' : (reserva.tarifaHora | currency:'USD':'symbol':'1.0-0') }}</dd>
+        </div>
+        <div>
+          <dt>Costo total</dt>
+          <dd>{{ reserva.costoTotal === undefined ? 'No informado' : (reserva.costoTotal | currency:'USD':'symbol':'1.0-0') }}</dd>
+        </div>
+        <div><dt>Creada</dt><dd>{{ reserva.fechaCreacion | date:'medium' }}</dd></div>
+      </dl>
+
+      <section class="proposito" *ngIf="reserva.proposito">
+        <h2>Propósito</h2>
+        <p>{{ reserva.proposito }}</p>
+      </section>
+
+      <p class="aviso" *ngIf="motivoBloqueo as motivo">{{ motivo }}</p>
+
+      <div class="acciones">
+        <a routerLink="/reservas" class="boton boton--secundario">Volver</a>
+        <a *ngIf="sePuedeModificar" [routerLink]="['/reservas', reserva.id, 'editar']" class="boton">
+          Modificar reserva
+        </a>
+      </div>
+    </article>
+  </ng-container>
+</main>
