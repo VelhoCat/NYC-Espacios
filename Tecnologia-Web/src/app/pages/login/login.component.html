@@ -1,1 +1,53 @@
-<p>login works!</p>
+<div class="login-container">
+  <!-- Icono y títulos fuera de la tarjeta -->
+  <div class="header">
+    <div class="icon-box">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+        <polyline points="10 17 15 12 10 7"></polyline>
+        <line x1="15" y1="12" x2="3" y2="12"></line>
+      </svg>
+    </div>
+    <h2>Iniciar sesión</h2>
+    <p>Accede con tu cuenta municipal</p>
+  </div>
+
+  <!-- Tarjeta blanca principal -->
+  <div class="card">
+    <form (ngSubmit)="IniciarSecion()">
+      <div class="form-group">
+        <label for="correo">Correo electrónico</label>
+        <input 
+          type="email" 
+          name="correo" 
+          id="correo" 
+          [(ngModel)]="correo" 
+          placeholder="tucorreo@ejemplo.com" 
+          required 
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="contrasena">Contraseña</label>
+        <input 
+          type="password" 
+          name="contrasena" 
+          id="contrasena" 
+          [(ngModel)]="contrasena" 
+          placeholder="••••••••" 
+          required 
+        />
+      </div>
+
+      <div class="forgot-password">
+        <a href="#">¿Olvidaste tu contraseña?</a>
+      </div>
+
+      <button type="submit" class="btn-submit">Ingresar</button>
+    </form>
+
+  <!-- Enlace inferior fuera de la tarjeta -->
+  <div class="footer-link">
+    ¿No tienes cuenta? <a href="#">Crear una</a>
+  </div>
+</div>
