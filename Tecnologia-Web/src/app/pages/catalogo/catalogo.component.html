@@ -29,29 +29,29 @@
           [(ngModel)]="tipoSeleccionado">
 
           <option value="">Todos</option>
-          <option value="Cancha Deportiva">Cancha Deportiva</option>
-          <option value="Salón Comunitario">Salón Comunitario</option>
-          <option value="Plaza">Plaza</option>
-          <option value="Centro Cultural">Centro Cultural</option>
-          <option value="Quincho">Quincho</option>
+          <option
+            *ngFor="let t of tipos"
+            [value]="t.valor">
+            {{ t.etiqueta }}
+          </option>
 
         </select>
       </div>
 
 
       <div class="grupo-filtro">
-        <label for="ubicacion">Ubicación</label>
+        <label for="distrito">Distrito</label>
 
         <select
-          id="ubicacion"
-          [(ngModel)]="ubicacionSeleccionada">
+          id="distrito"
+          [(ngModel)]="distritoSeleccionado">
 
-          <option value="">Todas</option>
-          <option value="Manhattan">Manhattan</option>
-          <option value="Brooklyn">Brooklyn</option>
-          <option value="Queens">Queens</option>
-          <option value="Bronx">Bronx</option>
-          <option value="Staten Island">Staten Island</option>
+          <option value="">Todos</option>
+          <option
+            *ngFor="let d of distritos"
+            [value]="d">
+            {{ d }}
+          </option>
 
         </select>
       </div>
@@ -86,7 +86,7 @@
           *ngFor="let espacio of espaciosFiltrados">
 
           <div class="tipo-espacio">
-            {{ espacio.tipo }}
+            {{ etiquetaTipo[espacio.tipo] }}
           </div>
 
           <div class="contenido-tarjeta">
@@ -94,7 +94,7 @@
             <h3>{{ espacio.nombre }}</h3>
 
             <p class="ubicacion">
-              📍 {{ espacio.ubicacion }}
+              📍 {{ espacio.distrito }}
             </p>
 
             <p class="descripcion">
@@ -107,11 +107,11 @@
                 👥 {{ espacio.capacidad }}
               </span>
 
-              <span *ngIf="espacio.tarifa > 0">
-                💲{{ espacio.tarifa }}/hora
+              <span *ngIf="espacio.tarifaHora > 0">
+                💲{{ espacio.tarifaHora }}/hora
               </span>
 
-              <span *ngIf="espacio.tarifa === 0">
+              <span *ngIf="espacio.tarifaHora === 0">
                 Gratis
               </span>
 
