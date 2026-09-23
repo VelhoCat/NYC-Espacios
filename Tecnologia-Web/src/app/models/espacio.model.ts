@@ -3,7 +3,7 @@ import { TipoEspacio } from './tipoespacio.enum';
 
 
 export interface Espacio {
-  id: string;
+  id: number;
   nombre: string;                 
   tipo: TipoEspacio;              
   distrito: string;               
