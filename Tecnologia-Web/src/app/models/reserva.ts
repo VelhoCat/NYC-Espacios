@@ -1,10 +1,6 @@
 import { EstadoReserva } from './estado-reserva';
 
-/**
- * Contrato compartido provisional con el Lote 2.
- * Los campos de tarifa son opcionales porque las reservas antiguas del motor
- * todavía no los incluyen.
- */
+/** Datos utilizados en la creación y administración de una reserva. */
 export interface Reserva {
   id: string;
   espacioId: number;

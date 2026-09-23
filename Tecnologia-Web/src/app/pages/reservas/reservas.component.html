@@ -4,6 +4,7 @@
   <p class="introduccion">
     Consulta el detalle, modifica el horario o cancela tus reservas.
   </p>
+  <p><a routerLink="/catalogo" class="boton">Nueva reserva</a></p>
 
   <div class="mensaje" [class.mensaje--error]="mensajeError" *ngIf="mensaje">
     <span>{{ mensaje }}</span>
@@ -15,7 +16,8 @@
   <section class="estado-vacio" *ngIf="!cargando && reservas.length === 0">
     <span>📅</span>
     <h2>No tienes reservas</h2>
-    <p>Cuando el Lote 2 registre una reserva aparecerá en esta pantalla.</p>
+    <p>Selecciona un espacio para crear tu primera reserva.</p>
+    <a routerLink="/catalogo" class="boton">Ver espacios</a>
   </section>
 
   <section class="lista" *ngIf="!cargando && reservas.length > 0">

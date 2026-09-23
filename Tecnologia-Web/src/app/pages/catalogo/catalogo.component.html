@@ -1,1 +1,73 @@
-<p>catalogo works!</p>
+<main class="pagina-catalogo">
+  <nav class="navegacion">
+    <a routerLink="/">Inicio</a>
+    <a routerLink="/reservas">Mis reservas</a>
+  </nav>
+
+  <h1>Espacios disponibles</h1>
+  <p class="introduccion">Selecciona un lugar y completa los datos de la reserva.</p>
+
+  <section class="espacios">
+    <article class="espacio" *ngFor="let espacio of espacios"
+             [class.espacio--seleccionado]="espacioSeleccionado?.id === espacio.id">
+      <small>{{ espacio.tipo }}</small>
+      <h2>{{ espacio.nombre }}</h2>
+      <p>{{ espacio.descripcion }}</p>
+      <ul>
+        <li>📍 {{ espacio.ubicacion }}</li>
+        <li>👥 Hasta {{ espacio.capacidad }} personas</li>
+        <li>💲{{ espacio.tarifaHora }} por hora</li>
+      </ul>
+      <button type="button" (click)="seleccionar(espacio)">
+        {{ espacioSeleccionado?.id === espacio.id ? 'Seleccionado' : 'Seleccionar' }}
+      </button>
+    </article>
+  </section>
+
+  <section class="formulario" *ngIf="espacioSeleccionado as espacio">
+    <h2>Reservar {{ espacio.nombre }}</h2>
+    <p>La fecha debe tener al menos 24 horas de anticipación.</p>
+
+    <form (ngSubmit)="reservar()">
+      <div class="campos">
+        <label>
+          Fecha
+          <input name="fecha" type="date" [min]="fechaMinima" [(ngModel)]="fecha" required>
+        </label>
+        <label>
+          Hora de inicio
+          <select name="horaInicio" [(ngModel)]="horaInicio"
+                  (ngModelChange)="alCambiarInicio()" required>
+            <option value="">Selecciona</option>
+            <option *ngFor="let hora of horasInicio" [value]="hora">{{ hora }}</option>
+          </select>
+        </label>
+        <label>
+          Hora de término
+          <select name="horaFin" [(ngModel)]="horaFin" [disabled]="!horaInicio" required>
+            <option value="">Selecciona</option>
+            <option *ngFor="let hora of horasFin" [value]="hora">{{ hora }}</option>
+          </select>
+        </label>
+        <label>
+          Asistentes
+          <input name="asistentes" type="number" min="1" [max]="espacio.capacidad"
+                 [(ngModel)]="asistentes" required>
+        </label>
+      </div>
+
+      <label>
+        Motivo de la reserva (opcional)
+        <textarea name="proposito" rows="3" maxlength="180" [(ngModel)]="proposito"></textarea>
+      </label>
+
+      <p class="error" *ngIf="mensajeError">{{ mensajeError }}</p>
+      <div class="resumen">
+        <span>Total estimado: <strong>{{ costoEstimado | currency:'USD':'symbol':'1.0-0' }}</strong></span>
+        <button type="submit" [disabled]="guardando">
+          {{ guardando ? 'Guardando...' : 'Confirmar reserva' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</main>

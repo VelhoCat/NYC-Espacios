@@ -9,6 +9,17 @@ import { PoliticaReservaService } from './politica-reserva.service';
 const LLAVE_RESERVAS = 'reservas';
 export const USUARIO_DEMO_ID = 'u1';
 
+export interface NuevaReserva {
+  espacioId: number;
+  nombreEspacio: string;
+  fecha: string;
+  horaInicio: string;
+  horaFin: string;
+  asistentes: number;
+  proposito?: string;
+  tarifaHora: number;
+}
+
 /** HU-07 a HU-10: operaciones posteriores a la creación de una reserva. */
 @Injectable({ providedIn: 'root' })
 export class CicloReservaService {
@@ -40,6 +51,43 @@ export class CicloReservaService {
         reserva.id === id && reserva.usuarioId === usuarioId
       ))
     );
+  }
+
+  crear(datos: NuevaReserva, usuarioId = USUARIO_DEMO_ID): Observable<Reserva> {
+    if (!datos.fecha || !datos.horaInicio || !datos.horaFin) {
+      return throwError(() => new Error('Debes completar la fecha y el horario.'));
+    }
+    if (datos.horaInicio >= datos.horaFin) {
+      return throwError(() => new Error('La hora final debe ser posterior a la inicial.'));
+    }
+    if (!Number.isInteger(datos.asistentes) || datos.asistentes < 1) {
+      return throwError(() => new Error('La cantidad de asistentes no es válida.'));
+    }
+
+    const inicio = new Date(`${datos.fecha}T${datos.horaInicio}:00`);
+    const horasAnticipacion = (inicio.getTime() - Date.now()) / 3_600_000;
+    if (Number.isNaN(inicio.getTime()) || horasAnticipacion < 24) {
+      return throwError(() => new Error('La reserva debe hacerse con al menos 24 horas de anticipación.'));
+    }
+
+    const mismoEspacioYDia = this.reservas$.value.filter(reserva =>
+      reserva.espacioId === datos.espacioId && reserva.fecha === datos.fecha
+    );
+    if (this.haySolapamiento(mismoEspacioYDia, datos.horaInicio, datos.horaFin)) {
+      return throwError(() => new Error('El espacio ya está reservado en ese horario.'));
+    }
+
+    const reserva: Reserva = {
+      ...datos,
+      id: `res-${Date.now()}`,
+      estado: EstadoReserva.Pendiente,
+      usuarioId,
+      fechaCreacion: new Date().toISOString(),
+      costoTotal: this.calcularCosto(datos.tarifaHora, datos.horaInicio, datos.horaFin)
+    };
+
+    this.guardar([reserva, ...this.reservas$.value]);
+    return of(reserva).pipe(delay(180));
   }
 
   haySolapamiento(

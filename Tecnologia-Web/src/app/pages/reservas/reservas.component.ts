@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { CONFIG_ESTADO } from '../../models/estado-reserva';
@@ -24,10 +25,14 @@ export class ReservasComponent implements OnInit, OnDestroy {
 
   constructor(
     private cicloReserva: CicloReservaService,
-    private politica: PoliticaReservaService
+    private politica: PoliticaReservaService,
+    private ruta: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
+    if (this.ruta.snapshot.queryParamMap.get('creada') === '1') {
+      this.mostrarMensaje('Reserva creada correctamente.');
+    }
     this.sub = this.cicloReserva.listarPorUsuario(USUARIO_DEMO_ID)
       .subscribe(reservas => {
         this.reservas = [...reservas].sort((a, b) =>
