@@ -1,1 +1,86 @@
-<p>reservas works!</p>
+<main class="pagina-reservas">
+  <a routerLink="/" class="volver">← Volver</a>
+  <h1>Mis reservas</h1>
+  <p class="introduccion">
+    Consulta el detalle, modifica el horario o cancela tus reservas.
+  </p>
+  <p><a routerLink="/catalogo" class="boton">Nueva reserva</a></p>
+
+  <div class="mensaje" [class.mensaje--error]="mensajeError" *ngIf="mensaje">
+    <span>{{ mensaje }}</span>
+    <button type="button" (click)="mensaje = ''">×</button>
+  </div>
+
+  <p *ngIf="cargando">Cargando reservas...</p>
+
+  <section class="estado-vacio" *ngIf="!cargando && reservas.length === 0">
+    <span>📅</span>
+    <h2>No tienes reservas</h2>
+    <p>Selecciona un espacio para crear tu primera reserva.</p>
+    <a routerLink="/catalogo" class="boton">Ver espacios</a>
+  </section>
+
+  <section class="lista" *ngIf="!cargando && reservas.length > 0">
+    <article class="reserva" *ngFor="let reserva of reservas; trackBy: porId">
+      <div class="reserva__contenido">
+        <div class="titulo-estado">
+          <h2>{{ reserva.nombreEspacio }}</h2>
+          <span class="estado" [ngClass]="configEstado[reserva.estado].clase">
+            {{ configEstado[reserva.estado].etiqueta }}
+          </span>
+        </div>
+
+        <div class="datos">
+          <span>📅 {{ reserva.fecha }}</span>
+          <span>🕒 {{ reserva.horaInicio }}–{{ reserva.horaFin }}</span>
+          <span>👥 {{ reserva.asistentes }} asistentes</span>
+          <span *ngIf="reserva.tarifaHora !== undefined">
+            💲{{ reserva.tarifaHora | currency:'USD':'symbol':'1.0-0' }}/h
+            · Total {{ (reserva.costoTotal || 0) | currency:'USD':'symbol':'1.0-0' }}
+          </span>
+          <span *ngIf="reserva.tarifaHora === undefined">💲 Tarifa no informada</span>
+        </div>
+
+        <p class="proposito" *ngIf="reserva.proposito">“{{ reserva.proposito }}”</p>
+        <p class="politica" *ngIf="motivoBloqueo(reserva) as motivo">{{ motivo }}</p>
+      </div>
+
+      <div class="acciones">
+        <a [routerLink]="['/reservas', reserva.id]" class="boton boton--secundario">
+          Ver detalle
+        </a>
+        <a *ngIf="sePuedeGestionar(reserva)"
+           [routerLink]="['/reservas', reserva.id, 'editar']" class="boton">
+          Modificar
+        </a>
+        <button *ngIf="sePuedeGestionar(reserva)" type="button"
+                class="boton boton--peligro" (click)="solicitarCancelacion(reserva)">
+          Cancelar
+        </button>
+      </div>
+    </article>
+  </section>
+</main>
+
+<div class="modal-fondo" *ngIf="reservaACancelar" (click)="cerrarConfirmacion()">
+  <section class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <h2>Confirmar cancelación</h2>
+    <p>
+      ¿Quieres cancelar la reserva de
+      <strong>{{ reservaACancelar.nombreEspacio }}</strong> para el
+      {{ reservaACancelar.fecha }} de {{ reservaACancelar.horaInicio }} a
+      {{ reservaACancelar.horaFin }}?
+    </p>
+    <p class="aviso">
+      La reserva permanecerá en el historial con estado “Cancelada”.
+    </p>
+    <div class="acciones acciones--final">
+      <button type="button" class="boton boton--secundario" (click)="cerrarConfirmacion()">
+        Volver
+      </button>
+      <button type="button" class="boton boton--peligro" (click)="confirmarCancelacion()">
+        Sí, cancelar reserva
+      </button>
+    </div>
+  </section>
+</div>

@@ -1,12 +1,17 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
+import { FormsModule } from '@angular/forms';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+
 import { CatalogoComponent } from './pages/catalogo/catalogo.component';
 import { ReservasComponent } from './pages/reservas/reservas.component';
-import { AdminComponent } from './components/admin/admin.component';
+import { AdminComponent } from './pages/admin/admin.component';
 import { LoginComponent } from './pages/login/login.component';
+import { DetalleEspacioComponent } from './pages/detalle-espacio/detalle-espacio.component';
+import { DetalleReservaComponent } from './pages/detalle-reserva/detalle-reserva.component';
+import { EditarReservaComponent } from './pages/editar-reserva/editar-reserva.component';
 
 @NgModule({
   declarations: [
@@ -14,12 +19,18 @@ import { LoginComponent } from './pages/login/login.component';
     CatalogoComponent,
     ReservasComponent,
     AdminComponent,
-    LoginComponent
+    LoginComponent,
+    DetalleEspacioComponent,
+    DetalleReservaComponent,
+    EditarReservaComponent
   ],
+
   imports: [
     BrowserModule,
-    AppRoutingModule
+    AppRoutingModule,
+    FormsModule
   ],
+
   providers: [],
   bootstrap: [AppComponent]
 })
