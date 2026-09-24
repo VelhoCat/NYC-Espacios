@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -13,26 +14,28 @@ export class LoginComponent {
   contrasena: string = '';
   mensajeError: string = '';
 
-  constructor(private router: Router) { }
+  constructor(private auth: AuthService, private router: Router) { }
 
   IniciarSecion(): void {
 
     this.mensajeError = '';
 
-    if (!this.correo  || !this.contrasena) {
-      this.mensajeError = 'Debes ingresar tu correo y contraseña';
+    if (!this.correo || !this.contrasena) {
+      this.mensajeError = 'Debes ingresar tu correo y contraseña';
       return;
-    } 
+    }
     if (!this.correo.includes('@')) {
-      this.mensajeError = 'Debes ingresar un correo válido';
+      this.mensajeError = 'Debes ingresar un correo válido';
       return;
     }
-    //solución temporal
-    if (this.correo==='admin' && this.contrasena==='1234') { 
-      this.router.navigate(['admin']);
+
+    const usuario = this.auth.login(this.correo, this.contrasena);
+
+    if (usuario === null) {
+      this.mensajeError = 'Correo o contraseña incorrectos';
+      return;
     }
-    else {
-      this.mensajeError = 'Correo o contraseña incorrectos';
-    }
+
+    this.router.navigate([usuario.rol === 'Administrador' ? '/admin' : '/catalogo']);
   }
 }

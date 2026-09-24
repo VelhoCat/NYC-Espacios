@@ -8,16 +8,18 @@ import { DetalleEspacioComponent } from './pages/detalle-espacio/detalle-espacio
 import { CrearEspacioComponent } from './pages/admin/crear-espacio/crear-espacio.component';
 import { DetalleReservaComponent } from './pages/detalle-reserva/detalle-reserva.component';
 import { EditarReservaComponent } from './pages/editar-reserva/editar-reserva.component';
+import { AuthGuard } from './guards/auth.guard';
+import { AdminGuard } from './guards/admin.guard';
 
 const routes: Routes = [
   { path: '', component: LoginComponent },
-  { path: 'catalogo', component: CatalogoComponent },
-  { path: 'espacio/:id', component: DetalleEspacioComponent },
-  { path: 'reservas', component: ReservasComponent },
-  { path: 'reservas/:id/editar', component: EditarReservaComponent },
-  { path: 'reservas/:id', component: DetalleReservaComponent },
-  { path: 'admin', component: AdminComponent },
-  { path: 'admin/crear-espacio', component: CrearEspacioComponent }
+  { path: 'catalogo', component: CatalogoComponent, canActivate: [AuthGuard] },
+  { path: 'espacio/:id', component: DetalleEspacioComponent, canActivate: [AuthGuard] },
+  { path: 'reservas', component: ReservasComponent, canActivate: [AuthGuard] },
+  { path: 'reservas/:id/editar', component: EditarReservaComponent, canActivate: [AuthGuard] },
+  { path: 'reservas/:id', component: DetalleReservaComponent, canActivate: [AuthGuard] },
+  { path: 'admin', component: AdminComponent, canActivate: [AuthGuard, AdminGuard] },
+  { path: 'admin/crear-espacio', component: CrearEspacioComponent, canActivate: [AuthGuard, AdminGuard] }
 ];
 
 @NgModule({

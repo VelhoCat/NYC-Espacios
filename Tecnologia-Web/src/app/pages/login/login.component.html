@@ -44,6 +44,9 @@
       </div>
 
       <button type="submit" class="btn-submit">Ingresar</button>
+      <p *ngIf="mensajeError" role="alert" style="color: #b91c1c; margin-top: 12px;">
+  {{ mensajeError }}
+</p>
     </form>
 
   <!-- Enlace inferior fuera de la tarjeta -->
