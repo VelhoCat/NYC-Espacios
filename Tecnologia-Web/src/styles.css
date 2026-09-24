@@ -9,6 +9,13 @@
   --gris: #555555;
   --borde: #d9d9d9;
   --fondo-suave: #F4F7FA;
+
+  /* Alias usados por componentes existentes */
+  --blanco: #ffffff;
+  --linea-2: var(--borde);
+  --tx2: #5c6a79;
+  --fuente-texto: 'Source Sans 3', 'Segoe UI', Arial, sans-serif;
+  --fuente-titulo: 'Merriweather', Georgia, serif;
 }
 
 * {
@@ -17,13 +24,13 @@
 
 body {
   margin: 0;
-  font-family: 'Source Sans 3', 'Segoe UI', Arial, sans-serif;
+  font-family: var(--fuente-texto);
   color: #1b1b1b;
   background: #ffffff;
 }
 
 h1, h2, h3 {
-  font-family: 'Merriweather', Georgia, serif;
+  font-family: var(--fuente-titulo);
   color: var(--navy);
 }
 
@@ -45,4 +52,172 @@ input, select, textarea {
 
 input:focus, select:focus, textarea:focus {
   outline: 2px solid var(--cian);
+}
+
+/* ── Utilidades de layout ─────────────────────────── */
+
+.contenedor {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.contenedor--medio {
+  max-width: 860px;
+}
+
+.seccion {
+  padding: 28px 0 48px;
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fila--envuelve {
+  flex-wrap: wrap;
+}
+
+.fila--separada {
+  justify-content: space-between;
+}
+
+.crece {
+  flex: 1;
+}
+
+.grilla {
+  display: grid;
+  gap: 14px;
+}
+
+.grilla--2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.grilla--3 {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+@media (max-width: 700px) {
+  .grilla--2, .grilla--3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Texto ────────────────────────────────────────── */
+
+.texto-suave {
+  color: var(--tx2);
+}
+
+.texto-chico {
+  font-size: 0.85rem;
+}
+
+/* ── Tarjetas ─────────────────────────────────────── */
+
+.tarjeta {
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(17, 47, 78, 0.08);
+}
+
+.tarjeta__cuerpo {
+  padding: 20px;
+}
+
+/* ── Formularios ──────────────────────────────────── */
+
+.campo-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.etiqueta {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--navy);
+}
+
+.campo {
+  width: 100%;
+}
+
+/* ── Botones ──────────────────────────────────────── */
+
+.boton {
+  background: var(--navy);
+  color: var(--blanco);
+  border: none;
+  border-radius: 6px;
+  padding: 10px 18px;
+  font-weight: 700;
+}
+
+.boton--contorno {
+  background: var(--blanco);
+  color: var(--navy);
+  border: 2px solid var(--navy);
+}
+
+.boton[disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ── Avisos e insignias ───────────────────────────── */
+
+.alerta {
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin-bottom: 14px;
+}
+
+.alerta--ok {
+  background: #e7f4e4;
+  border: 1px solid #2e8540;
+  color: #205c2a;
+}
+
+.alerta--error {
+  background: #fbe1e0;
+  border: 1px solid var(--rojo);
+  color: #8a1f1a;
+}
+
+.insignia {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.insignia--gris {
+  background: #eceef1;
+  color: #3d4551;
+}
+
+/* ── Girador (spinner) ────────────────────────────── */
+
+.girador {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: var(--blanco);
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: -2px;
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
 }
