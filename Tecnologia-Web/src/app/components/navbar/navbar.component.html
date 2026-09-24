@@ -6,6 +6,7 @@
     <a routerLink="/catalogo" routerLinkActive="activo">Catálogo</a>
     <a routerLink="/reservas" routerLinkActive="activo">Mis reservas</a>
     <a *ngIf="auth.esAdmin()" routerLink="/admin" routerLinkActive="activo">Administración</a>
+    <a *ngIf="auth.esAdmin()" routerLink="/admin/crear-espacio" routerLinkActive="activo">Espacios</a>
     <a *ngIf="auth.esAdmin()" routerLink="/admin/reportes" routerLinkActive="activo">Reportes</a>
   </div>
 
