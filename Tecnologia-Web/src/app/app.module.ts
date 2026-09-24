@@ -12,6 +12,7 @@ import { LoginComponent } from './pages/login/login.component';
 import { DetalleEspacioComponent } from './pages/detalle-espacio/detalle-espacio.component';
 import { DetalleReservaComponent } from './pages/detalle-reserva/detalle-reserva.component';
 import { EditarReservaComponent } from './pages/editar-reserva/editar-reserva.component';
+import { ReportesComponent } from './pages/reportes/reportes.component';
 
 @NgModule({
   declarations: [
@@ -22,7 +23,8 @@ import { EditarReservaComponent } from './pages/editar-reserva/editar-reserva.co
     LoginComponent,
     DetalleEspacioComponent,
     DetalleReservaComponent,
-    EditarReservaComponent
+    EditarReservaComponent,
+    ReportesComponent
   ],
 
   imports: [
