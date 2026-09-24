@@ -1,1 +1,65 @@
-<p>admin works!</p>
+<section class="admin">
+
+  <h1>Administración de reservas</h1>
+  <p class="subtitulo">Solicitudes de la ciudadanía a la espera de resolución</p>
+
+  <p class="aviso" *ngIf="mensaje">{{ mensaje }}</p>
+
+  <h2>Pendientes ({{ pendientes.length }})</h2>
+
+  <p class="vacio" *ngIf="pendientes.length === 0">
+    No hay solicitudes pendientes por ahora.
+  </p>
+
+  <table *ngIf="pendientes.length > 0">
+    <tr>
+      <th>Espacio</th>
+      <th>Fecha</th>
+      <th>Horario</th>
+      <th>Asistentes</th>
+      <th>Propósito</th>
+      <th>Costo</th>
+      <th>Acciones</th>
+    </tr>
+    <tr *ngFor="let reserva of pendientes">
+      <td>{{ reserva.nombreEspacio }}</td>
+      <td>{{ reserva.fecha }}</td>
+      <td>{{ reserva.horaInicio }} – {{ reserva.horaFin }}</td>
+      <td>{{ reserva.asistentes }}</td>
+      <td>{{ reserva.proposito || '—' }}</td>
+      <td>{{ reserva.costoTotal !== undefined ? ('$' + reserva.costoTotal) : '—' }}</td>
+      <td>
+        <button class="btn-aprobar" (click)="aprobar(reserva)">Aprobar</button>
+        <button class="btn-rechazar" (click)="rechazar(reserva)">Rechazar</button>
+      </td>
+    </tr>
+  </table>
+
+  <h2>Historial</h2>
+
+  <p class="vacio" *ngIf="resueltas.length === 0">
+    Aún no hay reservas resueltas.
+  </p>
+
+  <table *ngIf="resueltas.length > 0">
+    <tr>
+      <th>Espacio</th>
+      <th>Fecha</th>
+      <th>Horario</th>
+      <th>Estado</th>
+      <th>Nota</th>
+    </tr>
+    <tr *ngFor="let reserva of resueltas">
+      <td>{{ reserva.nombreEspacio }}</td>
+      <td>{{ reserva.fecha }}</td>
+      <td>{{ reserva.horaInicio }} – {{ reserva.horaFin }}</td>
+      <td>
+        <span class="estado" [ngClass]="configEstado[reserva.estado].clase">
+          {{ configEstado[reserva.estado].etiqueta }}
+        </span>
+      </td>
+      <td>{{ reserva.notaAdmin || '—' }}</td>
+    </tr>
+  </table>
+
+</section>
