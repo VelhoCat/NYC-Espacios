@@ -87,9 +87,16 @@
     </div>
 
     <div class="campo-grupo">
-      <label class="etiqueta" for="foto">URL de la fotografía</label>
-      <input class="campo" id="foto" name="foto" [(ngModel)]="formulario.urlFoto"
-             placeholder="https://..." />
+      <label class="etiqueta" for="foto">Fotografía del espacio</label>
+      <input class="campo" id="foto" type="file" accept="image/*"
+             (change)="onFotoSeleccionada($event)" />
+      <span class="texto-chico texto-suave" *ngIf="!formulario.urlFoto">
+        Opcional · máximo 1 MB · si no subes una, se mostrará una imagen por defecto
+      </span>
+      <div class="fila" *ngIf="formulario.urlFoto">
+        <img class="foto-previa" [src]="formulario.urlFoto" alt="Vista previa de la fotografía" />
+        <button type="button" class="boton boton--contorno" (click)="quitarFoto()">Quitar foto</button>
+      </div>
     </div>
 
     <div class="campo-grupo">
