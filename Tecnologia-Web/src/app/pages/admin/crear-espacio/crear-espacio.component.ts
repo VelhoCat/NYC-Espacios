@@ -57,6 +57,37 @@ export class CrearEspacioComponent implements OnInit, OnDestroy {
 
   }
 
+  /** Tamaño máximo de la fotografía: localStorage tiene ~5 MB en total. */
+  private readonly TAMANO_MAX_FOTO = 1_000_000;
+
+  onFotoSeleccionada(evento: Event): void {
+    this.error = '';
+    const input = evento.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    if (!archivo) {
+      return;
+    }
+
+    if (!archivo.type.startsWith('image/')) {
+      this.error = 'El archivo debe ser una imagen (jpg, png, webp...)';
+      input.value = '';
+      return;
+    }
+    if (archivo.size > this.TAMANO_MAX_FOTO) {
+      this.error = 'La imagen no puede superar 1 MB';
+      input.value = '';
+      return;
+    }
+
+    const lector = new FileReader();
+    lector.onload = () => this.formulario.urlFoto = lector.result as string;
+    lector.readAsDataURL(archivo);
+  }
+
+  quitarFoto(): void {
+    this.formulario.urlFoto = '';
+  }
+
   servicioMarcado(s: string): boolean {
     return this.formulario.servicios.includes(s);
   }

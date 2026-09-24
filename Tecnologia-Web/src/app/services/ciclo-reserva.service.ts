@@ -186,6 +186,42 @@ export class CicloReservaService {
     return of(cancelada).pipe(delay(180));
   }
 
+  /** Administración: aprueba una reserva pendiente. */
+  aprobar(id: string, nota?: string): Observable<Reserva> {
+    return this.cambiarEstadoAdmin(id, EstadoReserva.Confirmada, nota);
+  }
+
+  /** Administración: rechaza una reserva pendiente. */
+  rechazar(id: string, nota?: string): Observable<Reserva> {
+    return this.cambiarEstadoAdmin(id, EstadoReserva.Rechazada, nota);
+  }
+
+  private cambiarEstadoAdmin(
+    id: string,
+    estado: EstadoReserva,
+    nota?: string
+  ): Observable<Reserva> {
+    const actual = this.reservas$.value.find(reserva => reserva.id === id);
+    if (!actual) {
+      return throwError(() => new Error('Reserva no encontrada.'));
+    }
+    if (actual.estado !== EstadoReserva.Pendiente) {
+      return throwError(() => new Error('Solo se pueden resolver reservas pendientes.'));
+    }
+
+    const actualizada: Reserva = {
+      ...actual,
+      estado,
+      notaAdmin: nota,
+      fechaActualizacion: new Date().toISOString()
+    };
+
+    this.guardar(this.reservas$.value.map(reserva =>
+      reserva.id === id ? actualizada : reserva
+    ));
+    return of(actualizada).pipe(delay(180));
+  }
+
   private buscarPropia(id: string, usuarioId: string): Reserva | undefined {
     return this.reservas$.value.find(reserva =>
       reserva.id === id && reserva.usuarioId === usuarioId

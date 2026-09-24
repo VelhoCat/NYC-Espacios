@@ -11,13 +11,8 @@
     <div class="imagen-espacio">
 
       <img
-        *ngIf="espacio.urlFoto"
-        [src]="espacio.urlFoto"
+        [src]="espacio.urlFoto || 'assets/espacio-default.svg'"
         [alt]="espacio.nombre">
-
-      <div *ngIf="!espacio.urlFoto" class="imagen-placeholder">
-        Imagen del espacio
-      </div>
 
     </div>
 

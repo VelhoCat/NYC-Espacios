@@ -1,0 +1,50 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--navy, #112F4E);
+  color: white;
+  padding: 10px 20px;
+}
+
+.marca {
+  font-family: 'Merriweather', Georgia, serif;
+  font-weight: 700;
+}
+
+.enlaces {
+  display: flex;
+  gap: 16px;
+}
+
+.enlaces a {
+  color: #D2EBF1;
+  text-decoration: none;
+  padding: 6px 4px;
+  border-bottom: 2px solid transparent;
+}
+
+.enlaces a.activo {
+  color: white;
+  border-bottom-color: #00BDE3;
+}
+
+.sesion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.usuario {
+  font-size: 0.9em;
+  color: #D2EBF1;
+}
+
+.sesion button {
+  background: #D83933;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+}

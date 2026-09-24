@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 
+import { NavbarComponent } from './components/navbar/navbar.component';
 import { CatalogoComponent } from './pages/catalogo/catalogo.component';
 import { ReservasComponent } from './pages/reservas/reservas.component';
 import { AdminComponent } from './pages/admin/admin.component';
@@ -17,6 +18,7 @@ import { ReportesComponent } from './pages/reportes/reportes.component';
 @NgModule({
   declarations: [
     AppComponent,
+    NavbarComponent,
     CatalogoComponent,
     ReservasComponent,
     AdminComponent,
