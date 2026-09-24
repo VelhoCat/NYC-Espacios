@@ -1,0 +1,38 @@
+.reportes { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+h1, h2 { color: #112F4E; }
+.volver { color: #112F4E; text-decoration: none; display: inline-block; margin-bottom: 12px; }
+
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.indicador { border: 1px solid #d9d9d9; border-radius: 8px; padding: 14px; text-align: center; background: #F4F7FA; }
+.indicador strong { display: block; font-size: 1.6em; color: #112F4E; }
+.indicador small { color: #555; }
+
+.seccion { margin-bottom: 32px; }
+.seccion select { padding: 6px 10px; border: 1px solid #b5bec7; border-radius: 6px; margin: 0 12px 12px 6px; }
+
+.grilla-envoltorio { overflow-x: auto; }
+.grilla { border-collapse: collapse; width: 100%; }
+.grilla th, .grilla td { border: 1px solid #d9d9d9; padding: 4px 8px; font-size: 0.85em; text-align: center; }
+.grilla thead th { background: #112F4E; color: white; }
+.grilla tbody th { background: #F4F7FA; color: #112F4E; font-weight: 600; }
+.grilla td { min-width: 44px; height: 22px; background: white; }
+.grilla td.ocupado { background: #D83933; }
+
+.leyenda { color: #555; font-size: 0.85em; display: flex; align-items: center; gap: 6px; }
+.cuadro { display: inline-block; width: 14px; height: 14px; border: 1px solid #d9d9d9; background: white; }
+.cuadro.ocupado { background: #D83933; }
+
+.filtros-reporte { margin-bottom: 12px; }
+
+.tabla-reservas { border-collapse: collapse; width: 100%; }
+.tabla-reservas th, .tabla-reservas td { border: 1px solid #d9d9d9; padding: 6px 10px; font-size: 0.9em; text-align: left; }
+.tabla-reservas thead th { background: #112F4E; color: white; }
+.tabla-reservas tbody tr:nth-child(even) { background: #F4F7FA; }
+
+.estado { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.85em; }
+.estado--pendiente  { background: #fff3cd; color: #7a5c00; }
+.estado--confirmada { background: #d9f2e5; color: #14532d; }
+.estado--cancelada  { background: #fde5e3; color: #D83933; }
+.estado--rechazada  { background: #eee; color: #555; }
+
+.vacio { color: #555; }

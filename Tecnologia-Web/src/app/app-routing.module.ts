@@ -8,6 +8,7 @@ import { DetalleEspacioComponent } from './pages/detalle-espacio/detalle-espacio
 import { CrearEspacioComponent } from './pages/admin/crear-espacio/crear-espacio.component';
 import { DetalleReservaComponent } from './pages/detalle-reserva/detalle-reserva.component';
 import { EditarReservaComponent } from './pages/editar-reserva/editar-reserva.component';
+import { ReportesComponent } from './pages/reportes/reportes.component';
 import { AuthGuard } from './guards/auth.guard';
 import { AdminGuard } from './guards/admin.guard';
 
@@ -19,7 +20,8 @@ const routes: Routes = [
   { path: 'reservas/:id/editar', component: EditarReservaComponent, canActivate: [AuthGuard] },
   { path: 'reservas/:id', component: DetalleReservaComponent, canActivate: [AuthGuard] },
   { path: 'admin', component: AdminComponent, canActivate: [AuthGuard, AdminGuard] },
-  { path: 'admin/crear-espacio', component: CrearEspacioComponent, canActivate: [AuthGuard, AdminGuard] }
+  { path: 'admin/crear-espacio', component: CrearEspacioComponent, canActivate: [AuthGuard, AdminGuard] },
+  { path: 'admin/reportes', component: ReportesComponent, canActivate: [AuthGuard, AdminGuard] }
 ];
 
 @NgModule({

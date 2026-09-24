@@ -1,0 +1,108 @@
+<div class="reportes">
+
+  <h1>Reportes y ocupación</h1>
+  <a routerLink="/admin" class="volver">← Volver a administración</a>
+
+  <!-- INDICADORES -->
+  <div class="indicadores">
+    <div class="indicador">
+      <strong>{{ totalSolicitudes }}</strong>
+      <small>Solicitudes totales</small>
+    </div>
+    <div class="indicador">
+      <strong>{{ totalConfirmadas }}</strong>
+      <small>Confirmadas</small>
+    </div>
+    <div class="indicador">
+      <strong>{{ horasReservadas }}</strong>
+      <small>Horas reservadas</small>
+    </div>
+    <div class="indicador">
+      <strong>${{ ingresosEstimados }}</strong>
+      <small>Ingresos estimados</small>
+    </div>
+  </div>
+
+  <!-- GRILLA DE OCUPACION -->
+  <section class="seccion">
+    <h2>Ocupación próximos 7 días</h2>
+
+    <label for="espacioGrilla">Espacio</label>
+    <select id="espacioGrilla" [(ngModel)]="espacioGrillaId">
+      <option *ngFor="let e of espacios" [value]="e.id">{{ e.nombre }}</option>
+    </select>
+
+    <div class="grilla-envoltorio">
+      <table class="grilla">
+        <thead>
+          <tr>
+            <th>Bloque</th>
+            <th *ngFor="let dia of dias">{{ dia.slice(5) }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let bloque of bloques">
+            <th>{{ bloque }}</th>
+            <td
+              *ngFor="let dia of dias"
+              [class.ocupado]="ocupado(dia, bloque)"
+              [title]="ocupado(dia, bloque) ? 'Ocupado' : 'Libre'">
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="leyenda"><span class="cuadro ocupado"></span> Ocupado <span class="cuadro"></span> Libre</p>
+  </section>
+
+  <!-- LISTADO FILTRABLE -->
+  <section class="seccion">
+    <h2>Todas las reservas ({{ reservasFiltradas.length }})</h2>
+
+    <div class="filtros-reporte">
+      <label for="filtroEspacio">Espacio</label>
+      <select id="filtroEspacio" [(ngModel)]="filtroEspacioId">
+        <option value="">Todos</option>
+        <option *ngFor="let e of espacios" [value]="e.id">{{ e.nombre }}</option>
+      </select>
+
+      <label for="filtroEstado">Estado</label>
+      <select id="filtroEstado" [(ngModel)]="filtroEstado">
+        <option value="">Todos</option>
+        <option *ngFor="let est of estados" [value]="est">{{ est }}</option>
+      </select>
+    </div>
+
+    <table class="tabla-reservas">
+      <thead>
+        <tr>
+          <th>Espacio</th>
+          <th>Fecha</th>
+          <th>Horario</th>
+          <th>Asistentes</th>
+          <th>Usuario</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of reservasFiltradas">
+          <td>{{ r.nombreEspacio }}</td>
+          <td>{{ r.fecha }}</td>
+          <td>{{ r.horaInicio }} - {{ r.horaFin }}</td>
+          <td>{{ r.asistentes }}</td>
+          <td>{{ r.usuarioId }}</td>
+          <td>
+            <span class="estado" [ngClass]="configEstado[r.estado].clase">
+              {{ configEstado[r.estado].etiqueta }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p *ngIf="reservasFiltradas.length === 0" class="vacio">
+      No hay reservas con estos filtros.
+    </p>
+  </section>
+
+</div>
