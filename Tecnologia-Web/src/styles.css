@@ -1,15 +1,48 @@
-/* Estilos base provisionales. El Lote 1 podrá reemplazarlos por el Design System. */
-* { box-sizing: border-box; }
+/* Design System municipal - basado en usa.gov */
+@import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap');
+
+:root {
+  --navy: #112F4E;
+  --rojo: #D83933;
+  --cian: #00BDE3;
+  --celeste: #D2EBF1;
+  --gris: #555555;
+  --borde: #d9d9d9;
+  --fondo-suave: #F4F7FA;
+}
+
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
+  font-family: 'Source Sans 3', 'Segoe UI', Arial, sans-serif;
   color: #1b1b1b;
-  background: #fff;
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  line-height: 1.5;
+  background: #ffffff;
 }
 
-.estado--pendiente { background: #e7f6f8; color: #1a4480; }
-.estado--confirmada { background: #ecf3ec; color: #008817; }
-.estado--cancelada { background: #f0f0f0; color: #565c65; }
-.estado--rechazada { background: #f4e3db; color: #b50909; }
+h1, h2, h3 {
+  font-family: 'Merriweather', Georgia, serif;
+  color: var(--navy);
+}
+
+a {
+  color: var(--navy);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input, select, textarea {
+  font-family: inherit;
+  padding: 8px 10px;
+  border: 1px solid #b5bec7;
+  border-radius: 6px;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--cian);
+}

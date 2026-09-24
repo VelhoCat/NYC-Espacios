@@ -1,0 +1,17 @@
+<nav class="navbar" *ngIf="auth.estaLogueado()">
+
+  <span class="marca">NYC · Espacios Públicos</span>
+
+  <div class="enlaces">
+    <a routerLink="/catalogo" routerLinkActive="activo">Catálogo</a>
+    <a routerLink="/reservas" routerLinkActive="activo">Mis reservas</a>
+    <a *ngIf="auth.esAdmin()" routerLink="/admin" routerLinkActive="activo">Administración</a>
+    <a *ngIf="auth.esAdmin()" routerLink="/admin/reportes" routerLinkActive="activo">Reportes</a>
+  </div>
+
+  <div class="sesion">
+    <span class="usuario">{{ auth.getUsuarioActual()?.nombre }}</span>
+    <button (click)="cerrarSesion()">Cerrar sesión</button>
+  </div>
+
+</nav>
