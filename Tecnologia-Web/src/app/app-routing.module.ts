@@ -11,9 +11,10 @@ import { EditarReservaComponent } from './pages/editar-reserva/editar-reserva.co
 import { ReportesComponent } from './pages/reportes/reportes.component';
 import { AuthGuard } from './guards/auth.guard';
 import { AdminGuard } from './guards/admin.guard';
+import { PublicoGuard } from './guards/publico.guard';
 
 const routes: Routes = [
-  { path: '', component: LoginComponent },
+  { path: '', component: LoginComponent, canActivate: [PublicoGuard] },
   { path: 'catalogo', component: CatalogoComponent, canActivate: [AuthGuard] },
   { path: 'espacio/:id', component: DetalleEspacioComponent, canActivate: [AuthGuard] },
   { path: 'reservas', component: ReservasComponent, canActivate: [AuthGuard] },
