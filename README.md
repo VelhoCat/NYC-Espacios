@@ -280,6 +280,7 @@ Integrantes:
 - Diego Pizarro
 - Benjamín Tamarín
 - Edynson Tola
+- Ayleen Humire
 
 ## Nota
 
