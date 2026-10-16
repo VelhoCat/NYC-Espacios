@@ -64,6 +64,12 @@ export class CicloReservaService {
       return throwError(() => new Error('La cantidad de asistentes no es válida.'));
     }
 
+    // Política: de 1 a 4 horas consecutivas por reserva.
+    const duracionMinutos = this.aMinutos(datos.horaFin) - this.aMinutos(datos.horaInicio);
+    if (duracionMinutos > 240) {
+      return throwError(() => new Error('Una reserva puede durar como máximo 4 horas consecutivas.'));
+    }
+
     const inicio = new Date(`${datos.fecha}T${datos.horaInicio}:00`);
     const horasAnticipacion = (inicio.getTime() - Date.now()) / 3_600_000;
     if (Number.isNaN(inicio.getTime()) || horasAnticipacion < 24) {
@@ -75,6 +81,13 @@ export class CicloReservaService {
     );
     if (this.haySolapamiento(mismoEspacioYDia, datos.horaInicio, datos.horaFin)) {
       return throwError(() => new Error('El espacio ya está reservado en ese horario.'));
+    }
+
+    // Política: entre reservas propias del mismo espacio y día deben quedar 4 horas.
+    if (this.violaSeparacion(mismoEspacioYDia, usuarioId, datos.horaInicio, datos.horaFin)) {
+      return throwError(() => new Error(
+        'Debes dejar una separación de al menos 4 horas respecto a tus otras reservas de este espacio en el mismo día.'
+      ));
     }
 
     const reserva: Reserva = {
@@ -101,6 +114,25 @@ export class CicloReservaService {
       this.esVigente(reserva) &&
       inicio < reserva.horaFin &&
       fin > reserva.horaInicio
+    );
+  }
+
+  /** Verdadero si el rango queda a menos de 4 horas de otra reserva propia vigente. */
+  private violaSeparacion(
+    reservasDelDia: Reserva[],
+    usuarioId: string,
+    horaInicio: string,
+    horaFin: string
+  ): boolean {
+    const margen = 4 * 60;
+    const inicio = this.aMinutos(horaInicio);
+    const fin = this.aMinutos(horaFin);
+
+    return reservasDelDia.some(reserva =>
+      reserva.usuarioId === usuarioId &&
+      this.esVigente(reserva) &&
+      inicio < this.aMinutos(reserva.horaFin) + margen &&
+      fin > this.aMinutos(reserva.horaInicio) - margen
     );
   }
 
@@ -149,6 +181,9 @@ export class CicloReservaService {
       ...cambios,
       estado: EstadoReserva.Pendiente,
       notaAdmin: undefined,
+      comprobante: undefined,
+      reporte: undefined,
+      fechaReporte: undefined,
       costoTotal: actual.tarifaHora === undefined
         ? actual.costoTotal
         : this.calcularCosto(actual.tarifaHora, cambios.horaInicio, cambios.horaFin),
@@ -186,7 +221,7 @@ export class CicloReservaService {
     return of(cancelada).pipe(delay(180));
   }
 
-  /** Administración: aprueba una reserva pendiente. */
+  /** Administración: aprueba una reserva pendiente y emite su comprobante. */
   aprobar(id: string, nota?: string): Observable<Reserva> {
     return this.cambiarEstadoAdmin(id, EstadoReserva.Confirmada, nota);
   }
@@ -213,13 +248,48 @@ export class CicloReservaService {
       ...actual,
       estado,
       notaAdmin: nota,
-      fechaActualizacion: new Date().toISOString()
+      fechaActualizacion: new Date().toISOString(),
+      comprobante: estado === EstadoReserva.Confirmada
+        ? this.generarComprobante()
+        : actual.comprobante
     };
 
     this.guardar(this.reservas$.value.map(reserva =>
       reserva.id === id ? actualizada : reserva
     ));
     return of(actualizada).pipe(delay(180));
+  }
+
+  /** Administración: publica (o reemplaza) el reporte de una reserva confirmada. */
+  publicarReporte(id: string, texto: string): Observable<Reserva> {
+    const actual = this.reservas$.value.find(reserva => reserva.id === id);
+    if (!actual) {
+      return throwError(() => new Error('Reserva no encontrada.'));
+    }
+    if (actual.estado !== EstadoReserva.Confirmada) {
+      return throwError(() => new Error('Solo se puede publicar un reporte sobre reservas confirmadas.'));
+    }
+    if (!texto.trim()) {
+      return throwError(() => new Error('El reporte no puede estar vacío.'));
+    }
+
+    const actualizada: Reserva = {
+      ...actual,
+      reporte: texto.trim(),
+      fechaReporte: new Date().toISOString()
+    };
+
+    this.guardar(this.reservas$.value.map(reserva =>
+      reserva.id === id ? actualizada : reserva
+    ));
+    return of(actualizada).pipe(delay(180));
+  }
+
+  /** Folio correlativo del comprobante, p. ej. NYC-2026-0003. */
+  private generarComprobante(): string {
+    const correlativo = this.reservas$.value
+      .filter(reserva => reserva.comprobante !== undefined).length + 1;
+    return `NYC-${new Date().getFullYear()}-${String(correlativo).padStart(4, '0')}`;
   }
 
   private buscarPropia(id: string, usuarioId: string): Reserva | undefined {
@@ -286,7 +356,8 @@ export class CicloReservaService {
         usuarioId: USUARIO_DEMO_ID,
         fechaCreacion: new Date().toISOString(),
         tarifaHora: 40,
-        costoTotal: 120
+        costoTotal: 120,
+        comprobante: `NYC-${new Date().getFullYear()}-0001`
       }
     ];
   }

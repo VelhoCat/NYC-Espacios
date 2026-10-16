@@ -6,6 +6,7 @@ import { ETIQUETA_TIPO_ESPACIO } from '../../models/tipoespacio.enum';
 import { EspacioService } from '../../services/espacio.service';
 import { CicloReservaService } from '../../services/ciclo-reserva.service';
 import { AuthService } from '../../services/auth.service';
+import { BloqueHorario } from '../../components/horario-semana/horario-semana.component';
 
 @Component({
   selector: 'app-detalle-espacio',
@@ -17,14 +18,15 @@ export class DetalleEspacioComponent implements OnInit, OnDestroy {
   espacio: Espacio | null = null;
   readonly etiquetaTipo = ETIQUETA_TIPO_ESPACIO;
 
-  mostrarReserva: boolean = false;
-  enviando: boolean = false;
+  /** Flujo de reserva: 1 = elegir horario, 2 = completar la solicitud. */
+  paso: 1 | 2 = 1;
+  /** Rango elegido en la grilla: de 1 a 4 horas consecutivas. */
+  bloque: BloqueHorario | null = null;
 
-  fechaReserva: string = '';
-  horaInicio: string = '';
-  horaFin: string = '';
-  asistentes: number = 1;
+  /** Cota superior del rango de asistentes elegido (0 = sin elegir). */
+  asistentes: number = 0;
   proposito: string = '';
+  enviando: boolean = false;
 
   // --- Notificacion (Benjamin) ---
   mensaje: string = '';
@@ -43,9 +45,29 @@ export class DetalleEspacioComponent implements OnInit, OnDestroy {
     const id = Number(this.route.snapshot.paramMap.get('id'));
 
     this.espacioService.obtenerPorId(id).subscribe({
-      next: espacio => this.espacio = espacio,
+      next: espacio => {
+        this.espacio = espacio;
+        this.precargarBloqueDesdeUrl();
+      },
       error: (e: Error) => this.mostrarNotificacion(e.message, 'error')
     });
+  }
+
+  /**
+   * Reserva rápida del inicio: si la URL trae ?fecha=...&hora=...,
+   * el bloque llega preseleccionado y se salta directo al paso 2.
+   */
+  private precargarBloqueDesdeUrl(): void {
+    const fecha = this.route.snapshot.queryParamMap.get('fecha');
+    const hora = this.route.snapshot.queryParamMap.get('hora');
+    if (!fecha || !hora) {
+      return;
+    }
+
+    const horas = Math.min(4, Math.max(1, Number(this.route.snapshot.queryParamMap.get('horas') ?? 1)));
+    const horaFin = String(Number(hora.split(':')[0]) + horas).padStart(2, '0') + ':00';
+    this.bloque = { fecha, horaInicio: hora, horaFin };
+    this.paso = 2;
   }
 
   ngOnDestroy(): void {
@@ -62,32 +84,70 @@ export class DetalleEspacioComponent implements OnInit, OnDestroy {
     return this.espacio.reglas.split('\n').filter(r => r.trim() !== '');
   }
 
-  mostrarFormularioReserva(): void {
-    this.mostrarReserva = true;
+  /** Paso 1 → 2: rango confirmado en la grilla semanal (1 a 4 horas seguidas). */
+  elegirBloque(bloque: BloqueHorario): void {
+    this.bloque = bloque;
+    this.paso = 2;
+  }
+
+  cambiarHorario(): void {
+    this.paso = 1;
+  }
+
+  /** Horas que dura el rango elegido. */
+  get duracionHoras(): number {
+    if (!this.bloque) {
+      return 0;
+    }
+    return Number(this.bloque.horaFin.split(':')[0]) -
+      Number(this.bloque.horaInicio.split(':')[0]);
+  }
+
+  get costoEstimado(): number {
+    return (this.espacio?.tarifaHora ?? 0) * this.duracionHoras;
+  }
+
+  /**
+   * Rangos de asistentes (los mismos del filtro de capacidad),
+   * recortados a la capacidad máxima del espacio.
+   */
+  get rangosAsistentes(): { etiqueta: string; valor: number }[] {
+    const capacidad = this.espacio?.capacidad ?? 0;
+    if (capacidad < 1) {
+      return [];
+    }
+
+    const limites = [50, 100, 200];
+    const rangos: { etiqueta: string; valor: number }[] = [];
+    let inferior = 1;
+
+    for (const limite of limites) {
+      if (capacidad <= limite) {
+        rangos.push({ etiqueta: `${inferior}–${capacidad}`, valor: capacidad });
+        return rangos;
+      }
+      rangos.push({ etiqueta: `${inferior}–${limite}`, valor: limite });
+      inferior = limite + 1;
+    }
+
+    rangos.push({ etiqueta: `${inferior}–${capacidad}`, valor: capacidad });
+    return rangos;
+  }
+
+  seleccionarAsistentes(valor: number): void {
+    this.asistentes = valor;
+  }
+
+  fechaLegible(fecha: string): string {
+    return fecha.split('-').reverse().join('/');
   }
 
   solicitarReserva(): void {
-    if (!this.espacio) {
+    if (!this.espacio || !this.bloque) {
       return;
     }
-    if (!this.fechaReserva || !this.horaInicio || !this.horaFin) {
-      this.mostrarNotificacion('Completa fecha y horario antes de solicitar.', 'advertencia');
-      return;
-    }
-    if (this.horaFin <= this.horaInicio) {
-      this.mostrarNotificacion('La hora de término debe ser mayor que la de inicio.', 'advertencia');
-      return;
-    }
-
-    const horaInicioNum = Number(this.horaInicio.split(':')[0]);
-    const horaFinNum = Number(this.horaFin.split(':')[0]);
-
-    if (horaFinNum - horaInicioNum > 4) {
-      this.mostrarNotificacion('No se permite reservar más de 4 horas seguidas.', 'advertencia');
-      return;
-    }
-    if (!Number.isInteger(this.asistentes) || this.asistentes < 1 || this.asistentes > this.espacio.capacidad) {
-      this.mostrarNotificacion('La cantidad de asistentes debe estar entre 1 y ' + this.espacio.capacidad + '.', 'advertencia');
+    if (this.asistentes < 1 || this.asistentes > this.espacio.capacidad) {
+      this.mostrarNotificacion('Selecciona el rango de asistentes.', 'advertencia');
       return;
     }
 
@@ -101,17 +161,23 @@ export class DetalleEspacioComponent implements OnInit, OnDestroy {
     this.cicloReserva.crear({
       espacioId: this.espacio.id,
       nombreEspacio: this.espacio.nombre,
-      fecha: this.fechaReserva,
-      horaInicio: this.horaInicio,
-      horaFin: this.horaFin,
+      fecha: this.bloque.fecha,
+      horaInicio: this.bloque.horaInicio,
+      horaFin: this.bloque.horaFin,
       asistentes: this.asistentes,
       proposito: this.proposito.trim() || undefined,
       tarifaHora: this.espacio.tarifaHora
     }, usuario.id).subscribe({
       next: () => {
         this.enviando = false;
-        this.mostrarReserva = false;
-        this.mostrarNotificacion('Solicitud enviada. Queda pendiente de aprobación.', 'exito');
+        this.paso = 1;
+        this.bloque = null;
+        this.proposito = '';
+        this.asistentes = 0;
+        this.mostrarNotificacion(
+          'Solicitud enviada. Cuando la municipalidad la apruebe, el comprobante quedará en tu perfil.',
+          'exito'
+        );
       },
       error: (e: Error) => {
         this.enviando = false;
@@ -134,7 +200,7 @@ export class DetalleEspacioComponent implements OnInit, OnDestroy {
 
     this.mensajeTimeout = setTimeout(() => {
       this.mostrarMensaje = false;
-    }, 4000);
+    }, 6000);
   }
 
   cerrarMensaje(): void {

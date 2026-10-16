@@ -16,6 +16,8 @@ export interface FormularioEspacio {
   reglas: string;
   horaApertura: string;
   horaCierre: string;
+  /** HU-14: días en que el espacio acepta reservas (1 = lunes … 5 = viernes). */
+  diasDisponibles: number[];
 }
 
 export function espacioVacio(): FormularioEspacio {
@@ -33,6 +35,7 @@ export function espacioVacio(): FormularioEspacio {
     urlFoto: '',
     reglas: '',
     horaApertura: '08:00',
-    horaCierre: '22:00'
+    horaCierre: '22:00',
+    diasDisponibles: [1, 2, 3, 4, 5]
   };
 }
