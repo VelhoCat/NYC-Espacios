@@ -158,6 +158,11 @@ export class CicloReservaService {
       return throwError(() => new Error('La hora final debe ser posterior a la inicial.'));
     }
 
+    const duracionMinutos = this.aMinutos(cambios.horaFin) - this.aMinutos(cambios.horaInicio);
+    if (duracionMinutos > 240) {
+      return throwError(() => new Error('Una reserva puede durar como máximo 4 horas consecutivas.'));
+    }
+
     const propuesta: Reserva = { ...actual, ...cambios };
     const reglaPropuesta = this.politica.evaluarModificacion(propuesta);
     if (!reglaPropuesta.permitida) {
@@ -174,6 +179,16 @@ export class CicloReservaService {
       actual.id
     )) {
       return throwError(() => new Error('El espacio ya está reservado en ese horario.'));
+    }
+    if (this.violaSeparacion(
+      mismoEspacioYDia.filter(reserva => reserva.id !== actual.id),
+      usuarioId,
+      cambios.horaInicio,
+      cambios.horaFin
+    )) {
+      return throwError(() => new Error(
+        'Debes dejar una separación de al menos 4 horas respecto a tus otras reservas de este espacio en el mismo día.'
+      ));
     }
 
     const actualizada: Reserva = {
