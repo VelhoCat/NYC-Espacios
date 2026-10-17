@@ -77,10 +77,9 @@ export class CicloReservaService {
       return throwError(() => new Error('La reserva debe hacerse con al menos 24 horas de anticipación.'));
     }
 
-    // HU-14: el espacio debe abrir ese día y dentro de su horario
-    // (misma regla que la grilla, repetida aquí por si se llega por URL).
+    // HU-14: aplica el calendario del espacio también si se envía una URL manipulada.
     if (espacio) {
-      const dia = new Date(`${datos.fecha}T12:00:00`).getDay();
+      const dia = new Date(`${datos.fecha}T12:00:00`).getDay() || 7;
       const diasAbiertos = espacio.diasDisponibles ?? [1, 2, 3, 4, 5];
       if (!diasAbiertos.includes(dia)) {
         return throwError(() => new Error('El espacio no recibe reservas ese día.'));
@@ -90,18 +89,11 @@ export class CicloReservaService {
       }
     }
 
-    const mismoEspacioYDia = this.reservas$.value.filter(reserva =>
-      reserva.espacioId === datos.espacioId && reserva.fecha === datos.fecha
+    const errorDisponibilidad = this.validarDisponibilidad(
+      datos.espacioId, datos.fecha, datos.horaInicio, datos.horaFin, usuarioId
     );
-    if (this.haySolapamiento(mismoEspacioYDia, datos.horaInicio, datos.horaFin)) {
-      return throwError(() => new Error('El espacio ya está reservado en ese horario.'));
-    }
-
-    // Política: entre reservas propias del mismo espacio y día deben quedar 4 horas.
-    if (this.violaSeparacion(mismoEspacioYDia, usuarioId, datos.horaInicio, datos.horaFin)) {
-      return throwError(() => new Error(
-        'Debes dejar una separación de al menos 4 horas respecto a tus otras reservas de este espacio en el mismo día.'
-      ));
+    if (errorDisponibilidad) {
+      return throwError(() => new Error(errorDisponibilidad));
     }
 
     const reserva: Reserva = {
@@ -115,6 +107,26 @@ export class CicloReservaService {
 
     this.guardar([reserva, ...this.reservas$.value]);
     return of(reserva).pipe(delay(180));
+  }
+
+  /** Valida disponibilidad aunque la solicitud provenga de una URL manipulada. */
+  validarDisponibilidad(
+    espacioId: number,
+    fecha: string,
+    horaInicio: string,
+    horaFin: string,
+    usuarioId: string
+  ): string | null {
+    const mismoEspacioYDia = this.reservas$.value.filter(reserva =>
+      reserva.espacioId === espacioId && reserva.fecha === fecha
+    );
+    if (this.haySolapamiento(mismoEspacioYDia, horaInicio, horaFin)) {
+      return 'El espacio ya está reservado en ese horario.';
+    }
+    if (this.violaSeparacion(mismoEspacioYDia, usuarioId, horaInicio, horaFin)) {
+      return 'Debes dejar una separación de al menos 4 horas respecto a tus otras reservas de este espacio en el mismo día.';
+    }
+    return null;
   }
 
   haySolapamiento(

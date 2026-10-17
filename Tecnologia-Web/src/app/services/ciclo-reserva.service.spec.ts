@@ -59,6 +59,15 @@ describe('CicloReservaService - políticas del motor de reservas', () => {
     expect(error?.message).toContain('24 horas');
   });
 
+  it('rechaza un horario ocupado aunque la solicitud se envíe directamente', async () => {
+    await firstValueFrom(service.crear(datos('10:00', '12:00'), 'otro-usuario'));
+
+    const error = errorDe(service.crear(datos('10:00', '11:00'), USUARIO));
+    expect(error?.message).toBe('El espacio ya está reservado en ese horario.');
+    expect(service.validarDisponibilidad(900, FECHA_FUTURA, '10:00', '11:00', USUARIO))
+      .toBe('El espacio ya está reservado en ese horario.');
+  });
+
   it('exige cuatro horas entre reservas propias y permite exactamente cuatro', async () => {
     await crear('09:00', '10:00');
     const error = errorDe(service.crear(datos('13:00', '14:00'), USUARIO));

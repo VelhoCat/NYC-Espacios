@@ -69,8 +69,37 @@ export class DetalleEspacioComponent implements OnInit, OnDestroy {
     }
 
     const horasParam = Number(this.route.snapshot.queryParamMap.get('horas') ?? 1);
-    const horas = Number.isInteger(horasParam) ? Math.min(4, Math.max(1, horasParam)) : 1;
-    const horaFin = String(Number(hora.split(':')[0]) + horas).padStart(2, '0') + ':00';
+    const inicioMatch = /^(?:[01]\d|2[0-3]):00$/.test(hora);
+    if (!inicioMatch || !Number.isInteger(horasParam) || horasParam < 1 || horasParam > 4) {
+      this.mostrarNotificacion('El horario del enlace no es válido. Elige un bloque disponible.', 'advertencia');
+      return;
+    }
+
+    const inicioHora = Number(hora.slice(0, 2));
+    const horaFinNumero = inicioHora + horasParam;
+    const horaFin = String(horaFinNumero).padStart(2, '0') + ':00';
+    const fechaObj = new Date(`${fecha}T12:00:00`);
+    const fechaValida = !Number.isNaN(fechaObj.getTime()) && fechaObj.toISOString().slice(0, 10) === fecha;
+    const diaSemana = fechaObj.getDay() || 7;
+    const diasDisponibles = this.espacio?.diasDisponibles ?? [1, 2, 3, 4, 5];
+    const apertura = Number(this.espacio?.horaApertura.slice(0, 2));
+    const cierre = Number(this.espacio?.horaCierre.slice(0, 2));
+    const validoEnEspacio = fechaValida && diasDisponibles.includes(diaSemana) &&
+      inicioHora >= apertura && horaFinNumero <= cierre && horaFinNumero <= 24 &&
+      new Date(`${fecha}T${hora}:00`).getTime() >= Date.now() + 24 * 3_600_000;
+
+    const usuario = this.auth.getUsuarioActual();
+    const conflicto = usuario && this.cicloReserva.validarDisponibilidad(
+      this.espacio!.id, fecha, hora, horaFin, usuario.id
+    );
+    if (!validoEnEspacio || conflicto) {
+      this.mostrarNotificacion(
+        conflicto ?? 'Ese horario no está disponible. Elige un bloque libre dentro del horario del espacio.',
+        'advertencia'
+      );
+      return;
+    }
+
     this.bloque = { fecha, horaInicio: hora, horaFin };
     this.paso = 2;
   }
