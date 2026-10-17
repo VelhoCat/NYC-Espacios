@@ -1,11 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, Observable } from 'rxjs';
 
+import { Espacio } from '../models/espacio.model';
 import { EstadoReserva } from '../models/estado-reserva';
 import { CicloReservaService, NuevaReserva } from './ciclo-reserva.service';
 
 const USUARIO = 'usuario-prueba';
 const FECHA_FUTURA = '2035-06-16';
+const LUNES_FUTURO = '2035-06-18';
+
+/** Solo los datos del espacio que usa la regla de días y horario (HU-14). */
+const ESPACIO = { diasDisponibles: [1, 2, 3, 4, 5], horaApertura: '08:00', horaCierre: '22:00' } as Espacio;
 
 describe('CicloReservaService - políticas del motor de reservas', () => {
   let service: CicloReservaService;
@@ -82,6 +87,22 @@ describe('CicloReservaService - políticas del motor de reservas', () => {
       horaFin: '14:00'
     }));
     expect(error?.message).toContain('separación de al menos 4 horas');
+  });
+
+  it('rechaza reservas en un día en que el espacio no abre', () => {
+    // FECHA_FUTURA es sábado.
+    const error = errorDe(service.crear(datos('10:00', '11:00'), USUARIO, ESPACIO));
+    expect(error?.message).toContain('no recibe reservas ese día');
+  });
+
+  it('rechaza reservas fuera del horario del espacio', () => {
+    const error = errorDe(service.crear(datos('21:00', '23:00', LUNES_FUTURO), USUARIO, ESPACIO));
+    expect(error?.message).toContain('fuera de la apertura');
+  });
+
+  it('acepta reservas dentro del día y horario del espacio', async () => {
+    const reserva = await firstValueFrom(service.crear(datos('10:00', '11:00', LUNES_FUTURO), USUARIO, ESPACIO));
+    expect(reserva.estado).toBe(EstadoReserva.Pendiente);
   });
 
   it('genera comprobante al aprobar y permite publicar un reporte', async () => {

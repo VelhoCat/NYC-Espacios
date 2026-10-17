@@ -63,8 +63,13 @@ export class DetalleEspacioComponent implements OnInit, OnDestroy {
     if (!fecha || !hora) {
       return;
     }
+    // URL mal armada: se ignora y el usuario se queda en el paso 1 (grilla).
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !/^\d{2}:00$/.test(hora)) {
+      return;
+    }
 
-    const horas = Math.min(4, Math.max(1, Number(this.route.snapshot.queryParamMap.get('horas') ?? 1)));
+    const horasParam = Number(this.route.snapshot.queryParamMap.get('horas') ?? 1);
+    const horas = Number.isInteger(horasParam) ? Math.min(4, Math.max(1, horasParam)) : 1;
     const horaFin = String(Number(hora.split(':')[0]) + horas).padStart(2, '0') + ':00';
     this.bloque = { fecha, horaInicio: hora, horaFin };
     this.paso = 2;
@@ -167,7 +172,7 @@ export class DetalleEspacioComponent implements OnInit, OnDestroy {
       asistentes: this.asistentes,
       proposito: this.proposito.trim() || undefined,
       tarifaHora: this.espacio.tarifaHora
-    }, usuario.id).subscribe({
+    }, usuario.id, this.espacio).subscribe({
       next: () => {
         this.enviando = false;
         this.paso = 1;

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, delay, map, of, throwError } from 'rxjs';
 
+import { Espacio } from '../models/espacio.model';
 import { EstadoReserva } from '../models/estado-reserva';
 import { ModificarReservaDto } from '../models/modificar-reserva-dto';
 import { Reserva } from '../models/reserva';
@@ -53,7 +54,7 @@ export class CicloReservaService {
     );
   }
 
-  crear(datos: NuevaReserva, usuarioId = USUARIO_DEMO_ID): Observable<Reserva> {
+  crear(datos: NuevaReserva, usuarioId = USUARIO_DEMO_ID, espacio?: Espacio): Observable<Reserva> {
     if (!datos.fecha || !datos.horaInicio || !datos.horaFin) {
       return throwError(() => new Error('Debes completar la fecha y el horario.'));
     }
@@ -74,6 +75,19 @@ export class CicloReservaService {
     const horasAnticipacion = (inicio.getTime() - Date.now()) / 3_600_000;
     if (Number.isNaN(inicio.getTime()) || horasAnticipacion < 24) {
       return throwError(() => new Error('La reserva debe hacerse con al menos 24 horas de anticipación.'));
+    }
+
+    // HU-14: el espacio debe abrir ese día y dentro de su horario
+    // (misma regla que la grilla, repetida aquí por si se llega por URL).
+    if (espacio) {
+      const dia = new Date(`${datos.fecha}T12:00:00`).getDay();
+      const diasAbiertos = espacio.diasDisponibles ?? [1, 2, 3, 4, 5];
+      if (!diasAbiertos.includes(dia)) {
+        return throwError(() => new Error('El espacio no recibe reservas ese día.'));
+      }
+      if (datos.horaInicio < espacio.horaApertura || datos.horaFin > espacio.horaCierre) {
+        return throwError(() => new Error('El horario está fuera de la apertura del espacio.'));
+      }
     }
 
     const mismoEspacioYDia = this.reservas$.value.filter(reserva =>
