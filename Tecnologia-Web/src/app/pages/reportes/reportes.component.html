@@ -1,7 +1,13 @@
 <div class="reportes">
 
-  <h1>Reportes y ocupación</h1>
-  <a routerLink="/admin" class="volver">← Volver a administración</a>
+  <nav class="subnav" aria-label="Secciones de administración">
+    <a routerLink="/admin">Solicitudes</a>
+    <a routerLink="/admin/espacios">Gestionar espacios</a>
+    <a routerLink="/admin/reportes" class="subnav__activo">Reportes</a>
+  </nav>
+
+  <h1>Reportes</h1>
+  <p class="intro">Indicadores generales y reportes publicados sobre cada reserva confirmada.</p>
 
   <!-- INDICADORES -->
   <div class="indicadores">
@@ -21,38 +27,78 @@
       <strong>${{ ingresosEstimados }}</strong>
       <small>Ingresos estimados</small>
     </div>
+    <div class="indicador">
+      <strong>{{ totalReportes }}</strong>
+      <small>Reportes publicados</small>
+    </div>
   </div>
 
-  <!-- GRILLA DE OCUPACION -->
+  <!-- REPORTES POR RESERVA -->
   <section class="seccion">
-    <h2>Ocupación próximos 7 días</h2>
+    <h2>Reportes por reserva ({{ confirmadas.length }} confirmadas)</h2>
+    <p class="ayuda">
+      Cada reserva confirmada puede llevar un reporte publicado por la municipalidad
+      (uso del espacio, incidencias, observaciones). El ciudadano lo ve en su perfil,
+      junto al comprobante.
+    </p>
 
-    <label for="espacioGrilla">Espacio</label>
-    <select id="espacioGrilla" [(ngModel)]="espacioGrillaId">
-      <option *ngFor="let e of espacios" [value]="e.id">{{ e.nombre }}</option>
-    </select>
+    <p class="aviso aviso--ok" *ngIf="mensaje">{{ mensaje }}</p>
+    <p class="aviso aviso--error" *ngIf="error">{{ error }}</p>
 
-    <div class="grilla-envoltorio">
-      <table class="grilla">
-        <thead>
-          <tr>
-            <th>Bloque</th>
-            <th *ngFor="let dia of dias">{{ dia.slice(5) }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let bloque of bloques">
-            <th>{{ bloque }}</th>
-            <td
-              *ngFor="let dia of dias"
-              [class.ocupado]="ocupado(dia, bloque)"
-              [title]="ocupado(dia, bloque) ? 'Ocupado' : 'Libre'">
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="leyenda"><span class="cuadro ocupado"></span> Ocupado <span class="cuadro"></span> Libre</p>
+    <p class="vacio" *ngIf="confirmadas.length === 0">
+      Aún no hay reservas confirmadas sobre las cuales publicar reportes.
+    </p>
+
+    <article class="reserva-reporte" *ngFor="let r of confirmadas">
+
+      <div class="reserva-datos">
+        <div>
+          <h3>{{ r.nombreEspacio }}</h3>
+          <p class="meta">
+            {{ fechaLegible(r.fecha) }} · {{ r.horaInicio }}–{{ r.horaFin }} h ·
+            {{ r.asistentes }} asistentes
+            <span *ngIf="r.comprobante"> · Comprobante {{ r.comprobante }}</span>
+          </p>
+        </div>
+        <span class="insignia" [class.insignia--publicado]="r.reporte"
+              [class.insignia--sin]="!r.reporte">
+          {{ r.reporte ? 'Reporte publicado' : 'Sin reporte' }}
+        </span>
+      </div>
+
+      <!-- Reporte ya publicado (lectura) -->
+      <div class="reporte-publicado" *ngIf="r.reporte && editandoId !== r.id">
+        <p class="reporte-texto">{{ r.reporte }}</p>
+        <div class="reporte-pie">
+          <span>Publicado el
+            {{ r.fechaReporte ? fechaLegible(r.fechaReporte.slice(0, 10)) : '—' }}</span>
+          <button type="button" class="btn-secundario" (click)="editarReporte(r)">
+            Editar reporte
+          </button>
+        </div>
+      </div>
+
+      <!-- Redactar o editar el reporte -->
+      <div class="reporte-editor" *ngIf="!r.reporte || editandoId === r.id">
+        <label [for]="'reporte-' + r.id">
+          {{ r.reporte ? 'Editar reporte' : 'Redactar reporte de esta reserva' }}
+        </label>
+        <textarea [id]="'reporte-' + r.id" rows="3"
+                  [(ngModel)]="borradores[r.id]"
+                  [name]="'reporte-' + r.id"
+                  placeholder="Ej: La actividad se realizó con normalidad; el espacio quedó en buen estado..."></textarea>
+        <div class="reporte-acciones">
+          <button type="button" class="btn-publicar" (click)="publicarReporte(r)">
+            Publicar reporte
+          </button>
+          <button type="button" class="btn-secundario" *ngIf="editandoId === r.id"
+                  (click)="cancelarReporte(r)">
+            Cancelar
+          </button>
+        </div>
+      </div>
+
+    </article>
   </section>
 
   <!-- LISTADO FILTRABLE -->
@@ -82,6 +128,7 @@
           <th>Asistentes</th>
           <th>Usuario</th>
           <th>Estado</th>
+          <th>Reporte</th>
         </tr>
       </thead>
       <tbody>
@@ -96,6 +143,7 @@
               {{ configEstado[r.estado].etiqueta }}
             </span>
           </td>
+          <td>{{ r.reporte ? 'Publicado' : '—' }}</td>
         </tr>
       </tbody>
     </table>

@@ -1,6 +1,32 @@
-.reportes { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+.reportes { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
 h1, h2 { color: #112F4E; }
-.volver { color: #112F4E; text-decoration: none; display: inline-block; margin-bottom: 12px; }
+
+.intro { color: #5c6a79; margin: 2px 0 18px; }
+
+/* Subnavegación del área de administración */
+.subnav {
+  display: flex;
+  gap: 4px;
+  border-bottom: 2px solid #d9d9d9;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.subnav a {
+  padding: 10px 16px;
+  text-decoration: none;
+  color: #5c6a79;
+  font-weight: 600;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+}
+
+.subnav a:hover { color: #112F4E; }
+
+.subnav a.subnav__activo {
+  color: #112F4E;
+  border-bottom-color: #00BDE3;
+}
 
 .indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
 .indicador { border: 1px solid #d9d9d9; border-radius: 8px; padding: 14px; text-align: center; background: #F4F7FA; }
@@ -10,17 +36,119 @@ h1, h2 { color: #112F4E; }
 .seccion { margin-bottom: 32px; }
 .seccion select { padding: 6px 10px; border: 1px solid #b5bec7; border-radius: 6px; margin: 0 12px 12px 6px; }
 
-.grilla-envoltorio { overflow-x: auto; }
-.grilla { border-collapse: collapse; width: 100%; }
-.grilla th, .grilla td { border: 1px solid #d9d9d9; padding: 4px 8px; font-size: 0.85em; text-align: center; }
-.grilla thead th { background: #112F4E; color: white; }
-.grilla tbody th { background: #F4F7FA; color: #112F4E; font-weight: 600; }
-.grilla td { min-width: 44px; height: 22px; background: white; }
-.grilla td.ocupado { background: #D83933; }
+.ayuda {
+  color: #5c6a79;
+  font-size: 0.9em;
+  border-left: 3px solid #00BDE3;
+  padding-left: 10px;
+  margin: 4px 0 14px;
+}
 
-.leyenda { color: #555; font-size: 0.85em; display: flex; align-items: center; gap: 6px; }
-.cuadro { display: inline-block; width: 14px; height: 14px; border: 1px solid #d9d9d9; background: white; }
-.cuadro.ocupado { background: #D83933; }
+.aviso { padding: 10px 14px; border-radius: 6px; font-size: 0.92em; }
+.aviso--ok { background: #e7f4e4; border: 1px solid #2e8540; color: #205c2a; }
+.aviso--error { background: #fbe1e0; border: 1px solid #D83933; color: #8a1f1a; }
+
+/* ── Reportes por reserva ────────────────────────── */
+
+.reserva-reporte {
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  background: white;
+}
+
+.reserva-datos {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.reserva-datos h3 { margin: 0 0 4px; font-size: 1em; }
+
+.reserva-datos .meta { margin: 0; color: #5c6a79; font-size: 0.86em; }
+
+.insignia {
+  font-size: 0.78em;
+  font-weight: 700;
+  padding: 3px 12px;
+  border-radius: 14px;
+  white-space: nowrap;
+}
+
+.insignia--publicado { background: #e7f4e4; color: #2e8540; }
+.insignia--sin { background: #eceef1; color: #5c6a79; }
+
+.reporte-publicado {
+  margin-top: 10px;
+  background: #F4F7FA;
+  border-left: 4px solid #112F4E;
+  padding: 10px 14px;
+  border-radius: 0 6px 6px 0;
+}
+
+.reporte-texto { margin: 0 0 8px; color: #1b1b1b; font-size: 0.93em; line-height: 1.5; }
+
+.reporte-pie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: #5c6a79;
+  font-size: 0.82em;
+}
+
+.reporte-editor { margin-top: 10px; }
+
+.reporte-editor label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.85em;
+  color: #112F4E;
+  margin-bottom: 6px;
+}
+
+.reporte-editor textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  border: 1px solid #b5bec7;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.92em;
+  resize: vertical;
+}
+
+.reporte-editor textarea:focus { outline: 2px solid #00BDE3; }
+
+.reporte-acciones { display: flex; gap: 8px; margin-top: 8px; }
+
+.btn-publicar {
+  background: #112F4E;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-publicar:hover { background: #1A4480; }
+
+.btn-secundario {
+  background: white;
+  color: #112F4E;
+  border: 2px solid #112F4E;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ── Listado filtrable ───────────────────────────── */
 
 .filtros-reporte { margin-bottom: 12px; }
 
