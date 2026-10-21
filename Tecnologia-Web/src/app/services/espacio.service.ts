@@ -14,11 +14,11 @@ const LATENCIA = 350;
 @Injectable({ providedIn: 'root' })
 export class EspacioService {
 
- 
+
   private readonly espacios$ = new BehaviorSubject<Espacio[]>([]);
 
   constructor(private almacenamiento: AlmacenamientoService) {
-   
+
     this.espacios$.next(this.almacenamiento.leer<Espacio[]>(CLAVE, ESPACIOS_SEMILLA));
   }
 
@@ -35,7 +35,7 @@ export class EspacioService {
     return of(encontrado).pipe(delay(LATENCIA));
   }
 
-  
+
   listarFiltrados(filtros: FiltrosEspacioDTO): Observable<Espacio[]> {
     return this.listar().pipe(
       map(espacios => espacios.filter(e => this.cumpleFiltros(e, filtros)))
@@ -71,11 +71,42 @@ export class EspacioService {
       reglas: dto.reglas,
       horaApertura: dto.horaApertura,
       horaCierre: dto.horaCierre,
-      fechaCreacion: new Date().toISOString().slice(0, 10)
+      fechaCreacion: new Date().toISOString().slice(0, 10),
+      diasDisponibles: [...dto.diasDisponibles]
     };
     const lista = [nuevo, ...this.espacios$.value];
     this.guardar(lista);
     return of(nuevo).pipe(delay(LATENCIA));
+  }
+
+  /** Actualiza un espacio existente conservando su id y fecha de creación. */
+  actualizar(id: number, dto: FormularioEspacio): Observable<Espacio> {
+    const actual = this.espacios$.value.find(e => e.id === id);
+    if (!actual) {
+      return throwError(() => new Error('Espacio no encontrado'));
+    }
+
+    const actualizado: Espacio = {
+      ...actual,
+      nombre: dto.nombre,
+      tipo: dto.tipo,
+      distrito: dto.distrito,
+      direccion: dto.direccion,
+      capacidad: Number(dto.capacidad),
+      esCubierto: dto.esCubierto,
+      tarifaHora: Number(dto.tarifaHora),
+      nivelPrecio: dto.nivelPrecio,
+      servicios: [...dto.servicios],
+      descripcion: dto.descripcion,
+      urlFoto: dto.urlFoto,
+      reglas: dto.reglas,
+      horaApertura: dto.horaApertura,
+      horaCierre: dto.horaCierre,
+      diasDisponibles: [...dto.diasDisponibles]
+    };
+
+    this.guardar(this.espacios$.value.map(e => e.id === id ? actualizado : e));
+    return of(actualizado).pipe(delay(LATENCIA));
   }
 
   eliminar(id: number): Observable<void> {

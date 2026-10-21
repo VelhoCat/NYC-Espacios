@@ -18,6 +18,11 @@ export interface Reserva {
   notaAdmin?: string;
   fechaActualizacion?: string;
   fechaCancelacion?: string;
+  /** Folio emitido cuando la municipalidad aprueba la reserva. */
+  comprobante?: string;
+  /** Reporte publicado por la municipalidad sobre esta reserva. */
+  reporte?: string;
+  fechaReporte?: string;
 }
 
 export const BLOQUES_HORARIOS: string[] = [
