@@ -72,155 +72,125 @@
 
       </div>
 
-
-      <!-- BOTÓN NORMAL -->
-      <button
-        *ngIf="!mostrarReserva"
-        class="btn-reservar"
-        (click)="mostrarFormularioReserva()">
-
-        Reservar este espacio
-
-      </button>
-
-
-      <!-- FORMULARIO DE RESERVA -->
-      <div
-        class="formulario-reserva"
-        *ngIf="mostrarReserva">
-
-        <h2>🛡 Solicitar reserva</h2>
-
-
-        <label for="fecha">
-          Fecha
-        </label>
-
-        <input
-          id="fecha"
-          type="date"
-          [(ngModel)]="fechaReserva">
-
-
-        <div class="fila-horas">
-
-          <div>
-            <label for="horaInicio">
-              Hora inicio
-            </label>
-
-            <select
-              id="horaInicio"
-              [(ngModel)]="horaInicio">
-
-              <option value="">Inicio</option>
-              <option value="08:00">08:00</option>
-              <option value="09:00">09:00</option>
-              <option value="10:00">10:00</option>
-              <option value="11:00">11:00</option>
-              <option value="12:00">12:00</option>
-              <option value="13:00">13:00</option>
-              <option value="14:00">14:00</option>
-              <option value="15:00">15:00</option>
-              <option value="16:00">16:00</option>
-              <option value="17:00">17:00</option>
-              <option value="18:00">18:00</option>
-              <option value="19:00">19:00</option>
-              <option value="20:00">20:00</option>
-
-            </select>
-          </div>
-
-
-          <div>
-            <label for="horaFin">
-              Hora fin
-            </label>
-
-            <select
-              id="horaFin"
-              [(ngModel)]="horaFin">
-
-              <option value="">Fin</option>
-              <option value="09:00">09:00</option>
-              <option value="10:00">10:00</option>
-              <option value="11:00">11:00</option>
-              <option value="12:00">12:00</option>
-              <option value="13:00">13:00</option>
-              <option value="14:00">14:00</option>
-              <option value="15:00">15:00</option>
-              <option value="16:00">16:00</option>
-              <option value="17:00">17:00</option>
-              <option value="18:00">18:00</option>
-              <option value="19:00">19:00</option>
-              <option value="20:00">20:00</option>
-              <option value="21:00">21:00</option>
-
-            </select>
-          </div>
-
-        </div>
-
-
-        <label for="asistentes">
-          Asistentes (máx {{ espacio.capacidad }})
-        </label>
-
-        <input
-          id="asistentes"
-          type="number"
-          [(ngModel)]="asistentes"
-          min="1"
-          [max]="espacio.capacidad">
-
-
-        <label for="proposito">
-          Propósito de la actividad
-        </label>
-
-        <textarea
-          id="proposito"
-          [(ngModel)]="proposito"
-          placeholder="Describe brevemente la actividad...">
-        </textarea>
-
-
-        <button
-          class="btn-reservar"
-          [disabled]="enviando"
-          (click)="solicitarReserva()">
-          {{ enviando ? 'Enviando...' : 'Solicitar reserva' }}
-        </button>
-
-      </div>
-
-
-      <!-- NOTIFICACIÓN (fuera del formulario, para que se vea aunque el formulario se cierre) -->
-      <div
-        class="notificacion"
-        [ngClass]="tipoMensaje"
-        *ngIf="mostrarMensaje">
-
-        <span class="notificacion-icono" [ngSwitch]="tipoMensaje">
-          <ng-container *ngSwitchCase="'exito'">✓</ng-container>
-          <ng-container *ngSwitchCase="'error'">✕</ng-container>
-          <ng-container *ngSwitchCase="'advertencia'">⚠</ng-container>
-        </span>
-
-        <span class="notificacion-texto">{{ mensaje }}</span>
-
-        <button
-          class="notificacion-cerrar"
-          (click)="cerrarMensaje()"
-          aria-label="Cerrar notificación">
-          ×
-        </button>
-
-      </div>
+      <p class="texto-pasos">
+        Para reservar, elige abajo un bloque disponible de lunes a viernes
+        y completa la solicitud.
+      </p>
 
     </div>
 
   </div>
+
+
+  <!-- FLUJO DE RESERVA EN DOS PASOS -->
+  <section class="reserva">
+
+    <h2 class="reserva-titulo">Reservar este espacio</h2>
+
+    <div class="paso-indicador">
+      <span class="paso" [class.paso--activo]="paso === 1">1 · Elige un horario</span>
+      <span class="paso-flecha">→</span>
+      <span class="paso" [class.paso--activo]="paso === 2">2 · Completa tu solicitud</span>
+    </div>
+
+
+    <!-- PASO 1: grilla de horarios L–V -->
+    <app-horario-semana
+      *ngIf="paso === 1"
+      [espacio]="espacio"
+      [seleccionable]="true"
+      [anticipacionHoras]="24"
+      (seleccionBloque)="elegirBloque($event)">
+    </app-horario-semana>
+
+    <p class="texto-ayuda" *ngIf="paso === 1">
+      Puedes reservar de 1 a 4 horas consecutivas del mismo día.
+      Las reservas se solicitan con al menos 24 horas de anticipación y entre tus
+      reservas del mismo espacio debe quedar una separación de 4 horas; por eso
+      algunos bloques aparecen deshabilitados.
+    </p>
+
+
+    <!-- PASO 2: formulario con el bloque elegido -->
+    <div class="formulario-reserva" *ngIf="paso === 2 && bloque">
+
+      <div class="resumen-bloque">
+        <div>
+          <b>{{ fechaLegible(bloque.fecha) }}</b>
+          <span>{{ bloque.horaInicio }} – {{ bloque.horaFin }} h
+            ({{ duracionHoras }} hora{{ duracionHoras > 1 ? 's' : '' }})</span>
+        </div>
+        <button type="button" class="enlace" (click)="cambiarHorario()">
+          ← Cambiar horario
+        </button>
+      </div>
+
+
+      <label>
+        Asistentes (máx {{ espacio.capacidad }})
+      </label>
+
+      <div class="rangos" role="group" aria-label="Rango de asistentes">
+        <button type="button" class="rango"
+                *ngFor="let r of rangosAsistentes"
+                [class.rango--activo]="asistentes === r.valor"
+                (click)="seleccionarAsistentes(r.valor)">
+          {{ r.etiqueta }}
+        </button>
+      </div>
+
+
+      <label for="proposito">
+        Propósito de la actividad
+      </label>
+
+      <textarea
+        id="proposito"
+        [(ngModel)]="proposito"
+        placeholder="Describe brevemente la actividad...">
+      </textarea>
+
+
+      <p class="costo">
+        Costo estimado:
+        <b>{{ costoEstimado > 0 ? ('$' + costoEstimado) : 'Gratuito' }}</b>
+      </p>
+
+
+      <button
+        class="btn-reservar"
+        [disabled]="enviando"
+        (click)="solicitarReserva()">
+        {{ enviando ? 'Enviando...' : 'Solicitar reserva' }}
+      </button>
+
+    </div>
+
+
+    <!-- NOTIFICACIÓN -->
+    <div
+      class="notificacion"
+      [ngClass]="tipoMensaje"
+      *ngIf="mostrarMensaje">
+
+      <span class="notificacion-icono" [ngSwitch]="tipoMensaje">
+        <ng-container *ngSwitchCase="'exito'">✓</ng-container>
+        <ng-container *ngSwitchCase="'error'">✕</ng-container>
+        <ng-container *ngSwitchCase="'advertencia'">⚠</ng-container>
+      </span>
+
+      <span class="notificacion-texto">{{ mensaje }}</span>
+
+      <button
+        class="notificacion-cerrar"
+        (click)="cerrarMensaje()"
+        aria-label="Cerrar notificación">
+        ×
+      </button>
+
+    </div>
+
+  </section>
 
 
   <!-- INFORMACIÓN INFERIOR -->

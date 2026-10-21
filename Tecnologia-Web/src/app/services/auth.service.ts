@@ -37,4 +37,25 @@ export class AuthService {
   esAdmin(): boolean {
     return this.getUsuarioActual()?.rol === 'Administrador';
   }
+
+  /**
+   * Actualiza los datos editables del perfil (nombre y, opcionalmente, la clave).
+   * Sin backend, el cambio vive en la lista simulada y en la sesión guardada.
+   */
+  actualizarPerfil(nombre: string, nuevaClave?: string): Usuario | null {
+    const actual = this.getUsuarioActual();
+    if (actual === null || !nombre.trim()) {
+      return null;
+    }
+
+    const actualizado: Usuario = {
+      ...actual,
+      nombre: nombre.trim(),
+      clave: nuevaClave?.trim() ? nuevaClave.trim() : actual.clave
+    };
+
+    this.usuarios = this.usuarios.map(u => u.id === actualizado.id ? actualizado : u);
+    localStorage.setItem(this.LLAVE, JSON.stringify(actualizado));
+    return actualizado;
+  }
 }
