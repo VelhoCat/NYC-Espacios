@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 
 import { CONFIG_ESTADO, EstadoReserva } from '../../models/estado-reserva';
-import { BLOQUES_HORARIOS, Reserva } from '../../models/reserva';
+import { Reserva } from '../../models/reserva';
 import { Espacio } from '../../models/espacio.model';
 import { CicloReservaService } from '../../services/ciclo-reserva.service';
 import { EspacioService } from '../../services/espacio.service';
@@ -20,12 +20,17 @@ export class ReportesComponent implements OnInit, OnDestroy {
   filtroEspacioId: number | '' = '';
   filtroEstado: EstadoReserva | '' = '';
 
-  /** Espacio elegido para la grilla de ocupacion */
-  espacioGrillaId: number | '' = '';
-
   readonly configEstado = CONFIG_ESTADO;
   readonly estados = Object.values(EstadoReserva);
-  readonly bloques = BLOQUES_HORARIOS.slice(0, -1);   // cada bloque cubre [hora, hora+1)
+
+  /** Borradores de reporte por id de reserva. */
+  borradores: Record<string, string> = {};
+
+  /** id de la reserva cuyo reporte publicado se está editando. */
+  editandoId: string | null = null;
+
+  mensaje = '';
+  error = '';
 
   private subs: Subscription[] = [];
 
@@ -37,12 +42,7 @@ export class ReportesComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.subs.push(
       this.cicloReserva.listar().subscribe(reservas => this.reservas = reservas),
-      this.espacioService.listar().subscribe(espacios => {
-        this.espacios = espacios;
-        if (this.espacioGrillaId === '' && espacios.length > 0) {
-          this.espacioGrillaId = espacios[0].id;
-        }
-      })
+      this.espacioService.listar().subscribe(espacios => this.espacios = espacios)
     );
   }
 
@@ -81,6 +81,51 @@ export class ReportesComponent implements OnInit, OnDestroy {
     return Number(r.horaFin.split(':')[0]) - Number(r.horaInicio.split(':')[0]);
   }
 
+  // ---------- Reportes por reserva ----------
+
+  /** Reservas confirmadas: sobre ellas se publican los reportes. */
+  get confirmadas(): Reserva[] {
+    return this.reservas.filter(r => r.estado === EstadoReserva.Confirmada);
+  }
+
+  get totalReportes(): number {
+    return this.reservas.filter(r => r.reporte !== undefined).length;
+  }
+
+  editarReporte(reserva: Reserva): void {
+    this.editandoId = reserva.id;
+    this.borradores[reserva.id] = reserva.reporte ?? '';
+  }
+
+  cancelarReporte(reserva: Reserva): void {
+    this.editandoId = this.editandoId === reserva.id ? null : this.editandoId;
+    delete this.borradores[reserva.id];
+  }
+
+  publicarReporte(reserva: Reserva): void {
+    this.mensaje = '';
+    this.error = '';
+
+    const texto = (this.borradores[reserva.id] ?? '').trim();
+    if (!texto) {
+      this.error = 'Escribe el reporte antes de publicarlo.';
+      return;
+    }
+
+    this.cicloReserva.publicarReporte(reserva.id, texto).subscribe({
+      next: actualizada => {
+        delete this.borradores[reserva.id];
+        this.editandoId = null;
+        this.mensaje = `Reporte publicado en la reserva de ${actualizada.nombreEspacio} (${actualizada.fecha}).`;
+      },
+      error: (e: Error) => this.error = e.message
+    });
+  }
+
+  fechaLegible(fecha: string): string {
+    return fecha.split('-').reverse().join('/');
+  }
+
   // ---------- Listado filtrable ----------
 
   get reservasFiltradas(): Reserva[] {
@@ -89,36 +134,5 @@ export class ReportesComponent implements OnInit, OnDestroy {
       const cumpleEstado = this.filtroEstado === '' || r.estado === this.filtroEstado;
       return cumpleEspacio && cumpleEstado;
     });
-  }
-
-  // ---------- Grilla de ocupacion (proximos 7 dias) ----------
-
-  get dias(): string[] {
-    const resultado: string[] = [];
-    for (let i = 0; i < 7; i++) {
-      const fecha = new Date();
-      fecha.setDate(fecha.getDate() + i);
-      const local = new Date(fecha.getTime() - fecha.getTimezoneOffset() * 60_000);
-      resultado.push(local.toISOString().slice(0, 10));
-    }
-    return resultado;
-  }
-
-  ocupado(fecha: string, bloque: string): boolean {
-    if (this.espacioGrillaId === '') {
-      return false;
-    }
-    const id = Number(this.espacioGrillaId);
-    return this.reservas.some(r =>
-      r.espacioId === id &&
-      r.fecha === fecha &&
-      this.esVigente(r) &&
-      bloque >= r.horaInicio &&
-      bloque < r.horaFin
-    );
-  }
-
-  nombreEspacio(id: number): string {
-    return this.espacios.find(e => e.id === id)?.nombre ?? 'Espacio ' + id;
   }
 }

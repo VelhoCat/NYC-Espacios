@@ -1,0 +1,86 @@
+.cabecera-pagina { margin-bottom: 20px; }
+
+/* Subnavegación del área de administración */
+.subnav {
+  display: flex;
+  gap: 4px;
+  border-bottom: 2px solid var(--borde, #d9d9d9);
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.subnav a {
+  padding: 10px 16px;
+  text-decoration: none;
+  color: var(--tx2, #5c6a79);
+  font-weight: 600;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+}
+
+.subnav a:hover { color: var(--navy, #112F4E); }
+
+.subnav a.subnav__activo {
+  color: var(--navy, #112F4E);
+  border-bottom-color: var(--cian, #00BDE3);
+}
+
+/* Barra de búsqueda y acción principal */
+.barra {
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.buscador {
+  max-width: 340px;
+}
+
+.cuenta {
+  font-size: 0.88rem;
+  flex: 1;
+}
+
+.barra .boton { text-decoration: none; }
+
+/* Lista de espacios */
+.lista { display: flex; flex-direction: column; gap: 12px; }
+
+.lista h3 { margin: 0 0 4px; }
+
+.acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.acciones a { text-decoration: none; }
+
+.boton--chico {
+  padding: 6px 12px;
+  font-size: .85rem;
+}
+
+.boton--peligro {
+  background: #B50909;
+  color: var(--blanco, #ffffff);
+  border: none;
+}
+.boton--peligro:hover { background: #8a1f1a; }
+
+/* Grilla de horarios desplegada bajo un espacio */
+.horarios-admin { margin-top: 12px; }
+
+/* Confirmación en línea antes de eliminar */
+.confirmar {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #fbe1e0;
+  border-left: 4px solid #B50909;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.confirmar span {
+  color: #8a1f1a;
+  font-weight: 600;
+  flex: 1;
+  min-width: 220px;
+}

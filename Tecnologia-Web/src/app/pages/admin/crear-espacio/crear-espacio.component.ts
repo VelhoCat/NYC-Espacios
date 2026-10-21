@@ -1,19 +1,25 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 
-import { DISTRITOS, Espacio, SERVICIOS } from '../../../models/espacio.model';
+import { DIAS_SEMANA, DISTRITOS, Espacio, SERVICIOS } from '../../../models/espacio.model';
 import { espacioVacio, FormularioEspacio } from '../../../models/formularios/formularioespacio';
 import { NIVELES_PRECIO } from '../../../models/nivelprecio.enum';
 import { ETIQUETA_TIPO_ESPACIO, TIPOS_ESPACIO } from '../../../models/tipoespacio.enum';
 import { EspacioService } from '../../../services/espacio.service';
 
 
+/**
+ * Apartado "Crear espacio" de administración.
+ * El mismo formulario sirve para editar: la ruta /admin/crear-espacio/:id
+ * carga el espacio por parámetro (HU: llamar por parámetro).
+ */
 @Component({
   selector: 'app-crear-espacio',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './crear-espacio.component.html',
   styleUrls: ['./crear-espacio.component.css']
 })
@@ -25,19 +31,32 @@ export class CrearEspacioComponent implements OnInit, OnDestroy {
   distritos = DISTRITOS;
   servicios = SERVICIOS;
   niveles = NIVELES_PRECIO;
+  dias = DIAS_SEMANA;
 
-  creando = false;
+  guardando = false;
   exito = '';
   error = '';
 
-  private espacios: Espacio[] = [];
+  /** id del espacio en edición (viene por parámetro de ruta); null = creando. */
+  editandoId: number | null = null;
+
   private sub?: Subscription;
 
-  constructor(private espacioService: EspacioService) { }
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private espacioService: EspacioService
+  ) { }
 
   ngOnInit(): void {
-    this.sub = this.espacioService.listar().subscribe(espacios => {
-      this.espacios = espacios;
+    this.sub = this.route.paramMap.subscribe(params => {
+      const id = params.get('id');
+      if (id === null) {
+        this.editandoId = null;
+        this.formulario = espacioVacio();
+        return;
+      }
+      this.cargarParaEditar(Number(id));
     });
   }
 
@@ -45,17 +64,75 @@ export class CrearEspacioComponent implements OnInit, OnDestroy {
     this.sub?.unsubscribe();
   }
 
-  get espaciosCatalogo(): { nombre: string; tipo: string; ubicacion: string; capacidad: number; horario: string; tarifa: number }[] {
-    return this.espacios.map(e => ({
-      nombre: e.nombre,
-      tipo: ETIQUETA_TIPO_ESPACIO[e.tipo],
-      ubicacion: e.distrito,
-      capacidad: e.capacidad,
-      horario: e.horaApertura + ' - ' + e.horaCierre,
-      tarifa: e.tarifaHora
-    }));
-
+  private cargarParaEditar(id: number): void {
+    this.espacioService.obtenerPorId(id).subscribe({
+      next: espacio => {
+        this.editandoId = espacio.id;
+        this.formulario = this.aFormulario(espacio);
+      },
+      error: (e: Error) => {
+        this.error = e.message;
+        this.editandoId = null;
+      }
+    });
   }
+
+  private aFormulario(espacio: Espacio): FormularioEspacio {
+    return {
+      nombre: espacio.nombre,
+      tipo: espacio.tipo,
+      distrito: espacio.distrito,
+      direccion: espacio.direccion ?? '',
+      capacidad: espacio.capacidad,
+      esCubierto: espacio.esCubierto,
+      tarifaHora: espacio.tarifaHora,
+      nivelPrecio: espacio.nivelPrecio,
+      servicios: [...espacio.servicios],
+      descripcion: espacio.descripcion ?? '',
+      urlFoto: espacio.urlFoto ?? '',
+      reglas: espacio.reglas ?? '',
+      horaApertura: espacio.horaApertura,
+      horaCierre: espacio.horaCierre,
+      diasDisponibles: [...(espacio.diasDisponibles ?? [1, 2, 3, 4, 5])]
+    };
+  }
+
+  // ───── Vista previa ─────
+
+  get etiquetaTipoSeleccionado(): string {
+    return ETIQUETA_TIPO_ESPACIO[this.formulario.tipo];
+  }
+
+  get resumenDias(): string {
+    const elegidos = this.dias.filter(d => this.formulario.diasDisponibles.includes(d.valor));
+    if (elegidos.length === 0) { return 'Sin días disponibles'; }
+    if (elegidos.length === 5) { return 'Lunes a viernes'; }
+    return elegidos.map(d => d.corto).join(' · ');
+  }
+
+  // ───── Días y servicios (pastillas) ─────
+
+  diaMarcado(valor: number): boolean {
+    return this.formulario.diasDisponibles.includes(valor);
+  }
+
+  alternarDia(valor: number): void {
+    this.formulario.diasDisponibles = this.diaMarcado(valor)
+      ? this.formulario.diasDisponibles.filter(d => d !== valor)
+      : [...this.formulario.diasDisponibles, valor].sort();
+  }
+
+  servicioMarcado(s: string): boolean {
+    return this.formulario.servicios.includes(s);
+  }
+
+  alternarServicio(s: string): void {
+    this.formulario.servicios = this.servicioMarcado(s)
+      ? this.formulario.servicios.filter(x => x !== s)
+      : [...this.formulario.servicios, s];
+  }
+
+  // ───── Fotografía ─────
 
   /** Tamaño máximo de la fotografía: localStorage tiene ~5 MB en total. */
   private readonly TAMANO_MAX_FOTO = 1_000_000;
@@ -88,15 +165,7 @@ export class CrearEspacioComponent implements OnInit, OnDestroy {
     this.formulario.urlFoto = '';
   }
 
-  servicioMarcado(s: string): boolean {
-    return this.formulario.servicios.includes(s);
-  }
-
-  alternarServicio(s: string): void {
-    this.formulario.servicios = this.servicioMarcado(s)
-      ? this.formulario.servicios.filter(x => x !== s)
-      : [...this.formulario.servicios, s];
-  }
+  // ───── Acciones ─────
 
   limpiar(): void {
     this.formulario = espacioVacio();
@@ -104,7 +173,12 @@ export class CrearEspacioComponent implements OnInit, OnDestroy {
     this.error = '';
   }
 
-  crearEspacio(): void {
+  cancelarEdicion(): void {
+    this.router.navigate(['/admin/espacios']);
+  }
+
+  /** Crea o actualiza según haya o no un espacio en edición. */
+  guardarEspacio(): void {
     this.exito = '';
     this.error = '';
 
@@ -116,21 +190,33 @@ export class CrearEspacioComponent implements OnInit, OnDestroy {
       this.error = 'La capacidad debe ser mayor que cero';
       return;
     }
+    if (this.formulario.diasDisponibles.length === 0) {
+      this.error = 'Debes elegir al menos un día disponible';
+      return;
+    }
     if (this.formulario.horaCierre <= this.formulario.horaApertura) {
       this.error = 'La hora de cierre debe ser posterior a la de apertura';
       return;
     }
 
-    this.creando = true;
-    this.espacioService.crear(this.formulario).subscribe({
+    this.guardando = true;
+    const peticion = this.editandoId === null
+      ? this.espacioService.crear(this.formulario)
+      : this.espacioService.actualizar(this.editandoId, this.formulario);
+
+    peticion.subscribe({
       next: espacio => {
-        this.exito = `Espacio "${espacio.nombre}" creado`;
-        this.formulario = espacioVacio();
-        this.creando = false;
+        this.exito = this.editandoId === null
+          ? `Espacio "${espacio.nombre}" creado. Ya aparece en el catálogo y en Gestionar espacios.`
+          : `Espacio "${espacio.nombre}" actualizado.`;
+        if (this.editandoId === null) {
+          this.formulario = espacioVacio();
+        }
+        this.guardando = false;
       },
       error: (e: Error) => {
         this.error = e.message;
-        this.creando = false;
+        this.guardando = false;
       }
     });
   }

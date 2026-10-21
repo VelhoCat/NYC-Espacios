@@ -1,7 +1,31 @@
 .admin {
-  max-width: 1000px;
+  max-width: 1200px;
   margin: 24px auto;
   padding: 0 16px;
+}
+
+/* Subnavegación del área de administración */
+.subnav {
+  display: flex;
+  gap: 4px;
+  border-bottom: 2px solid var(--borde, #d9d9d9);
+  margin-bottom: 20px;
+}
+
+.subnav a {
+  padding: 10px 16px;
+  text-decoration: none;
+  color: #5c6a79;
+  font-weight: 600;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+}
+
+.subnav a:hover { color: var(--navy, #112F4E); }
+
+.subnav a.subnav__activo {
+  color: var(--navy, #112F4E);
+  border-bottom-color: var(--cian, #00BDE3);
 }
 
 h1 {
