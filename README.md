@@ -91,14 +91,21 @@ NYC-Espacios/
 └── Tecnologia-Web/
     ├── src/
     │   ├── app/
+    │   │   ├── components/
+    │   │   │   ├── horario-semana/
+    │   │   │   ├── navbar/
     │   │   ├── guards/          # Protección de rutas según autenticación/rol
     │   │   ├── models/          # Interfaces, enums y modelos de datos
+    │   │   │   ├── formularios/
     │   │   ├── pages/           # Pantallas principales de la aplicación
     │   │   │   ├── admin/
     │   │   │   ├── catalogo/
     │   │   │   ├── detalle-espacio/
+    │   │   │   ├── detalle-reserva/
+    │   │   │   ├── editar-reserva/
     │   │   │   ├── login/
     │   │   │   └── reservas/
+    │   │   │   └── reportes/
     │   │   ├── services/        # Lógica compartida y acceso a los datos
     │   │   ├── app-routing.module.ts
     │   │   └── app.module.ts
