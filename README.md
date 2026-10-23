@@ -240,10 +240,10 @@ Ejemplo:
 
 ```text
 main
- ├── feature/catalogo-servicio
- ├── feature/auth-guards
- ├── feature/motor-unificado
- └── otras ramas de funcionalidades
+ ├── administracion
+ ├── reservas
+ ├── portal
+ └── otras posibles ramas de funcionalidades
 ```
 
 Flujo utilizado:
