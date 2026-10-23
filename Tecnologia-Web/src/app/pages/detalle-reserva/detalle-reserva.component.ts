@@ -4,7 +4,8 @@ import { Subscription } from 'rxjs';
 
 import { CONFIG_ESTADO } from '../../models/estado-reserva';
 import { Reserva } from '../../models/reserva';
-import { CicloReservaService, USUARIO_DEMO_ID } from '../../services/ciclo-reserva.service';
+import { CicloReservaService } from '../../services/ciclo-reserva.service';
+import { AuthService } from '../../services/auth.service';
 import { PoliticaReservaService } from '../../services/politica-reserva.service';
 
 @Component({
@@ -22,7 +23,8 @@ export class DetalleReservaComponent implements OnInit, OnDestroy {
   constructor(
     private ruta: ActivatedRoute,
     private cicloReserva: CicloReservaService,
-    private politica: PoliticaReservaService
+    private politica: PoliticaReservaService,
+    private auth: AuthService
   ) {}
 
   ngOnInit(): void {
@@ -32,7 +34,9 @@ export class DetalleReservaComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.sub = this.cicloReserva.obtenerPropia(id, USUARIO_DEMO_ID)
+    const usuario = this.auth.getUsuarioActual();
+    if (!usuario) { this.cargando = false; return; }
+    this.sub = this.cicloReserva.obtenerPropia(id, usuario.id)
       .subscribe(reserva => {
         this.reserva = reserva ?? null;
         this.cargando = false;

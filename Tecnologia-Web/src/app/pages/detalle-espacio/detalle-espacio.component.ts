@@ -44,7 +44,7 @@ export class DetalleEspacioComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
 
-    this.espacioService.obtenerPorId(id).subscribe({
+    this.espacioService.obtenerPorId(id, true).subscribe({
       next: espacio => {
         this.espacio = espacio;
         this.precargarBloqueDesdeUrl();

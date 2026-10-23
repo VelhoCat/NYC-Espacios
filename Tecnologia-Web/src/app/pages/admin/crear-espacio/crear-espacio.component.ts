@@ -6,7 +6,7 @@ import { Subscription } from 'rxjs';
 
 import { DIAS_SEMANA, DISTRITOS, Espacio, SERVICIOS } from '../../../models/espacio.model';
 import { espacioVacio, FormularioEspacio } from '../../../models/formularios/formularioespacio';
-import { NIVELES_PRECIO } from '../../../models/nivelprecio.enum';
+import { ETIQUETA_NIVEL_PRECIO, nivelPrecioDesdeTarifa, NIVELES_PRECIO } from '../../../models/nivelprecio.enum';
 import { ETIQUETA_TIPO_ESPACIO, TIPOS_ESPACIO } from '../../../models/tipoespacio.enum';
 import { EspacioService } from '../../../services/espacio.service';
 
@@ -86,7 +86,7 @@ export class CrearEspacioComponent implements OnInit, OnDestroy {
       capacidad: espacio.capacidad,
       esCubierto: espacio.esCubierto,
       tarifaHora: espacio.tarifaHora,
-      nivelPrecio: espacio.nivelPrecio,
+      nivelPrecio: nivelPrecioDesdeTarifa(espacio.tarifaHora),
       servicios: [...espacio.servicios],
       descripcion: espacio.descripcion ?? '',
       urlFoto: espacio.urlFoto ?? '',
@@ -101,6 +101,14 @@ export class CrearEspacioComponent implements OnInit, OnDestroy {
 
   get etiquetaTipoSeleccionado(): string {
     return ETIQUETA_TIPO_ESPACIO[this.formulario.tipo];
+  }
+
+  get etiquetaNivelPrecio(): string {
+    return ETIQUETA_NIVEL_PRECIO[nivelPrecioDesdeTarifa(this.formulario.tarifaHora)];
+  }
+
+  recalcularNivelPrecio(): void {
+    this.formulario.nivelPrecio = nivelPrecioDesdeTarifa(this.formulario.tarifaHora);
   }
 
   get resumenDias(): string {
@@ -199,6 +207,8 @@ export class CrearEspacioComponent implements OnInit, OnDestroy {
       return;
     }
 
+    this.recalcularNivelPrecio();
+    const eraEdicion = this.editandoId !== null;
     this.guardando = true;
     const peticion = this.editandoId === null
       ? this.espacioService.crear(this.formulario)
@@ -209,10 +219,13 @@ export class CrearEspacioComponent implements OnInit, OnDestroy {
         this.exito = this.editandoId === null
           ? `Espacio "${espacio.nombre}" creado. Ya aparece en el catálogo y en Gestionar espacios.`
           : `Espacio "${espacio.nombre}" actualizado.`;
-        if (this.editandoId === null) {
+        if (!eraEdicion) {
           this.formulario = espacioVacio();
+          this.guardando = false;
+          return;
         }
         this.guardando = false;
+        this.router.navigate(['/admin/espacios']);
       },
       error: (e: Error) => {
         this.error = e.message;

@@ -2,13 +2,13 @@
 
   <nav class="subnav" aria-label="Secciones de administración">
     <a routerLink="/admin">Solicitudes</a>
-    <a routerLink="/admin/espacios" class="subnav__activo">Gestionar espacios</a>
+    <a routerLink="/admin/espacios" class="subnav__activo">Espacios</a>
     <a routerLink="/admin/reportes">Reportes</a>
   </nav>
 
   <h1>Gestionar espacios</h1>
   <p class="texto-suave cabecera-pagina">
-    Revisa los horarios de cada espacio, edítalos o elimínalos del catálogo.
+    Revisa horarios, edita los datos, habilita o deshabilita espacios y elimina los que ya no se usarán.
   </p>
 
   <div class="alerta alerta--ok" *ngIf="exito">{{ exito }}</div>
@@ -22,7 +22,8 @@
   </div>
 
   <div class="lista">
-    <article class="tarjeta tarjeta__cuerpo" *ngFor="let e of espaciosFiltrados">
+    <article class="tarjeta tarjeta__cuerpo" *ngFor="let e of espaciosFiltrados"
+             [class.espacio-inhabilitado]="e.habilitado === false">
 
       <div class="fila fila--separada fila--envuelve">
         <div class="crece">
@@ -36,6 +37,14 @@
           {{ e.tarifaHora > 0 ? ('$' + e.tarifaHora + '/h') : 'Gratuito' }}
         </span>
         <div class="acciones" *ngIf="eliminandoId !== e.id">
+          <span class="estado-espacio" [class.estado-espacio--inactivo]="e.habilitado === false">
+            {{ e.habilitado === false ? 'Deshabilitado' : 'Publicado' }}
+          </span>
+          <button type="button" class="boton boton--contorno boton--chico"
+                  [disabled]="actualizandoEstadoId === e.id"
+                  (click)="cambiarHabilitado(e)">
+            {{ e.habilitado === false ? 'Habilitar' : 'Deshabilitar' }}
+          </button>
           <button type="button" class="boton boton--contorno boton--chico"
                   (click)="alternarHorarios(e.id)">
             {{ horariosId === e.id ? 'Ocultar horarios' : 'Horarios' }}

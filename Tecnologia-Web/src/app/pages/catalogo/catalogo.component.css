@@ -234,3 +234,6 @@
   }
 
 }
+.catalogo-vacio { margin: 28px auto; max-width: 680px; padding: 32px 24px; border: 2px dashed #8bbdc7; border-radius: 12px; background: #f0fafb; text-align: center; color: #26495b; }
+.catalogo-vacio h2 { margin: 0 0 8px; color: #112f4e; }
+.catalogo-vacio p { margin: 0; line-height: 1.6; }

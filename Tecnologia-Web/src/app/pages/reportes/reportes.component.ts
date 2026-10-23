@@ -92,6 +92,10 @@ export class ReportesComponent implements OnInit, OnDestroy {
     return this.reservas.filter(r => r.reporte !== undefined).length;
   }
 
+  puedeReportar(reserva: Reserva): boolean {
+    return this.cicloReserva.puedePublicarReporte(reserva);
+  }
+
   editarReporte(reserva: Reserva): void {
     this.editandoId = reserva.id;
     this.borradores[reserva.id] = reserva.reporte ?? '';

@@ -30,6 +30,7 @@ export class GestionEspaciosComponent implements OnInit, OnDestroy {
 
   /** id del espacio cuya eliminación espera confirmación. */
   eliminandoId: number | null = null;
+  actualizandoEstadoId: number | null = null;
 
   /** id del espacio cuya grilla de horarios está desplegada. */
   horariosId: number | null = null;
@@ -82,6 +83,23 @@ export class GestionEspaciosComponent implements OnInit, OnDestroy {
 
   alternarHorarios(id: number): void {
     this.horariosId = this.horariosId === id ? null : id;
+  }
+
+  cambiarHabilitado(espacio: Espacio): void {
+    this.actualizandoEstadoId = espacio.id;
+    const habilitado = espacio.habilitado === false;
+    this.espacioService.cambiarHabilitado(espacio.id, habilitado).subscribe({
+      next: actualizado => {
+        this.actualizandoEstadoId = null;
+        this.exito = habilitado
+          ? `Espacio "${actualizado.nombre}" habilitado en el catálogo.`
+          : `Espacio "${actualizado.nombre}" deshabilitado; sus reservas existentes se conservan.`;
+      },
+      error: (error: Error) => {
+        this.actualizandoEstadoId = null;
+        this.exito = error.message;
+      }
+    });
   }
 
   // ───── Eliminación con confirmación en línea ─────

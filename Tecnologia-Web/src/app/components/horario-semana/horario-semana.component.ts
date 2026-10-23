@@ -274,7 +274,7 @@ export class HorarioSemanaComponent implements OnInit, OnChanges, OnDestroy {
 
     return {
       fecha, horaInicio, horaFin, ocupado,
-      deshabilitado: cerrado || muyPronto ||
+      deshabilitado: this.espacio.habilitado === false || cerrado || muyPronto ||
         (this.seleccionable && this.cercaDeReservaPropia(fecha, horaInicio, horaFin))
     };
   }

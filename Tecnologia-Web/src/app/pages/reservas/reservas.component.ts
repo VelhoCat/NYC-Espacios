@@ -2,9 +2,10 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 
-import { CONFIG_ESTADO } from '../../models/estado-reserva';
+import { CONFIG_ESTADO, EstadoReserva } from '../../models/estado-reserva';
 import { Reserva } from '../../models/reserva';
-import { CicloReservaService, USUARIO_DEMO_ID } from '../../services/ciclo-reserva.service';
+import { CicloReservaService } from '../../services/ciclo-reserva.service';
+import { AuthService } from '../../services/auth.service';
 import { PoliticaReservaService } from '../../services/politica-reserva.service';
 
 @Component({
@@ -26,14 +27,20 @@ export class ReservasComponent implements OnInit, OnDestroy {
   constructor(
     private cicloReserva: CicloReservaService,
     private politica: PoliticaReservaService,
-    private ruta: ActivatedRoute
+    private ruta: ActivatedRoute,
+    private auth: AuthService
   ) {}
 
   ngOnInit(): void {
     if (this.ruta.snapshot.queryParamMap.get('creada') === '1') {
       this.mostrarMensaje('Reserva creada correctamente.');
     }
-    this.sub = this.cicloReserva.listarPorUsuario(USUARIO_DEMO_ID)
+    const usuario = this.auth.getUsuarioActual();
+    if (!usuario) {
+      this.cargando = false;
+      return;
+    }
+    this.sub = this.cicloReserva.listarPorUsuario(usuario.id)
       .subscribe(reservas => {
         this.reservas = [...reservas].sort((a, b) =>
           `${b.fecha}${b.horaInicio}`.localeCompare(`${a.fecha}${a.horaInicio}`)
@@ -44,6 +51,36 @@ export class ReservasComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+  }
+
+  get reservasActivas(): Reserva[] {
+    return this.reservas.filter(reserva => !this.enHistorial(reserva));
+  }
+
+  get historial(): Reserva[] {
+    return this.reservas.filter(reserva => this.enHistorial(reserva));
+  }
+
+  enHistorial(reserva: Reserva): boolean {
+    if (reserva.estado === EstadoReserva.Pendiente) { return false; }
+    return this.cicloReserva.terminoOcurrido(reserva);
+  }
+
+  claseEstado(reserva: Reserva): string {
+    return CONFIG_ESTADO[reserva.estado].clase;
+  }
+
+  etiquetaEstado(reserva: Reserva): string {
+    return CONFIG_ESTADO[reserva.estado].etiqueta;
+  }
+
+  eliminarDelHistorial(reserva: Reserva): void {
+    const usuario = this.auth.getUsuarioActual();
+    if (!usuario) { return; }
+    this.cicloReserva.eliminarDelHistorial(reserva.id, usuario.id).subscribe({
+      next: () => this.mostrarMensaje('Reserva eliminada del historial.'),
+      error: (error: Error) => this.mostrarMensaje(error.message, true)
+    });
   }
 
   sePuedeGestionar(reserva: Reserva): boolean {
@@ -70,7 +107,9 @@ export class ReservasComponent implements OnInit, OnDestroy {
   confirmarCancelacion(): void {
     if (!this.reservaACancelar) { return; }
 
-    this.cicloReserva.cancelar(this.reservaACancelar.id, USUARIO_DEMO_ID)
+    const usuario = this.auth.getUsuarioActual();
+    if (!usuario) { return; }
+    this.cicloReserva.cancelar(this.reservaACancelar.id, usuario.id)
       .subscribe({
         next: () => {
           this.reservaACancelar = null;

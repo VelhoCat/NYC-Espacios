@@ -3,11 +3,13 @@
   <span class="marca">NYC · Espacios Públicos</span>
 
   <div class="enlaces">
-    <a routerLink="/catalogo" routerLinkActive="activo">Catálogo</a>
-    <a routerLink="/reservas" routerLinkActive="activo">Mis reservas</a>
-    <a *ngIf="auth.esAdmin()" routerLink="/admin" routerLinkActive="activo">Administración</a>
-    <a *ngIf="auth.esAdmin()" routerLink="/admin/crear-espacio" routerLinkActive="activo">Espacios</a>
-    <a *ngIf="auth.esAdmin()" routerLink="/admin/reportes" routerLinkActive="activo">Reportes</a>
+    <ng-container *ngIf="auth.esAdmin(); else navegacionCiudadana">
+      <a routerLink="/admin" routerLinkActive="activo">Administración</a>
+    </ng-container>
+    <ng-template #navegacionCiudadana>
+      <a routerLink="/catalogo" routerLinkActive="activo">Catálogo</a>
+      <a routerLink="/reservas" routerLinkActive="activo">Mis reservas</a>
+    </ng-template>
   </div>
 
   <div class="sesion">

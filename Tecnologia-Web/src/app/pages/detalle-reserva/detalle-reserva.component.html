@@ -40,6 +40,11 @@
         <h2>Propósito</h2>
         <p>{{ reserva.proposito }}</p>
       </section>
+      <section class="proposito" *ngIf="reserva.reporte">
+        <h2>Reporte municipal</h2>
+        <p>{{ reserva.reporte }}</p>
+        <small *ngIf="reserva.fechaReporte">Publicado {{ reserva.fechaReporte | date:'medium' }}</small>
+      </section>
 
       <p class="aviso" *ngIf="motivoBloqueo as motivo">{{ motivo }}</p>
 

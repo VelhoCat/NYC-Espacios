@@ -2,7 +2,7 @@
 
   <nav class="subnav" aria-label="Secciones de administración">
     <a routerLink="/admin">Solicitudes</a>
-    <a routerLink="/admin/espacios" class="subnav__activo">Gestionar espacios</a>
+    <a routerLink="/admin/espacios" class="subnav__activo">Espacios</a>
     <a routerLink="/admin/reportes">Reportes</a>
   </nav>
 
@@ -66,16 +66,16 @@
           <div class="campo-grupo">
             <label class="etiqueta" for="tarifa">Tarifa por hora ($)</label>
             <input class="campo" id="tarifa" name="tarifa" type="number" min="0"
-                   [(ngModel)]="formulario.tarifaHora" />
+                   [(ngModel)]="formulario.tarifaHora" (ngModelChange)="recalcularNivelPrecio()" />
           </div>
           <div class="campo-grupo">
             <label class="etiqueta" for="nivel">Nivel de precio</label>
-            <select class="campo" id="nivel" name="nivel" [(ngModel)]="formulario.nivelPrecio">
-              <option *ngFor="let n of niveles" [value]="n.valor">{{ n.etiqueta }}</option>
+            <select class="campo" id="nivel" name="nivel" [ngModel]="formulario.nivelPrecio" disabled>
+              <option *ngFor="let n of niveles" [ngValue]="n.valor">{{ n.etiqueta }}</option>
             </select>
           </div>
         </div>
-        <p class="ayuda">Con tarifa 0 el espacio aparece como gratuito.</p>
+        <p class="ayuda">El nivel se calcula automáticamente: $0 gratis, hasta $20 bajo, hasta $35 medio y sobre $35 alto. La vista previa se actualiza al cambiar la tarifa.</p>
       </fieldset>
 
 
@@ -194,7 +194,10 @@
             {{ formulario.horaApertura }}–{{ formulario.horaCierre }}
           </p>
           <div class="pie">
-            <b>{{ formulario.tarifaHora > 0 ? ('$' + formulario.tarifaHora + '/h') : 'Gratuito' }}</b>
+            <div class="precio-previa">
+              <b>{{ formulario.tarifaHora > 0 ? ('$' + formulario.tarifaHora + '/h') : 'Gratuito' }}</b>
+              <small>{{ etiquetaNivelPrecio }}</small>
+            </div>
             <span class="boton-falso">Reservar</span>
           </div>
         </div>

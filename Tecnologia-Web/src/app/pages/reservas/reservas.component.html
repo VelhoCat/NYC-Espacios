@@ -20,16 +20,16 @@
     <a routerLink="/catalogo" class="boton">Ver espacios</a>
   </section>
 
-  <section class="lista" *ngIf="!cargando && reservas.length > 0">
-    <article class="reserva" *ngFor="let reserva of reservas; trackBy: porId">
+  <ng-template #tarjetaReserva let-reserva>
+    <article class="reserva" [class.reserva--historial]="enHistorial(reserva)">
       <div class="reserva__contenido">
         <div class="titulo-estado">
           <h2>{{ reserva.nombreEspacio }}</h2>
-          <span class="estado" [ngClass]="configEstado[reserva.estado].clase">
-            {{ configEstado[reserva.estado].etiqueta }}
+          <span class="estado" [ngClass]="claseEstado(reserva)">
+            {{ etiquetaEstado(reserva) }}
           </span>
+          <span class="marca-historial" *ngIf="enHistorial(reserva)">Historial</span>
         </div>
-
         <div class="datos">
           <span>📅 {{ reserva.fecha }}</span>
           <span>🕒 {{ reserva.horaInicio }}–{{ reserva.horaFin }}</span>
@@ -38,27 +38,44 @@
             💲{{ reserva.tarifaHora | currency:'USD':'symbol':'1.0-0' }}/h
             · Total {{ (reserva.costoTotal || 0) | currency:'USD':'symbol':'1.0-0' }}
           </span>
-          <span *ngIf="reserva.tarifaHora === undefined">💲 Tarifa no informada</span>
         </div>
-
         <p class="proposito" *ngIf="reserva.proposito">“{{ reserva.proposito }}”</p>
+        <p class="reporte-reserva" *ngIf="reserva.reporte"><b>Reporte municipal:</b> {{ reserva.reporte }}</p>
         <p class="politica" *ngIf="motivoBloqueo(reserva) as motivo">{{ motivo }}</p>
       </div>
-
       <div class="acciones">
-        <a [routerLink]="['/reservas', reserva.id]" class="boton boton--secundario">
-          Ver detalle
-        </a>
-        <a *ngIf="sePuedeGestionar(reserva)"
-           [routerLink]="['/reservas', reserva.id, 'editar']" class="boton">
-          Modificar
-        </a>
+        <a [routerLink]="['/reservas', reserva.id]" class="boton boton--secundario">Ver detalle</a>
+        <a *ngIf="sePuedeGestionar(reserva)" [routerLink]="['/reservas', reserva.id, 'editar']" class="boton">Modificar</a>
         <button *ngIf="sePuedeGestionar(reserva)" type="button"
-                class="boton boton--peligro" (click)="solicitarCancelacion(reserva)">
-          Cancelar
-        </button>
+                class="boton boton--peligro" (click)="solicitarCancelacion(reserva)">Cancelar</button>
+        <button *ngIf="enHistorial(reserva)" type="button" class="boton boton--peligro"
+                (click)="eliminarDelHistorial(reserva)">Eliminar del historial</button>
       </div>
     </article>
+  </ng-template>
+
+  <section class="bloque-reservas" *ngIf="!cargando && reservasActivas.length > 0">
+    <h2>Próximas reservas</h2>
+    <div class="lista">
+      <ng-container *ngFor="let reserva of reservasActivas; trackBy: porId">
+        <ng-container *ngTemplateOutlet="tarjetaReserva; context: {$implicit: reserva}"></ng-container>
+      </ng-container>
+    </div>
+  </section>
+
+  <section class="bloque-historial" *ngIf="!cargando && historial.length > 0">
+    <div class="historial-cabecera">
+      <div>
+        <h2>Historial de reservas</h2>
+        <p>Las reservas terminadas se conservan durante 3 días. Puedes eliminarlas antes desde aquí.</p>
+      </div>
+      <span class="contador-historial">{{ historial.length }}</span>
+    </div>
+    <div class="lista">
+      <ng-container *ngFor="let reserva of historial; trackBy: porId">
+        <ng-container *ngTemplateOutlet="tarjetaReserva; context: {$implicit: reserva}"></ng-container>
+      </ng-container>
+    </div>
   </section>
 </main>
 

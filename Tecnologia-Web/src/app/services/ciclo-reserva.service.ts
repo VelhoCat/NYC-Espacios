@@ -28,15 +28,24 @@ export class CicloReservaService {
   private readonly reservas$ = new BehaviorSubject<Reserva[]>([]);
 
   constructor(private politica: PoliticaReservaService) {
-    const guardadas = this.leer();
-    if (localStorage.getItem(LLAVE_RESERVAS) === null) {
-      this.guardar(this.crearDatosDemo());
-    } else {
-      this.reservas$.next(guardadas);
+    const cargadas = this.leer();
+    const antiguasDemo = new Set(['res-demo-001', 'res-demo-002']);
+    let guardadas = cargadas.filter(reserva => !antiguasDemo.has(reserva.id));
+    const tieneReservaPrueba = guardadas.some(reserva => reserva.id === 'res-demo-ocupada');
+    const demoYaInicializada = localStorage.getItem('reservaDemoSembrada') === '1';
+
+    if (!tieneReservaPrueba && !demoYaInicializada) {
+      guardadas = [...this.crearDatosDemo(), ...guardadas];
+      localStorage.setItem('reservaDemoSembrada', '1');
     }
+    this.guardar(this.sinVencer(guardadas));
+
+    // Si la aplicación sigue abierta, también limpia el historial al pasar el plazo.
+    window.setInterval(() => this.limpiarVencidas(), 60_000);
   }
 
   listar(): Observable<Reserva[]> {
+    this.limpiarVencidas();
     return this.reservas$.asObservable();
   }
 
@@ -55,6 +64,9 @@ export class CicloReservaService {
   }
 
   crear(datos: NuevaReserva, usuarioId = USUARIO_DEMO_ID, espacio?: Espacio): Observable<Reserva> {
+    if (espacio?.habilitado === false) {
+      return throwError(() => new Error('Este espacio está deshabilitado y no acepta nuevas reservas.'));
+    }
     if (!datos.fecha || !datos.horaInicio || !datos.horaFin) {
       return throwError(() => new Error('Debes completar la fecha y el horario.'));
     }
@@ -301,7 +313,7 @@ export class CicloReservaService {
     return of(actualizada).pipe(delay(180));
   }
 
-  /** Administración: publica (o reemplaza) el reporte de una reserva confirmada. */
+  /** Administración: publica (o reemplaza) el reporte cuando la reserva ya terminó. */
   publicarReporte(id: string, texto: string): Observable<Reserva> {
     const actual = this.reservas$.value.find(reserva => reserva.id === id);
     if (!actual) {
@@ -309,6 +321,12 @@ export class CicloReservaService {
     }
     if (actual.estado !== EstadoReserva.Confirmada) {
       return throwError(() => new Error('Solo se puede publicar un reporte sobre reservas confirmadas.'));
+    }
+    if (!this.terminoOcurrido(actual)) {
+      return throwError(() => new Error('El reporte estará disponible cuando termine el horario reservado.'));
+    }
+    if (this.estaVencida(actual)) {
+      return throwError(() => new Error('El plazo de tres días para reportar esta reserva ya venció.'));
     }
     if (!texto.trim()) {
       return throwError(() => new Error('El reporte no puede estar vacío.'));
@@ -333,6 +351,28 @@ export class CicloReservaService {
     return `NYC-${new Date().getFullYear()}-${String(correlativo).padStart(4, '0')}`;
   }
 
+  terminoOcurrido(reserva: Reserva, ahora = new Date()): boolean {
+    const fin = new Date(`${reserva.fecha}T${reserva.horaFin}:00`);
+    return !Number.isNaN(fin.getTime()) && fin.getTime() <= ahora.getTime();
+  }
+
+  puedePublicarReporte(reserva: Reserva, ahora = new Date()): boolean {
+    return reserva.estado === EstadoReserva.Confirmada &&
+      this.terminoOcurrido(reserva, ahora) && !this.estaVencida(reserva, ahora);
+  }
+
+  eliminarDelHistorial(id: string, usuarioId: string): Observable<void> {
+    const actual = this.buscarPropia(id, usuarioId);
+    if (!actual) {
+      return throwError(() => new Error('Reserva no encontrada o sin autorización.'));
+    }
+    if (actual.estado === EstadoReserva.Pendiente || !this.terminoOcurrido(actual)) {
+      return throwError(() => new Error('Solo puedes eliminar del historial una reserva cuyo horario ya terminó.'));
+    }
+    this.guardar(this.reservas$.value.filter(reserva => reserva.id !== id));
+    return of(void 0).pipe(delay(180));
+  }
+
   private buscarPropia(id: string, usuarioId: string): Reserva | undefined {
     return this.reservas$.value.find(reserva =>
       reserva.id === id && reserva.usuarioId === usuarioId
@@ -352,6 +392,26 @@ export class CicloReservaService {
     }
   }
 
+  private sinVencer(reservas: Reserva[], ahora = new Date()): Reserva[] {
+    return reservas.filter(reserva => !this.estaVencida(reserva, ahora));
+  }
+
+  private estaVencida(reserva: Reserva, ahora = new Date()): boolean {
+    // No purgar solicitudes pendientes: el administrador todavía debe resolverlas.
+    if (reserva.estado === EstadoReserva.Pendiente) { return false; }
+    const fin = new Date(`${reserva.fecha}T${reserva.horaFin}:00`);
+    if (Number.isNaN(fin.getTime())) { return false; }
+    return ahora.getTime() >= fin.getTime() + 3 * 24 * 60 * 60 * 1000;
+  }
+
+  private limpiarVencidas(): void {
+    const actuales = this.reservas$.value;
+    const limpias = this.sinVencer(actuales);
+    if (limpias.length !== actuales.length) {
+      this.guardar(limpias);
+    }
+  }
+
   private guardar(reservas: Reserva[]): void {
     localStorage.setItem(LLAVE_RESERVAS, JSON.stringify(reservas));
     this.reservas$.next(reservas);
@@ -368,39 +428,28 @@ export class CicloReservaService {
   }
 
   private crearDatosDemo(): Reserva[] {
-    return [
-      {
-        id: 'res-demo-001',
-        espacioId: 1,
-        nombreEspacio: 'Cancha Deportiva Riverside',
-        fecha: this.fechaFutura(4),
-        horaInicio: '10:00',
-        horaFin: '12:00',
-        estado: EstadoReserva.Pendiente,
-        asistentes: 18,
-        proposito: 'Entrenamiento deportivo comunitario',
-        usuarioId: USUARIO_DEMO_ID,
-        fechaCreacion: new Date().toISOString(),
-        tarifaHora: 25,
-        costoTotal: 50
-      },
-      {
-        id: 'res-demo-002',
-        espacioId: 2,
-        nombreEspacio: 'Salón Comunitario Brooklyn Heights',
-        fecha: this.fechaFutura(7),
-        horaInicio: '15:00',
-        horaFin: '18:00',
-        estado: EstadoReserva.Confirmada,
-        asistentes: 45,
-        proposito: 'Reunión de la junta de vecinos',
-        usuarioId: USUARIO_DEMO_ID,
-        fechaCreacion: new Date().toISOString(),
-        tarifaHora: 40,
-        costoTotal: 120,
-        comprobante: `NYC-${new Date().getFullYear()}-0001`
-      }
-    ];
+    // Reserva confirmada de hoy para probar el bloqueo del horario y el reporte tras su uso.
+    // Se elige un bloque que ya terminó, dentro del rango diario habitual de los espacios.
+    const horaFin = Math.max(9, Math.min(21, new Date().getHours()));
+    const horaInicio = horaFin - 1;
+    const inicioTexto = `${String(horaInicio).padStart(2, '0')}:00`;
+    const finTexto = `${String(horaFin).padStart(2, '0')}:00`;
+    return [{
+      id: 'res-demo-ocupada',
+      espacioId: 1,
+      nombreEspacio: 'Espacio de prueba (primer espacio creado)',
+      fecha: this.fechaFutura(0),
+      horaInicio: inicioTexto,
+      horaFin: finTexto,
+      estado: EstadoReserva.Confirmada,
+      asistentes: 12,
+      proposito: 'Reserva de demostración para comprobar el horario y el reporte.',
+      usuarioId: USUARIO_DEMO_ID,
+      fechaCreacion: new Date().toISOString(),
+      tarifaHora: 0,
+      costoTotal: 0,
+      comprobante: `NYC-${new Date().getFullYear()}-0001`
+    }];
   }
 
   private fechaFutura(dias: number): string {

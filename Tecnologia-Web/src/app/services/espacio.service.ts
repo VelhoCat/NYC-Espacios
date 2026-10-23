@@ -6,8 +6,10 @@ import { FiltroCubierto, FiltrosEspacioDTO } from '../models/formularios/filtros
 import { Espacio } from '../models/espacio.model';
 import { AlmacenamientoService } from './almacenamiento.service';
 import { ESPACIOS_SEMILLA } from './datos_semilla';
+import { nivelPrecioDesdeTarifa } from '../models/nivelprecio.enum';
 
 const CLAVE = 'nyc_espacios';
+const CLAVE_SEMILLAS_RESTAURADAS = 'nyc_espacios_semillas_restauradas';
 
 const LATENCIA = 350;
 
@@ -18,8 +20,27 @@ export class EspacioService {
   private readonly espacios$ = new BehaviorSubject<Espacio[]>([]);
 
   constructor(private almacenamiento: AlmacenamientoService) {
+    // Conserva los espacios guardados y recupera una sola vez los datos iniciales
+    // que una versión anterior pudo haber quitado del catálogo.
+    const guardados = this.almacenamiento.leer<Espacio[]>(CLAVE, ESPACIOS_SEMILLA);
+    const semillasRestauradas = localStorage.getItem(CLAVE_SEMILLAS_RESTAURADAS) === '1';
+    const espacios = semillasRestauradas
+      ? guardados
+      : this.restaurarSemillasFaltantes(guardados);
 
-    this.espacios$.next(this.almacenamiento.leer<Espacio[]>(CLAVE, ESPACIOS_SEMILLA));
+    this.espacios$.next(espacios);
+    if (!semillasRestauradas) {
+      this.almacenamiento.escribir(CLAVE, espacios);
+      localStorage.setItem(CLAVE_SEMILLAS_RESTAURADAS, '1');
+    }
+  }
+
+  private restaurarSemillasFaltantes(guardados: Espacio[]): Espacio[] {
+    const idsGuardados = new Set(guardados.map(espacio => espacio.id));
+    return [
+      ...guardados,
+      ...ESPACIOS_SEMILLA.filter(espacio => !idsGuardados.has(espacio.id))
+    ];
   }
 
 
@@ -27,8 +48,9 @@ export class EspacioService {
     return this.espacios$.asObservable();
   }
 
-  obtenerPorId(id: number): Observable<Espacio> {
-    const encontrado = this.espacios$.value.find(e => e.id === id);
+  obtenerPorId(id: number, soloHabilitados = false): Observable<Espacio> {
+    const encontrado = this.espacios$.value.find(e => e.id === id &&
+      (!soloHabilitados || e.habilitado !== false));
     if (!encontrado) {
       return throwError(() => new Error('Espacio no encontrado'));
     }
@@ -44,6 +66,7 @@ export class EspacioService {
 
 
   private cumpleFiltros(e: Espacio, f: FiltrosEspacioDTO): boolean {
+    if (e.habilitado === false) { return false; }
     if (f.tipos.length && !f.tipos.includes(e.tipo)) { return false; }
     if (f.distritos.length && !f.distritos.includes(e.distrito)) { return false; }
     if (f.capacidadMinima && e.capacidad < f.capacidadMinima) { return false; }
@@ -64,7 +87,8 @@ export class EspacioService {
       capacidad: Number(dto.capacidad),
       esCubierto: dto.esCubierto,
       tarifaHora: Number(dto.tarifaHora),
-      nivelPrecio: dto.nivelPrecio,
+      nivelPrecio: nivelPrecioDesdeTarifa(dto.tarifaHora),
+      habilitado: true,
       servicios: [...dto.servicios],
       descripcion: dto.descripcion,
       urlFoto: dto.urlFoto || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=600',
@@ -95,7 +119,7 @@ export class EspacioService {
       capacidad: Number(dto.capacidad),
       esCubierto: dto.esCubierto,
       tarifaHora: Number(dto.tarifaHora),
-      nivelPrecio: dto.nivelPrecio,
+      nivelPrecio: nivelPrecioDesdeTarifa(dto.tarifaHora),
       servicios: [...dto.servicios],
       descripcion: dto.descripcion,
       urlFoto: dto.urlFoto,
@@ -105,6 +129,16 @@ export class EspacioService {
       diasDisponibles: [...dto.diasDisponibles]
     };
 
+    this.guardar(this.espacios$.value.map(e => e.id === id ? actualizado : e));
+    return of(actualizado).pipe(delay(LATENCIA));
+  }
+
+  cambiarHabilitado(id: number, habilitado: boolean): Observable<Espacio> {
+    const actual = this.espacios$.value.find(e => e.id === id);
+    if (!actual) {
+      return throwError(() => new Error('Espacio no encontrado'));
+    }
+    const actualizado = { ...actual, habilitado };
     this.guardar(this.espacios$.value.map(e => e.id === id ? actualizado : e));
     return of(actualizado).pipe(delay(LATENCIA));
   }

@@ -185,3 +185,6 @@
 }
 
 .previa-dias b { color: var(--navy, #112F4E); }
+
+.precio-previa { display: flex; flex-direction: column; gap: 2px; }
+.precio-previa small { color: var(--tx2, #5c6a79); font-size: .78rem; }

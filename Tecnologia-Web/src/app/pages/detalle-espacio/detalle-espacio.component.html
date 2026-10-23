@@ -223,3 +223,8 @@
   </div>
 
 </div>
+<section class="detalle-error contenedor" *ngIf="!espacio && mostrarMensaje">
+  <h1>No se puede reservar este espacio</h1>
+  <p>{{ mensaje }}</p>
+  <a routerLink="/catalogo" class="boton">Volver al catálogo</a>
+</section>

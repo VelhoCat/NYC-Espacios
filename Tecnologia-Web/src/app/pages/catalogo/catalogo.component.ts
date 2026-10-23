@@ -29,7 +29,7 @@ export class CatalogoComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.sub = this.espacioService.listar().subscribe(espacios => {
-      this.espacios = espacios;
+      this.espacios = espacios.filter(espacio => espacio.habilitado !== false);
     });
   }
 

@@ -2,7 +2,7 @@
 
   <nav class="subnav" aria-label="Secciones de administración">
     <a routerLink="/admin">Solicitudes</a>
-    <a routerLink="/admin/espacios">Gestionar espacios</a>
+    <a routerLink="/admin/espacios">Espacios</a>
     <a routerLink="/admin/reportes" class="subnav__activo">Reportes</a>
   </nav>
 
@@ -37,9 +37,8 @@
   <section class="seccion">
     <h2>Reportes por reserva ({{ confirmadas.length }} confirmadas)</h2>
     <p class="ayuda">
-      Cada reserva confirmada puede llevar un reporte publicado por la municipalidad
-      (uso del espacio, incidencias, observaciones). El ciudadano lo ve en su perfil,
-      junto al comprobante.
+      El reporte se habilita cuando termina el horario confirmado y puede publicarse durante los 3 días siguientes.
+      El ciudadano lo ve en su historial junto al comprobante.
     </p>
 
     <p class="aviso aviso--ok" *ngIf="mensaje">{{ mensaje }}</p>
@@ -66,8 +65,12 @@
         </span>
       </div>
 
+      <p class="aviso" *ngIf="!puedeReportar(r)">
+        El formulario se habilitará cuando termine el horario reservado. El historial se conserva 3 días.
+      </p>
+
       <!-- Reporte ya publicado (lectura) -->
-      <div class="reporte-publicado" *ngIf="r.reporte && editandoId !== r.id">
+      <div class="reporte-publicado" *ngIf="puedeReportar(r) && r.reporte && editandoId !== r.id">
         <p class="reporte-texto">{{ r.reporte }}</p>
         <div class="reporte-pie">
           <span>Publicado el
@@ -79,7 +82,7 @@
       </div>
 
       <!-- Redactar o editar el reporte -->
-      <div class="reporte-editor" *ngIf="!r.reporte || editandoId === r.id">
+      <div class="reporte-editor" *ngIf="puedeReportar(r) && (!r.reporte || editandoId === r.id)">
         <label [for]="'reporte-' + r.id">
           {{ r.reporte ? 'Editar reporte' : 'Redactar reporte de esta reserva' }}
         </label>

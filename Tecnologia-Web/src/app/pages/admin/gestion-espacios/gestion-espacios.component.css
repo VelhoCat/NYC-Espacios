@@ -84,3 +84,8 @@
   flex: 1;
   min-width: 220px;
 }
+
+.estado-espacio { align-self: center; border-radius: 999px; padding: 4px 9px; background: #e5f4e8; color: #176b2b; font-size: .75rem; font-weight: 700; }
+.estado-espacio--inactivo { background: #f2e7e7; color: #8b2525; }
+.acciones button:disabled { opacity: .55; cursor: wait; }
+.espacio-inhabilitado { border-left: 4px solid #b50909; opacity: .82; }

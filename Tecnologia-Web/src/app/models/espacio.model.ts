@@ -24,6 +24,8 @@ export interface Espacio {
    * (1 = lunes … 5 = viernes). Si falta, se asume lunes a viernes.
    */
   diasDisponibles?: number[];
+  /** Si es falso, solo se muestra en administración y no acepta reservas. */
+  habilitado?: boolean;
 }
 
 export const DISTRITOS: string[] = [

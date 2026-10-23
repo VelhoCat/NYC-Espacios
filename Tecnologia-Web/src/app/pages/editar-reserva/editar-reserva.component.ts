@@ -5,7 +5,8 @@ import { Subscription, take } from 'rxjs';
 import { EstadoReserva } from '../../models/estado-reserva';
 import { ModificarReservaDto } from '../../models/modificar-reserva-dto';
 import { BLOQUES_HORARIOS, Reserva } from '../../models/reserva';
-import { CicloReservaService, USUARIO_DEMO_ID } from '../../services/ciclo-reserva.service';
+import { CicloReservaService } from '../../services/ciclo-reserva.service';
+import { AuthService } from '../../services/auth.service';
 import { PoliticaReservaService } from '../../services/politica-reserva.service';
 
 @Component({
@@ -34,7 +35,8 @@ export class EditarReservaComponent implements OnInit, OnDestroy {
     private ruta: ActivatedRoute,
     private router: Router,
     private cicloReserva: CicloReservaService,
-    private politica: PoliticaReservaService
+    private politica: PoliticaReservaService,
+    private auth: AuthService
   ) {}
 
   ngOnInit(): void {
@@ -49,8 +51,10 @@ export class EditarReservaComponent implements OnInit, OnDestroy {
       reservas => this.todasLasReservas = reservas
     ));
 
+    const usuario = this.auth.getUsuarioActual();
+    if (!usuario) { this.errorCarga = 'Debes iniciar sesión.'; this.cargando = false; return; }
     this.subs.add(
-      this.cicloReserva.obtenerPropia(id, USUARIO_DEMO_ID).pipe(take(1))
+      this.cicloReserva.obtenerPropia(id, usuario.id).pipe(take(1))
         .subscribe(reserva => {
           if (!reserva) {
             this.errorCarga = 'La reserva no existe o no pertenece al usuario actual.';
@@ -128,8 +132,10 @@ export class EditarReservaComponent implements OnInit, OnDestroy {
       horaFin: this.horaFin
     };
 
+    const usuario = this.auth.getUsuarioActual();
+    if (!usuario) { this.mensajeError = 'Debes iniciar sesión.'; return; }
     this.guardando = true;
-    this.cicloReserva.modificar(this.reserva.id, USUARIO_DEMO_ID, cambios)
+    this.cicloReserva.modificar(this.reserva.id, usuario.id, cambios)
       .subscribe({
         next: actualizada => {
           this.guardando = false;

@@ -5,7 +5,12 @@
     <p>Encuentra el espacio ideal para tu actividad.</p>
   </header>
 
-  <div class="contenido-catalogo">
+  <div class="catalogo-vacio" *ngIf="espacios.length === 0">
+    <h2>Catálogo vacío</h2>
+    <p>Aún no hay espacios publicados. El equipo municipal puede agregarlos desde Administración → Espacios.</p>
+  </div>
+
+  <div class="contenido-catalogo" *ngIf="espacios.length > 0">
 
     <!-- FILTROS -->
     <aside class="filtros">
