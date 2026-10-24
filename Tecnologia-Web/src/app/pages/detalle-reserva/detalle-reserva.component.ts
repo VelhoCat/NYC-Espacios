@@ -4,8 +4,13 @@ import { Subscription } from 'rxjs';
 
 import { CONFIG_ESTADO } from '../../models/estado-reserva';
 import { Reserva } from '../../models/reserva';
+<<<<<<< Updated upstream
 import { CicloReservaService } from '../../services/ciclo-reserva.service';
 import { AuthService } from '../../services/auth.service';
+=======
+import { AuthService } from '../../services/auth.service';
+import { CicloReservaService } from '../../services/ciclo-reserva.service';
+>>>>>>> Stashed changes
 import { PoliticaReservaService } from '../../services/politica-reserva.service';
 
 @Component({
@@ -35,7 +40,14 @@ export class DetalleReservaComponent implements OnInit, OnDestroy {
     }
 
     const usuario = this.auth.getUsuarioActual();
+<<<<<<< Updated upstream
     if (!usuario) { this.cargando = false; return; }
+=======
+    if (!usuario) {
+      this.cargando = false;
+      return;
+    }
+>>>>>>> Stashed changes
     this.sub = this.cicloReserva.obtenerPropia(id, usuario.id)
       .subscribe(reserva => {
         this.reserva = reserva ?? null;

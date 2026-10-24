@@ -36,6 +36,6 @@ export class LoginComponent {
       return;
     }
 
-    this.router.navigate([usuario.rol === 'Administrador' ? '/admin' : '/catalogo']);
+    this.router.navigate(['/inicio']);
   }
 }

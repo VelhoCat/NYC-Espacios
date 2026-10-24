@@ -11,7 +11,7 @@ export class AdminGuard implements CanActivate {
     if (this.auth.esAdmin()) {
       return true;
     }
-    this.router.navigate(['/catalogo']);
+    this.router.navigate(['/espacios']);
     return false;
   }
 }

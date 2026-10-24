@@ -4,7 +4,7 @@
   <p class="introduccion">
     Consulta el detalle, modifica el horario o cancela tus reservas.
   </p>
-  <p><a routerLink="/catalogo" class="boton">Nueva reserva</a></p>
+  <p><a routerLink="/espacios" class="boton">Nueva reserva</a></p>
 
   <div class="mensaje" [class.mensaje--error]="mensajeError" *ngIf="mensaje">
     <span>{{ mensaje }}</span>
@@ -17,7 +17,7 @@
     <span>📅</span>
     <h2>No tienes reservas</h2>
     <p>Selecciona un espacio para crear tu primera reserva.</p>
-    <a routerLink="/catalogo" class="boton">Ver espacios</a>
+    <a routerLink="/espacios" class="boton">Ver espacios</a>
   </section>
 
   <ng-template #tarjetaReserva let-reserva>

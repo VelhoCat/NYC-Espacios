@@ -5,6 +5,7 @@ import { Usuario } from '../models/usuario';
 export class AuthService {
 
   private readonly LLAVE = 'usuarioActual';
+  private readonly LLAVE_NOMBRES = 'nombresUsuarios';
 
   /** Usuarios simulados: en esta etapa del curso no hay backend */
   private usuarios: Usuario[] = [
@@ -17,8 +18,12 @@ export class AuthService {
     if (!encontrado) {
       return null;
     }
-    localStorage.setItem(this.LLAVE, JSON.stringify(encontrado));
-    return encontrado;
+    const nombreGuardado = this.leerNombres()[encontrado.id];
+    const usuario = nombreGuardado
+      ? { ...encontrado, nombre: nombreGuardado }
+      : encontrado;
+    localStorage.setItem(this.LLAVE, JSON.stringify(usuario));
+    return usuario;
   }
 
   logout(): void {
@@ -55,7 +60,27 @@ export class AuthService {
     };
 
     this.usuarios = this.usuarios.map(u => u.id === actualizado.id ? actualizado : u);
+    const nombres = this.leerNombres();
+    nombres[actualizado.id] = actualizado.nombre;
+    localStorage.setItem(this.LLAVE_NOMBRES, JSON.stringify(nombres));
     localStorage.setItem(this.LLAVE, JSON.stringify(actualizado));
     return actualizado;
+  }
+
+  private leerNombres(): Record<string, string> {
+    const texto = localStorage.getItem(this.LLAVE_NOMBRES);
+    if (texto === null) {
+      return {};
+    }
+
+    const nombres: unknown = JSON.parse(texto);
+    if (nombres === null || typeof nombres !== 'object' || Array.isArray(nombres)) {
+      throw new Error('No se pudieron leer los nombres de perfil guardados.');
+    }
+    if (!Object.entries(nombres).every(([id, nombre]) => id.length > 0 && typeof nombre === 'string')) {
+      throw new Error('Los nombres de perfil guardados no tienen un formato válido.');
+    }
+
+    return nombres as Record<string, string>;
   }
 }

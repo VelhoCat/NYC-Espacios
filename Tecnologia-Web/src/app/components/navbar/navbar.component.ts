@@ -12,6 +12,10 @@ export class NavbarComponent {
 
   constructor(public auth: AuthService, private router: Router) { }
 
+  get esInicio(): boolean {
+    return this.router.url === '/inicio';
+  }
+
   cerrarSesion(): void {
     this.auth.logout();
     this.router.navigate(['/']);

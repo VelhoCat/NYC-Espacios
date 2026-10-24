@@ -33,6 +33,32 @@
     </div>
   </div>
 
+  <section class="seccion" aria-labelledby="titulo-reportes-ciudadanos">
+    <h2 id="titulo-reportes-ciudadanos">Reportes recibidos de usuarios ({{ reportesCiudadanos.length }})</h2>
+    <p class="ayuda">Consultas e incidencias que los usuarios enviaron desde su perfil.</p>
+
+    <p class="vacio" *ngIf="reportesCiudadanos.length === 0">
+      Aún no se han recibido reportes de usuarios.
+    </p>
+
+    <article class="reporte-ciudadano" *ngFor="let reporte of reportesCiudadanos">
+      <div class="reporte-ciudadano__encabezado">
+        <div>
+          <h3>{{ reporte.asunto }}</h3>
+          <p class="meta">
+            {{ reporte.nombreUsuario }} · {{ reporte.correoUsuario }} ·
+            {{ reporte.fechaCreacion | date:'medium' }}
+          </p>
+        </div>
+        <span class="insignia insignia--sin">Reserva {{ reporte.reservaId }}</span>
+      </div>
+      <p class="meta">
+        {{ reporte.nombreEspacio }} · {{ fechaLegible(reporte.fechaReserva) }}
+      </p>
+      <p class="reporte-ciudadano__descripcion">{{ reporte.descripcion }}</p>
+    </article>
+  </section>
+
   <!-- REPORTES POR RESERVA -->
   <section class="seccion">
     <h2>Reportes por reserva ({{ confirmadas.length }} confirmadas)</h2>

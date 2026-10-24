@@ -8,6 +8,7 @@ import { Reserva } from '../models/reserva';
 import { PoliticaReservaService } from './politica-reserva.service';
 
 const LLAVE_RESERVAS = 'reservas';
+const LLAVE_EVENTOS_DEMO_ACTUALIZADOS = 'reservasDemoEventosV1';
 export const USUARIO_DEMO_ID = 'u1';
 
 export interface NuevaReserva {
@@ -28,6 +29,7 @@ export class CicloReservaService {
   private readonly reservas$ = new BehaviorSubject<Reserva[]>([]);
 
   constructor(private politica: PoliticaReservaService) {
+<<<<<<< Updated upstream
     const cargadas = this.leer();
     const antiguasDemo = new Set(['res-demo-001', 'res-demo-002']);
     let guardadas = cargadas.filter(reserva => !antiguasDemo.has(reserva.id));
@@ -42,6 +44,22 @@ export class CicloReservaService {
 
     // Si la aplicación sigue abierta, también limpia el historial al pasar el plazo.
     window.setInterval(() => this.limpiarVencidas(), 60_000);
+=======
+    const guardadas = this.leer();
+    if (localStorage.getItem(LLAVE_RESERVAS) === null) {
+      this.guardar(this.crearDatosDemo());
+    } else {
+      const tieneEventoDemo = guardadas.some(reserva => reserva.id === 'res-demo-002');
+      const tieneNuevoEventoDemo = guardadas.some(reserva => reserva.id === 'res-demo-003');
+      if (localStorage.getItem(LLAVE_EVENTOS_DEMO_ACTUALIZADOS) !== 'true' &&
+          tieneEventoDemo && !tieneNuevoEventoDemo) {
+        this.guardar([...guardadas, this.crearReservaDemoAdicional()]);
+      } else {
+        this.reservas$.next(guardadas);
+      }
+    }
+    localStorage.setItem(LLAVE_EVENTOS_DEMO_ACTUALIZADOS, 'true');
+>>>>>>> Stashed changes
   }
 
   listar(): Observable<Reserva[]> {
@@ -428,6 +446,7 @@ export class CicloReservaService {
   }
 
   private crearDatosDemo(): Reserva[] {
+<<<<<<< Updated upstream
     // Reserva confirmada de hoy para probar el bloqueo del horario y el reporte tras su uso.
     // Se elige un bloque que ya terminó, dentro del rango diario habitual de los espacios.
     const horaFin = Math.max(9, Math.min(21, new Date().getHours()));
@@ -450,6 +469,61 @@ export class CicloReservaService {
       costoTotal: 0,
       comprobante: `NYC-${new Date().getFullYear()}-0001`
     }];
+=======
+    return [
+      {
+        id: 'res-demo-001',
+        espacioId: 1,
+        nombreEspacio: 'Cancha Deportiva Riverside',
+        fecha: this.fechaFutura(4),
+        horaInicio: '10:00',
+        horaFin: '12:00',
+        estado: EstadoReserva.Pendiente,
+        asistentes: 18,
+        proposito: 'Entrenamiento deportivo comunitario',
+        usuarioId: USUARIO_DEMO_ID,
+        fechaCreacion: new Date().toISOString(),
+        tarifaHora: 25,
+        costoTotal: 50
+      },
+      {
+        id: 'res-demo-002',
+        espacioId: 2,
+        nombreEspacio: 'Salón Comunitario Brooklyn Heights',
+        fecha: this.fechaFutura(7),
+        horaInicio: '15:00',
+        horaFin: '18:00',
+        estado: EstadoReserva.Confirmada,
+        asistentes: 45,
+        proposito: 'Reunión de la junta de vecinos',
+        usuarioId: USUARIO_DEMO_ID,
+        fechaCreacion: new Date().toISOString(),
+        tarifaHora: 40,
+        costoTotal: 120,
+        comprobante: `NYC-${new Date().getFullYear()}-0001`
+      },
+      this.crearReservaDemoAdicional()
+    ];
+>>>>>>> Stashed changes
+  }
+
+  private crearReservaDemoAdicional(): Reserva {
+    return {
+      id: 'res-demo-003',
+      espacioId: 3,
+      nombreEspacio: 'Plaza Cívica Queens',
+      fecha: this.fechaFutura(10),
+      horaInicio: '17:00',
+      horaFin: '19:00',
+      estado: EstadoReserva.Confirmada,
+      asistentes: 60,
+      proposito: 'Feria cultural comunitaria',
+      usuarioId: USUARIO_DEMO_ID,
+      fechaCreacion: new Date().toISOString(),
+      tarifaHora: 0,
+      costoTotal: 0,
+      comprobante: `NYC-${new Date().getFullYear()}-0002`
+    };
   }
 
   private fechaFutura(dias: number): string {

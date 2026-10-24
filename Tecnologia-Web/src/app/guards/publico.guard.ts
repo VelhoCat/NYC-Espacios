@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { CanActivate, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
-/** Protege las rutas públicas (login): si ya hay sesión, redirige según el rol. */
+/** Protege las rutas públicas (login): si ya hay sesión, redirige al inicio. */
 @Injectable({ providedIn: 'root' })
 export class PublicoGuard implements CanActivate {
 
@@ -12,7 +12,7 @@ export class PublicoGuard implements CanActivate {
     if (!this.auth.estaLogueado()) {
       return true;
     }
-    this.router.navigate([this.auth.esAdmin() ? '/admin' : '/catalogo']);
+    this.router.navigate(['/inicio']);
     return false;
   }
 }

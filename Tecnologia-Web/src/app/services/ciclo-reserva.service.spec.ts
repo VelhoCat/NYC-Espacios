@@ -4,6 +4,7 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { Espacio } from '../models/espacio.model';
 import { EstadoReserva } from '../models/estado-reserva';
 import { CicloReservaService, NuevaReserva } from './ciclo-reserva.service';
+import { PoliticaReservaService } from './politica-reserva.service';
 
 const USUARIO = 'usuario-prueba';
 const FECHA_FUTURA = '2035-06-16';
@@ -17,11 +18,15 @@ describe('CicloReservaService - políticas del motor de reservas', () => {
 
   beforeEach(() => {
     localStorage.removeItem('reservas');
+    localStorage.removeItem('reservasDemoEventosV1');
     TestBed.configureTestingModule({});
     service = TestBed.inject(CicloReservaService);
   });
 
-  afterEach(() => localStorage.removeItem('reservas'));
+  afterEach(() => {
+    localStorage.removeItem('reservas');
+    localStorage.removeItem('reservasDemoEventosV1');
+  });
 
   function datos(horaInicio: string, horaFin: string, fecha = FECHA_FUTURA): NuevaReserva {
     return {
@@ -44,6 +49,30 @@ describe('CicloReservaService - políticas del motor de reservas', () => {
     observable.subscribe({ error: (e: Error) => error = e });
     return error;
   }
+
+  it('incluye dos reservas confirmadas de demostración para el carrusel de eventos', async () => {
+    const reservas = await firstValueFrom(service.listar());
+    const confirmadas = reservas.filter(reserva => reserva.estado === EstadoReserva.Confirmada);
+
+    expect(confirmadas.length).toBe(2);
+    expect(confirmadas.some(reserva =>
+      reserva.id === 'res-demo-003' && reserva.proposito === 'Feria cultural comunitaria'
+    )).toBeTrue();
+  });
+
+  it('agrega el nuevo evento a las reservas de demostración ya guardadas', async () => {
+    const reservasPrevias = await firstValueFrom(service.listar());
+    localStorage.setItem(
+      'reservas',
+      JSON.stringify(reservasPrevias.filter(reserva => reserva.id !== 'res-demo-003'))
+    );
+    localStorage.removeItem('reservasDemoEventosV1');
+
+    const servicioActualizado = new CicloReservaService(TestBed.inject(PoliticaReservaService));
+    const reservasActualizadas = await firstValueFrom(servicioActualizado.listar());
+
+    expect(reservasActualizadas.some(reserva => reserva.id === 'res-demo-003')).toBeTrue();
+  });
 
   it('rechaza una reserva de más de cuatro horas', () => {
     const error = errorDe(service.crear(datos('09:00', '14:00'), USUARIO));

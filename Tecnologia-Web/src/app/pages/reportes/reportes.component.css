@@ -164,3 +164,40 @@ h1, h2 { color: #112F4E; }
 .estado--rechazada  { background: #eee; color: #555; }
 
 .vacio { color: #555; }
+
+.reporte-ciudadano {
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  border: 1px solid #d9d9d9;
+  border-left: 4px solid #00BDE3;
+  border-radius: 8px;
+  background: white;
+}
+
+.reporte-ciudadano__encabezado {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reporte-ciudadano h3,
+.reporte-ciudadano p {
+  margin: 0 0 8px;
+}
+
+.reporte-ciudadano .meta {
+  color: #5c6a79;
+  font-size: 0.86em;
+}
+
+.reporte-ciudadano__descripcion {
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 600px) {
+  .reporte-ciudadano__encabezado {
+    flex-direction: column;
+  }
+}
