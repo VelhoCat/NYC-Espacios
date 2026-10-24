@@ -29,37 +29,23 @@ export class CicloReservaService {
   private readonly reservas$ = new BehaviorSubject<Reserva[]>([]);
 
   constructor(private politica: PoliticaReservaService) {
-<<<<<<< Updated upstream
-    const cargadas = this.leer();
-    const antiguasDemo = new Set(['res-demo-001', 'res-demo-002']);
-    let guardadas = cargadas.filter(reserva => !antiguasDemo.has(reserva.id));
-    const tieneReservaPrueba = guardadas.some(reserva => reserva.id === 'res-demo-ocupada');
-    const demoYaInicializada = localStorage.getItem('reservaDemoSembrada') === '1';
-
-    if (!tieneReservaPrueba && !demoYaInicializada) {
-      guardadas = [...this.crearDatosDemo(), ...guardadas];
-      localStorage.setItem('reservaDemoSembrada', '1');
+    let guardadas = localStorage.getItem(LLAVE_RESERVAS) === null
+      ? this.crearDatosDemo()
+      : this.leer();
+    if (!guardadas.some(reserva => reserva.id === 'res-demo-ocupada') &&
+        localStorage.getItem('reservaDemoSembrada') !== '1') {
+      guardadas = [this.crearReservaDemoOcupada(), ...guardadas];
     }
-    this.guardar(this.sinVencer(guardadas));
+    localStorage.setItem('reservaDemoSembrada', '1');
 
-    // Si la aplicación sigue abierta, también limpia el historial al pasar el plazo.
-    window.setInterval(() => this.limpiarVencidas(), 60_000);
-=======
-    const guardadas = this.leer();
-    if (localStorage.getItem(LLAVE_RESERVAS) === null) {
-      this.guardar(this.crearDatosDemo());
-    } else {
-      const tieneEventoDemo = guardadas.some(reserva => reserva.id === 'res-demo-002');
-      const tieneNuevoEventoDemo = guardadas.some(reserva => reserva.id === 'res-demo-003');
-      if (localStorage.getItem(LLAVE_EVENTOS_DEMO_ACTUALIZADOS) !== 'true' &&
-          tieneEventoDemo && !tieneNuevoEventoDemo) {
-        this.guardar([...guardadas, this.crearReservaDemoAdicional()]);
-      } else {
-        this.reservas$.next(guardadas);
-      }
+    if (localStorage.getItem(LLAVE_EVENTOS_DEMO_ACTUALIZADOS) !== 'true' &&
+        guardadas.some(reserva => reserva.id === 'res-demo-002') &&
+        !guardadas.some(reserva => reserva.id === 'res-demo-003')) {
+      guardadas = [...guardadas, this.crearReservaDemoAdicional()];
     }
     localStorage.setItem(LLAVE_EVENTOS_DEMO_ACTUALIZADOS, 'true');
->>>>>>> Stashed changes
+    this.guardar(this.sinVencer(guardadas));
+    window.setInterval(() => this.limpiarVencidas(), 60_000);
   }
 
   listar(): Observable<Reserva[]> {
@@ -446,31 +432,8 @@ export class CicloReservaService {
   }
 
   private crearDatosDemo(): Reserva[] {
-<<<<<<< Updated upstream
-    // Reserva confirmada de hoy para probar el bloqueo del horario y el reporte tras su uso.
-    // Se elige un bloque que ya terminó, dentro del rango diario habitual de los espacios.
-    const horaFin = Math.max(9, Math.min(21, new Date().getHours()));
-    const horaInicio = horaFin - 1;
-    const inicioTexto = `${String(horaInicio).padStart(2, '0')}:00`;
-    const finTexto = `${String(horaFin).padStart(2, '0')}:00`;
-    return [{
-      id: 'res-demo-ocupada',
-      espacioId: 1,
-      nombreEspacio: 'Espacio de prueba (primer espacio creado)',
-      fecha: this.fechaFutura(0),
-      horaInicio: inicioTexto,
-      horaFin: finTexto,
-      estado: EstadoReserva.Confirmada,
-      asistentes: 12,
-      proposito: 'Reserva de demostración para comprobar el horario y el reporte.',
-      usuarioId: USUARIO_DEMO_ID,
-      fechaCreacion: new Date().toISOString(),
-      tarifaHora: 0,
-      costoTotal: 0,
-      comprobante: `NYC-${new Date().getFullYear()}-0001`
-    }];
-=======
     return [
+      this.crearReservaDemoOcupada(),
       {
         id: 'res-demo-001',
         espacioId: 1,
@@ -504,7 +467,27 @@ export class CicloReservaService {
       },
       this.crearReservaDemoAdicional()
     ];
->>>>>>> Stashed changes
+  }
+
+  private crearReservaDemoOcupada(): Reserva {
+    const horaFin = Math.max(9, Math.min(21, new Date().getHours()));
+    const horaInicio = horaFin - 1;
+    return {
+      id: 'res-demo-ocupada',
+      espacioId: 1,
+      nombreEspacio: 'Espacio de prueba (primer espacio creado)',
+      fecha: this.fechaFutura(0),
+      horaInicio: String(horaInicio).padStart(2, '0') + ':00',
+      horaFin: String(horaFin).padStart(2, '0') + ':00',
+      estado: EstadoReserva.Confirmada,
+      asistentes: 12,
+      proposito: 'Reserva de demostración para comprobar el horario y el reporte.',
+      usuarioId: USUARIO_DEMO_ID,
+      fechaCreacion: new Date().toISOString(),
+      tarifaHora: 0,
+      costoTotal: 0,
+      comprobante: 'NYC-' + new Date().getFullYear() + '-0001'
+    };
   }
 
   private crearReservaDemoAdicional(): Reserva {

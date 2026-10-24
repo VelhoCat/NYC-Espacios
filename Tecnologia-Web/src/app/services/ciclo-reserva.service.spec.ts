@@ -50,11 +50,12 @@ describe('CicloReservaService - políticas del motor de reservas', () => {
     return error;
   }
 
-  it('incluye dos reservas confirmadas de demostración para el carrusel de eventos', async () => {
+  it('conserva la reserva ocupada y los dos eventos de demostración', async () => {
     const reservas = await firstValueFrom(service.listar());
     const confirmadas = reservas.filter(reserva => reserva.estado === EstadoReserva.Confirmada);
 
-    expect(confirmadas.length).toBe(2);
+    expect(confirmadas.length).toBe(3);
+    expect(confirmadas.some(reserva => reserva.id === 'res-demo-ocupada')).toBeTrue();
     expect(confirmadas.some(reserva =>
       reserva.id === 'res-demo-003' && reserva.proposito === 'Feria cultural comunitaria'
     )).toBeTrue();

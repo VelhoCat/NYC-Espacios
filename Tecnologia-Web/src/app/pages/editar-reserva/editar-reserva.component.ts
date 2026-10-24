@@ -5,13 +5,8 @@ import { Subscription, take } from 'rxjs';
 import { EstadoReserva } from '../../models/estado-reserva';
 import { ModificarReservaDto } from '../../models/modificar-reserva-dto';
 import { BLOQUES_HORARIOS, Reserva } from '../../models/reserva';
-<<<<<<< Updated upstream
 import { CicloReservaService } from '../../services/ciclo-reserva.service';
 import { AuthService } from '../../services/auth.service';
-=======
-import { AuthService } from '../../services/auth.service';
-import { CicloReservaService } from '../../services/ciclo-reserva.service';
->>>>>>> Stashed changes
 import { PoliticaReservaService } from '../../services/politica-reserva.service';
 
 @Component({
@@ -57,15 +52,11 @@ export class EditarReservaComponent implements OnInit, OnDestroy {
     ));
 
     const usuario = this.auth.getUsuarioActual();
-<<<<<<< Updated upstream
-    if (!usuario) { this.errorCarga = 'Debes iniciar sesión.'; this.cargando = false; return; }
-=======
     if (!usuario) {
       this.errorCarga = 'Debes iniciar sesión para modificar una reserva.';
       this.cargando = false;
       return;
     }
->>>>>>> Stashed changes
     this.subs.add(
       this.cicloReserva.obtenerPropia(id, usuario.id).pipe(take(1))
         .subscribe(reserva => {
@@ -150,8 +141,6 @@ export class EditarReservaComponent implements OnInit, OnDestroy {
       horaFin: this.horaFin
     };
 
-    const usuario = this.auth.getUsuarioActual();
-    if (!usuario) { this.mensajeError = 'Debes iniciar sesión.'; return; }
     this.guardando = true;
     this.cicloReserva.modificar(this.reserva.id, usuario.id, cambios)
       .subscribe({

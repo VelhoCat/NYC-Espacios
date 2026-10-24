@@ -28,7 +28,7 @@
   margin: 0 auto 12px;
 }
 
-.header h2 {
+.header h1 {
   margin: 0;
   font-size: 24px;
   color: #1a202c;
@@ -78,18 +78,6 @@
   border-color: #0d314f;
 }
 
-/* Enlace Olvidaste tu contraseña */
-.forgot-password {
-  margin-bottom: 16px;
-}
-
-.forgot-password a {
-  font-size: 12px;
-  color: #0d314f;
-  font-weight: 600;
-  text-decoration: none;
-}
-
 /* Botón Ingresar */
 .btn-submit {
   width: 100%;
@@ -114,8 +102,23 @@
   color: #64748b;
 }
 
-.footer-link a {
+.footer-link button {
+  border: 0;
+  padding: 0;
+  background: none;
   color: #0d314f;
-  font-weight: 600;
-  text-decoration: none;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
 }
+
+.registro-nota {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.mensaje { margin: 12px 0 0; font-size: 13px; }
+.mensaje--error { color: #b91c1c; }
+.mensaje--exito { color: #166534; }

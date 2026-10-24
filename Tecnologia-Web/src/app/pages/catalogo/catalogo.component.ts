@@ -40,13 +40,8 @@ export class CatalogoComponent implements OnInit, OnDestroy {
   constructor(private spaceService: EspacioService) { }
 
   ngOnInit(): void {
-<<<<<<< Updated upstream
-    this.sub = this.espacioService.listar().subscribe(espacios => {
-      this.espacios = espacios.filter(espacio => espacio.habilitado !== false);
-=======
     this.sub = this.spaceService.listar().subscribe(spaces => {
-      this.spaces = spaces;
->>>>>>> Stashed changes
+      this.spaces = spaces.filter(space => space.habilitado !== false);
     });
   }
 
