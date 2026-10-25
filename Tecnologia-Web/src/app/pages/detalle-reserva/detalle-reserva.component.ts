@@ -35,7 +35,10 @@ export class DetalleReservaComponent implements OnInit, OnDestroy {
     }
 
     const usuario = this.auth.getUsuarioActual();
-    if (!usuario) { this.cargando = false; return; }
+    if (!usuario) {
+      this.cargando = false;
+      return;
+    }
     this.sub = this.cicloReserva.obtenerPropia(id, usuario.id)
       .subscribe(reserva => {
         this.reserva = reserva ?? null;

@@ -1,149 +1,96 @@
-<div class="catalogo">
+<!-- Encabezado del apartado -->
+<header class="hero">
+  <div class="container">
+    <h1>Catálogo de espacios públicos</h1>
+    <p>Todos los espacios de la ciudad. Filtra por tipo, distrito o capacidad
+      y reserva el que necesites.</p>
+  </div>
+</header>
 
-  <header class="encabezado-catalogo">
-    <h1>Catálogo de Espacios Públicos</h1>
-    <p>Encuentra el espacio ideal para tu actividad.</p>
-  </header>
+<div class="contenedor_reserva">
+  <h1>Reservas</h1>
+  <p>Aqui estan todos los espacios de la ciudad. Pulsa en "Reservar" para seleccionar un espacio. </p>
+</div>
 
-  <div class="catalogo-vacio" *ngIf="espacios.length === 0">
-    <h2>Catálogo vacío</h2>
-    <p>Aún no hay espacios publicados. El equipo municipal puede agregarlos desde Administración → Espacios.</p>
+<div class="container cuerpo">
+
+  <!-- FILTROS -->
+  <div class="filters">
+    <input class="search" type="search" name="buscar" [(ngModel)]="searchText"
+           (ngModelChange)="resetCarousel()"
+           placeholder="Buscar por nombre o descripción..."
+           aria-label="Buscar espacios" />
+
+    <select [(ngModel)]="selectedType" (ngModelChange)="resetCarousel()" aria-label="Tipo de espacio">
+      <option value="">Todos los tipos</option>
+      <option *ngFor="let type of types" [value]="type.valor">{{ type.etiqueta }}</option>
+    </select>
+
+    <select [(ngModel)]="selectedDistrict" (ngModelChange)="resetCarousel()" aria-label="Distrito">
+      <option value="">Todos los distritos</option>
+      <option *ngFor="let district of districts" [value]="district">{{ district }}</option>
+    </select>
   </div>
 
-  <div class="contenido-catalogo" *ngIf="espacios.length > 0">
-
-    <!-- FILTROS -->
-    <aside class="filtros">
-
-      <div class="filtros-titulo">
-        <h2>Filtros</h2>
-
-        <button
-          type="button"
-          class="btn-limpiar"
-          (click)="limpiarFiltros()">
-          Limpiar
-        </button>
-      </div>
-
-      <div class="grupo-filtro">
-        <label for="tipo">Tipo de espacio</label>
-
-        <select
-          id="tipo"
-          [(ngModel)]="tipoSeleccionado">
-
-          <option value="">Todos</option>
-          <option
-            *ngFor="let t of tipos"
-            [value]="t.valor">
-            {{ t.etiqueta }}
-          </option>
-
-        </select>
-      </div>
-
-
-      <div class="grupo-filtro">
-        <label for="distrito">Distrito</label>
-
-        <select
-          id="distrito"
-          [(ngModel)]="distritoSeleccionado">
-
-          <option value="">Todos</option>
-          <option
-            *ngFor="let d of distritos"
-            [value]="d">
-            {{ d }}
-          </option>
-
-        </select>
-      </div>
-
-
-      <div class="grupo-filtro">
-        <label for="capacidad">
-          Capacidad mínima
-        </label>
-
-        <input
-          id="capacidad"
-          type="number"
-          [(ngModel)]="capacidadMinima"
-          min="0">
-      </div>
-
-    </aside>
-
-
-    <!-- RESULTADOS -->
-    <section class="resultados">
-
-      <h2>
-        {{ espaciosFiltrados.length }} espacios disponibles
-      </h2>
-
-      <div class="lista-espacios">
-
-        <article
-          class="tarjeta"
-          *ngFor="let espacio of espaciosFiltrados">
-
-          <div class="tipo-espacio">
-            {{ etiquetaTipo[espacio.tipo] }}
-          </div>
-
-          <div class="contenido-tarjeta">
-
-            <h3>{{ espacio.nombre }}</h3>
-
-            <p class="ubicacion">
-              📍 {{ espacio.distrito }}
-            </p>
-
-            <p class="descripcion">
-              {{ espacio.descripcion }}
-            </p>
-
-            <div class="datos">
-
-              <span>
-                👥 {{ espacio.capacidad }}
-              </span>
-
-              <span *ngIf="espacio.tarifaHora > 0">
-                💲{{ espacio.tarifaHora }}/hora
-              </span>
-
-              <span *ngIf="espacio.tarifaHora === 0">
-                Gratis
-              </span>
-
-            </div>
-
-            <button
-            class="btn-detalle"
-            [routerLink]="['/espacio', espacio.id]">
-            Ver disponibilidad y reservar
-            </button>
-
-          </div>
-
-        </article>
-
-      </div>
-
-      <p
-        class="sin-resultados"
-        *ngIf="espaciosFiltrados.length === 0">
-
-        No se encontraron espacios con estos filtros.
-
-      </p>
-
-    </section>
-
+  <div class="chips" role="group" aria-label="Capacidad">
+    <button type="button" class="chip-filter" [class.active]="isCapacity('all')"
+            (click)="setCapacity('all'); resetCarousel()">Cualquier capacidad</button>
+    <button type="button" class="chip-filter" [class.active]="isCapacity('small')"
+            (click)="setCapacity('small'); resetCarousel()">1–50</button>
+    <button type="button" class="chip-filter" [class.active]="isCapacity('medium')"
+            (click)="setCapacity('medium'); resetCarousel()">51–100</button>
+    <button type="button" class="chip-filter" [class.active]="isCapacity('large')"
+            (click)="setCapacity('large'); resetCarousel()">101–200</button>
+    <button type="button" class="chip-filter" [class.active]="isCapacity('xlarge')"
+            (click)="setCapacity('xlarge'); resetCarousel()">Más de 200</button>
   </div>
+
+  <div class="fila-cuenta">
+    <p class="count">{{ filteredSpaces.length }} espacios disponibles</p>
+    <button type="button" class="limpiar" (click)="clearFilters()">Limpiar filtros</button>
+  </div>
+
+  <!-- RESULTADOS -->
+  <div class="carousel-controls" *ngIf="filteredSpaces.length > 1">
+    <button type="button" class="carousel-arrow" (click)="scrollCarousel(-1)"
+            aria-label="Mostrar espacios anteriores">‹</button>
+    <span>Desliza o arrastra para ver más espacios</span>
+    <button type="button" class="carousel-arrow" (click)="scrollCarousel(1)"
+            aria-label="Mostrar espacios siguientes">›</button>
+  </div>
+
+  <div
+    #carousel
+    class="spaces"
+    [class.spaces--dragging]="isDragging"
+    (pointerdown)="startDrag($event)"
+    (pointermove)="drag($event)"
+    (pointerup)="endDrag($event)"
+    (pointercancel)="endDrag($event)"
+    (click)="suppressClickAfterDrag($event)">
+    <article class="space-card" *ngFor="let space of filteredSpaces">
+      <img [src]="space.urlFoto || 'assets/espacio-default.svg'" [alt]="space.nombre">
+      <div class="body">
+        <span class="type-chip">{{ typeLabel(space) }}</span>
+        <h3>{{ space.nombre }}</h3>
+        <p class="meta">
+          📍 {{ space.direccion ? space.direccion + ', ' + space.distrito : space.distrito }}
+        </p>
+        <p class="meta">
+          Hasta {{ space.capacidad }} personas · {{ space.horaApertura }}–{{ space.horaCierre }}
+          · {{ space.esCubierto ? 'Cubierto' : 'Al aire libre' }}
+        </p>
+        <div class="foot">
+          <b class="price">{{ space.tarifaHora > 0 ? ('$' + space.tarifaHora + '/h') : 'Gratuito' }}</b>
+          <a class="btn-reserve" [routerLink]="['/espacio', space.id]">Reservar</a>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <p class="empty" *ngIf="filteredSpaces.length === 0">
+    No hay espacios con esos filtros.
+    <a href="#" (click)="$event.preventDefault(); clearFilters()">Limpiar filtros</a>
+  </p>
 
 </div>

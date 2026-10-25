@@ -9,33 +9,63 @@ import { AuthService } from '../../services/auth.service';
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent {
-
-  correo: string = '';
-  contrasena: string = '';
-  mensajeError: string = '';
+  registrando = false;
+  nombre = '';
+  correo = '';
+  contrasena = '';
+  confirmarContrasena = '';
+  mensajeError = '';
+  mensajeExito = '';
 
   constructor(private auth: AuthService, private router: Router) { }
 
   IniciarSecion(): void {
-
     this.mensajeError = '';
+    this.mensajeExito = '';
 
     if (!this.correo || !this.contrasena) {
-      this.mensajeError = 'Debes ingresar tu correo y contraseña';
-      return;
-    }
-    if (!this.correo.includes('@')) {
-      this.mensajeError = 'Debes ingresar un correo válido';
+      this.mensajeError = 'Debes ingresar tu correo y contraseña.';
       return;
     }
 
-    const usuario = this.auth.login(this.correo, this.contrasena);
+    try {
+      const usuario = this.auth.login(this.correo, this.contrasena);
+      if (usuario === null) {
+        this.mensajeError = 'Correo o contraseña incorrectos.';
+        return;
+      }
+      this.router.navigate(['/inicio']);
+    } catch (error) {
+      this.mensajeError = error instanceof Error ? error.message : 'No se pudo iniciar sesión.';
+    }
+  }
 
-    if (usuario === null) {
-      this.mensajeError = 'Correo o contraseña incorrectos';
+  registrar(): void {
+    this.mensajeError = '';
+    this.mensajeExito = '';
+    if (this.contrasena !== this.confirmarContrasena) {
+      this.mensajeError = 'Las contraseñas no coinciden.';
       return;
     }
 
-    this.router.navigate([usuario.rol === 'Administrador' ? '/admin' : '/catalogo']);
+    try {
+      const usuario = this.auth.registrarCiudadano(this.nombre, this.correo, this.contrasena);
+      this.correo = usuario.correo;
+      this.nombre = '';
+      this.contrasena = '';
+      this.confirmarContrasena = '';
+      this.registrando = false;
+      this.mensajeExito = 'Cuenta ciudadana creada. Ahora puedes iniciar sesión.';
+    } catch (error) {
+      this.mensajeError = error instanceof Error ? error.message : 'No se pudo crear la cuenta.';
+    }
+  }
+
+  alternarRegistro(): void {
+    this.registrando = !this.registrando;
+    this.contrasena = '';
+    this.confirmarContrasena = '';
+    this.mensajeError = '';
+    this.mensajeExito = '';
   }
 }

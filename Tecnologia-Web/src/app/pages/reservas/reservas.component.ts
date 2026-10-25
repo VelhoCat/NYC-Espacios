@@ -108,7 +108,10 @@ export class ReservasComponent implements OnInit, OnDestroy {
     if (!this.reservaACancelar) { return; }
 
     const usuario = this.auth.getUsuarioActual();
-    if (!usuario) { return; }
+    if (!usuario) {
+      this.mostrarMensaje('Debes iniciar sesión para cancelar una reserva.', true);
+      return;
+    }
     this.cicloReserva.cancelar(this.reservaACancelar.id, usuario.id)
       .subscribe({
         next: () => {

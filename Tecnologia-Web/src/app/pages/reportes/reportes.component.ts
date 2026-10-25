@@ -6,6 +6,8 @@ import { Reserva } from '../../models/reserva';
 import { Espacio } from '../../models/espacio.model';
 import { CicloReservaService } from '../../services/ciclo-reserva.service';
 import { EspacioService } from '../../services/espacio.service';
+import { ReporteCiudadanoService } from '../../services/reporte-ciudadano.service';
+import { ReporteCiudadano } from '../../models/reporte-ciudadano';
 
 @Component({
   selector: 'app-reportes',
@@ -16,6 +18,7 @@ export class ReportesComponent implements OnInit, OnDestroy {
 
   reservas: Reserva[] = [];
   espacios: Espacio[] = [];
+  reportesCiudadanos: ReporteCiudadano[] = [];
 
   filtroEspacioId: number | '' = '';
   filtroEstado: EstadoReserva | '' = '';
@@ -36,13 +39,15 @@ export class ReportesComponent implements OnInit, OnDestroy {
 
   constructor(
     private cicloReserva: CicloReservaService,
-    private espacioService: EspacioService
+    private espacioService: EspacioService,
+    private reportesService: ReporteCiudadanoService
   ) { }
 
   ngOnInit(): void {
     this.subs.push(
       this.cicloReserva.listar().subscribe(reservas => this.reservas = reservas),
-      this.espacioService.listar().subscribe(espacios => this.espacios = espacios)
+      this.espacioService.listar().subscribe(espacios => this.espacios = espacios),
+      this.reportesService.listar().subscribe(reportes => this.reportesCiudadanos = reportes)
     );
   }
 

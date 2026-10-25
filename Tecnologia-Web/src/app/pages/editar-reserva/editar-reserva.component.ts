@@ -52,7 +52,11 @@ export class EditarReservaComponent implements OnInit, OnDestroy {
     ));
 
     const usuario = this.auth.getUsuarioActual();
-    if (!usuario) { this.errorCarga = 'Debes iniciar sesión.'; this.cargando = false; return; }
+    if (!usuario) {
+      this.errorCarga = 'Debes iniciar sesión para modificar una reserva.';
+      this.cargando = false;
+      return;
+    }
     this.subs.add(
       this.cicloReserva.obtenerPropia(id, usuario.id).pipe(take(1))
         .subscribe(reserva => {
@@ -116,6 +120,11 @@ export class EditarReservaComponent implements OnInit, OnDestroy {
   guardar(): void {
     if (!this.reserva) { return; }
     this.mensajeError = '';
+    const usuario = this.auth.getUsuarioActual();
+    if (!usuario) {
+      this.mensajeError = 'Debes iniciar sesión para modificar una reserva.';
+      return;
+    }
 
     if (!this.fecha || !this.horaInicio || !this.horaFin) {
       this.mensajeError = 'Completa la fecha y el horario.';
@@ -132,8 +141,6 @@ export class EditarReservaComponent implements OnInit, OnDestroy {
       horaFin: this.horaFin
     };
 
-    const usuario = this.auth.getUsuarioActual();
-    if (!usuario) { this.mensajeError = 'Debes iniciar sesión.'; return; }
     this.guardando = true;
     this.cicloReserva.modificar(this.reserva.id, usuario.id, cambios)
       .subscribe({

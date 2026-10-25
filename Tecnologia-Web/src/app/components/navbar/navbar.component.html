@@ -1,20 +1,43 @@
-<nav class="navbar" *ngIf="auth.estaLogueado()">
-
+<nav class="navbar" *ngIf="auth.estaLogueado() && !esInicio">
   <span class="marca">NYC · Espacios Públicos</span>
 
   <div class="enlaces">
-    <ng-container *ngIf="auth.esAdmin(); else navegacionCiudadana">
-      <a routerLink="/admin" routerLinkActive="activo">Administración</a>
-    </ng-container>
-    <ng-template #navegacionCiudadana>
-      <a routerLink="/catalogo" routerLinkActive="activo">Catálogo</a>
-      <a routerLink="/reservas" routerLinkActive="activo">Mis reservas</a>
-    </ng-template>
+    <a routerLink="/inicio" routerLinkActive="activo">Inicio</a>
+    <a *ngIf="!auth.esAdmin()" routerLink="/espacios" routerLinkActive="activo">Espacios Públicos</a>
+    <a *ngIf="auth.esAdmin()" routerLink="/admin" routerLinkActive="activo">Administración</a>
+    <a *ngIf="auth.esAdmin()" routerLink="/admin/crear-espacio" routerLinkActive="activo">Espacios</a>
+    <a *ngIf="auth.esAdmin()" routerLink="/admin/reportes" routerLinkActive="activo">Reportes</a>
   </div>
 
   <div class="sesion">
     <span class="usuario">{{ auth.getUsuarioActual()?.nombre }}</span>
+    <a routerLink="/perfil" class="modificar-perfil">Modificar perfil</a>
     <button (click)="cerrarSesion()">Cerrar sesión</button>
   </div>
+</nav>
 
+<nav class="navbar navbar--inicio" *ngIf="auth.estaLogueado() && esInicio">
+  <a class="marca marca--inicio" routerLink="/inicio">NYC · Portal Municipal</a>
+
+  <div class="enlaces enlaces--inicio">
+    <a routerLink="/inicio" routerLinkActive="activo">Inicio</a>
+    <a *ngIf="!auth.esAdmin()" routerLink="/espacios" routerLinkActive="activo">Espacios Públicos</a>
+    <span *ngIf="auth.esAdmin()" class="pronto">Espacios Públicos</span>
+    <span class="pronto">Permisos y patentes</span>
+    <span class="pronto">Pagos municipales</span>
+    <span class="pronto">Reclamos</span>
+    <span class="pronto">Biblioteca y cultura</span>
+    <a *ngIf="auth.esAdmin()" routerLink="/admin" routerLinkActive="activo">Administración</a>
+  </div>
+
+  <details class="menu-perfil">
+    <summary aria-label="Menú de usuario">
+      <span class="perfil__icono" aria-hidden="true">{{ auth.getUsuarioActual()?.nombre?.charAt(0) }}</span>
+    </summary>
+    <div class="menu-perfil__contenido">
+      <strong>{{ auth.getUsuarioActual()?.nombre }}</strong>
+      <a routerLink="/perfil">Modificar perfil</a>
+      <button type="button" (click)="cerrarSesion()">Cerrar sesión</button>
+    </div>
+  </details>
 </nav>
