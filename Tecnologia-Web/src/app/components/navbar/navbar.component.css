@@ -212,12 +212,7 @@
   text-decoration: none;
   white-space: nowrap;
 }
-/* Funciones aún no disponibles: se ven, pero no se pueden seleccionar */
-.navbar--inicio .enlaces--inicio .pronto {
-  color: #7490a7;
-  cursor: not-allowed;
-  user-select: none;
-}
+.navbar--inicio .enlaces--inicio .pronto { color: #7490a7; }
 .navbar--inicio .enlaces--inicio a.activo {
   color: white;
   border-bottom: 2px solid var(--cian);

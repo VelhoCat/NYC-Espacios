@@ -1,37 +1,37 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { LoginComponent } from './pages/login/login.component';
-import { HomeComponent } from './pages/home/home.component';
-import { CatalogComponent } from './pages/catalog/catalog.component';
-import { ReservationsComponent } from './pages/reservations/reservations.component';
+import { InicioComponent } from './pages/inicio/inicio.component';
+import { CatalogoComponent } from './pages/catalogo/catalogo.component';
+import { ReservasComponent } from './pages/reservas/reservas.component';
 import { AdminComponent } from './pages/admin/admin.component';
-import { SpaceDetailComponent } from './pages/space-detail/space-detail.component';
-import { SpaceFormComponent } from './pages/admin/space-form/space-form.component';
-import { SpaceManagementComponent } from './pages/admin/space-management/space-management.component';
-import { ReservationDetailComponent } from './pages/reservation-detail/reservation-detail.component';
-import { EditReservationComponent } from './pages/edit-reservation/edit-reservation.component';
-import { ReportsComponent } from './pages/reports/reports.component';
-import { ProfileComponent } from './pages/profile/profile.component';
+import { DetalleEspacioComponent } from './pages/detalle-espacio/detalle-espacio.component';
+import { CrearEspacioComponent } from './pages/admin/crear-espacio/crear-espacio.component';
+import { GestionEspaciosComponent } from './pages/admin/gestion-espacios/gestion-espacios.component';
+import { DetalleReservaComponent } from './pages/detalle-reserva/detalle-reserva.component';
+import { EditarReservaComponent } from './pages/editar-reserva/editar-reserva.component';
+import { ReportesComponent } from './pages/reportes/reportes.component';
+import { PerfilComponent } from './pages/perfil/perfil.component';
 import { AuthGuard } from './guards/auth.guard';
 import { AdminGuard } from './guards/admin.guard';
-import { PublicGuard } from './guards/public.guard';
-import { CitizenGuard } from './guards/citizen.guard';
+import { PublicoGuard } from './guards/publico.guard';
+import { CiudadanoGuard } from './guards/ciudadano.guard';
 
 const routes: Routes = [
-  { path: '', component: LoginComponent, canActivate: [PublicGuard] },
-  { path: 'inicio', component: HomeComponent, canActivate: [AuthGuard] },
-  { path: 'espacios', component: CatalogComponent, canActivate: [AuthGuard, CitizenGuard] },
+  { path: '', component: LoginComponent, canActivate: [PublicoGuard] },
+  { path: 'inicio', component: InicioComponent, canActivate: [AuthGuard] },
+  { path: 'espacios', component: CatalogoComponent, canActivate: [AuthGuard, CiudadanoGuard] },
   { path: 'catalogo', redirectTo: 'espacios', pathMatch: 'full' },
-  { path: 'espacio/:id', component: SpaceDetailComponent, canActivate: [AuthGuard, CitizenGuard] },
-  { path: 'reservas', component: ReservationsComponent, canActivate: [AuthGuard, CitizenGuard] },
-  { path: 'reservas/:id/editar', component: EditReservationComponent, canActivate: [AuthGuard, CitizenGuard] },
-  { path: 'reservas/:id', component: ReservationDetailComponent, canActivate: [AuthGuard, CitizenGuard] },
-  { path: 'perfil', component: ProfileComponent, canActivate: [AuthGuard] },
+  { path: 'espacio/:id', component: DetalleEspacioComponent, canActivate: [AuthGuard, CiudadanoGuard] },
+  { path: 'reservas', component: ReservasComponent, canActivate: [AuthGuard, CiudadanoGuard] },
+  { path: 'reservas/:id/editar', component: EditarReservaComponent, canActivate: [AuthGuard, CiudadanoGuard] },
+  { path: 'reservas/:id', component: DetalleReservaComponent, canActivate: [AuthGuard, CiudadanoGuard] },
+  { path: 'perfil', component: PerfilComponent, canActivate: [AuthGuard] },
   { path: 'admin', component: AdminComponent, canActivate: [AuthGuard, AdminGuard] },
-  { path: 'admin/crear-espacio', component: SpaceFormComponent, canActivate: [AuthGuard, AdminGuard] },
-  { path: 'admin/crear-espacio/:id', component: SpaceFormComponent, canActivate: [AuthGuard, AdminGuard] },
-  { path: 'admin/espacios', component: SpaceManagementComponent, canActivate: [AuthGuard, AdminGuard] },
-  { path: 'admin/reportes', component: ReportsComponent, canActivate: [AuthGuard, AdminGuard] }
+  { path: 'admin/crear-espacio', component: CrearEspacioComponent, canActivate: [AuthGuard, AdminGuard] },
+  { path: 'admin/crear-espacio/:id', component: CrearEspacioComponent, canActivate: [AuthGuard, AdminGuard] },
+  { path: 'admin/espacios', component: GestionEspaciosComponent, canActivate: [AuthGuard, AdminGuard] },
+  { path: 'admin/reportes', component: ReportesComponent, canActivate: [AuthGuard, AdminGuard] }
 ];
 
 @NgModule({

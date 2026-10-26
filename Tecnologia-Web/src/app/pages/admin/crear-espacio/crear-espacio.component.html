@@ -1,0 +1,213 @@
+<div class="contenedor seccion">
+
+  <nav class="subnav" aria-label="Secciones de administración">
+    <a routerLink="/admin">Solicitudes</a>
+    <a routerLink="/admin/espacios" class="subnav__activo">Espacios</a>
+    <a routerLink="/admin/reportes">Reportes</a>
+  </nav>
+
+  <h1>{{ editandoId === null ? 'Crear nuevo espacio' : 'Editar espacio' }}</h1>
+  <p class="texto-suave cabecera-pagina">
+    {{ editandoId === null
+       ? 'Completa los cuatro pasos. A la derecha verás cómo quedará en el catálogo.'
+       : 'Modifica los datos del espacio y guarda los cambios.' }}
+  </p>
+
+  <div class="alerta alerta--ok" *ngIf="exito">{{ exito }}</div>
+  <div class="alerta alerta--error" *ngIf="error">{{ error }}</div>
+
+  <div class="disposicion">
+
+    <form class="tarjeta tarjeta__cuerpo" (ngSubmit)="guardarEspacio()" novalidate>
+
+      <!-- 1 · IDENTIFICACIÓN -->
+      <fieldset class="bloque">
+        <legend>1 · Identificación</legend>
+
+        <div class="campo-grupo">
+          <label class="etiqueta" for="nombre">Nombre *</label>
+          <input class="campo" id="nombre" name="nombre" [(ngModel)]="formulario.nombre"
+                 placeholder="Ej: Salón Comunitario Brooklyn Heights" required />
+        </div>
+
+        <div class="grilla grilla--2">
+          <div class="campo-grupo">
+            <label class="etiqueta" for="tipo">Tipo</label>
+            <select class="campo" id="tipo" name="tipo" [(ngModel)]="formulario.tipo">
+              <option *ngFor="let t of tipos" [value]="t.valor">{{ t.etiqueta }}</option>
+            </select>
+          </div>
+          <div class="campo-grupo">
+            <label class="etiqueta" for="distrito">Distrito</label>
+            <select class="campo" id="distrito" name="distrito" [(ngModel)]="formulario.distrito">
+              <option *ngFor="let d of distritos" [value]="d">{{ d }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="campo-grupo">
+          <label class="etiqueta" for="direccion">Dirección</label>
+          <input class="campo" id="direccion" name="direccion" [(ngModel)]="formulario.direccion"
+                 placeholder="Calle y número (opcional)" />
+        </div>
+      </fieldset>
+
+
+      <!-- 2 · CAPACIDAD Y TARIFA -->
+      <fieldset class="bloque">
+        <legend>2 · Capacidad y tarifa</legend>
+
+        <div class="grilla grilla--3">
+          <div class="campo-grupo">
+            <label class="etiqueta" for="capacidad">Capacidad (personas)</label>
+            <input class="campo" id="capacidad" name="capacidad" type="number" min="1"
+                   [(ngModel)]="formulario.capacidad" />
+          </div>
+          <div class="campo-grupo">
+            <label class="etiqueta" for="tarifa">Tarifa por hora ($)</label>
+            <input class="campo" id="tarifa" name="tarifa" type="number" min="0"
+                   [(ngModel)]="formulario.tarifaHora" (ngModelChange)="recalcularNivelPrecio()" />
+          </div>
+          <div class="campo-grupo">
+            <label class="etiqueta" for="nivel">Nivel de precio</label>
+            <select class="campo" id="nivel" name="nivel" [ngModel]="formulario.nivelPrecio" disabled>
+              <option *ngFor="let n of niveles" [ngValue]="n.valor">{{ n.etiqueta }}</option>
+            </select>
+          </div>
+        </div>
+        <p class="ayuda">El nivel se calcula automáticamente: $0 gratis, hasta $20 bajo, hasta $35 medio y sobre $35 alto. La vista previa se actualiza al cambiar la tarifa.</p>
+      </fieldset>
+
+
+      <!-- 3 · DISPONIBILIDAD (HU-14) -->
+      <fieldset class="bloque">
+        <legend>3 · Disponibilidad</legend>
+
+        <div class="campo-grupo">
+          <span class="etiqueta">Días disponibles *</span>
+          <div class="fila fila--envuelve">
+            <button type="button" class="pastilla"
+                    *ngFor="let d of dias"
+                    [class.pastilla--activa]="diaMarcado(d.valor)"
+                    (click)="alternarDia(d.valor)">
+              {{ d.etiqueta }}
+            </button>
+          </div>
+        </div>
+
+        <div class="grilla grilla--3">
+          <div class="campo-grupo">
+            <label class="etiqueta" for="apertura">Hora de apertura</label>
+            <input class="campo" id="apertura" name="apertura" type="time"
+                   [(ngModel)]="formulario.horaApertura" />
+          </div>
+          <div class="campo-grupo">
+            <label class="etiqueta" for="cierre">Hora de cierre</label>
+            <input class="campo" id="cierre" name="cierre" type="time"
+                   [(ngModel)]="formulario.horaCierre" />
+          </div>
+          <div class="campo-grupo">
+            <label class="etiqueta" for="cubierto">¿Es cubierto?</label>
+            <select class="campo" id="cubierto" name="cubierto" [(ngModel)]="formulario.esCubierto">
+              <option [ngValue]="true">Sí</option>
+              <option [ngValue]="false">No</option>
+            </select>
+          </div>
+        </div>
+        <p class="ayuda">
+          Los ciudadanos solo podrán reservar dentro de estos días y horas.
+        </p>
+      </fieldset>
+
+
+      <!-- 4 · PRESENTACIÓN -->
+      <fieldset class="bloque">
+        <legend>4 · Presentación</legend>
+
+        <div class="campo-grupo">
+          <span class="etiqueta">Servicios</span>
+          <div class="fila fila--envuelve">
+            <button type="button" class="pastilla"
+                    *ngFor="let s of servicios"
+                    [class.pastilla--activa]="servicioMarcado(s)"
+                    (click)="alternarServicio(s)">
+              {{ s }}
+            </button>
+          </div>
+        </div>
+
+        <div class="campo-grupo">
+          <label class="etiqueta" for="foto">Fotografía del espacio</label>
+          <input class="campo" id="foto" type="file" accept="image/*"
+                 (change)="onFotoSeleccionada($event)" />
+          <span class="texto-chico texto-suave" *ngIf="!formulario.urlFoto">
+            Opcional · máximo 1 MB · si no subes una, se mostrará una imagen por defecto
+          </span>
+          <div class="fila" *ngIf="formulario.urlFoto">
+            <img class="foto-previa" [src]="formulario.urlFoto" alt="Vista previa de la fotografía" />
+            <button type="button" class="boton boton--contorno" (click)="quitarFoto()">Quitar foto</button>
+          </div>
+        </div>
+
+        <div class="campo-grupo">
+          <label class="etiqueta" for="descripcion">Descripción</label>
+          <textarea class="campo" id="descripcion" name="descripcion" rows="2"
+                    placeholder="¿Qué hace especial a este espacio?"
+                    [(ngModel)]="formulario.descripcion"></textarea>
+        </div>
+
+        <div class="campo-grupo">
+          <label class="etiqueta" for="reglas">Reglas de uso (una por línea)</label>
+          <textarea class="campo" id="reglas" name="reglas" rows="3"
+                    placeholder="Ej: No se permite fumar&#10;Dejar el espacio limpio"
+                    [(ngModel)]="formulario.reglas"></textarea>
+        </div>
+      </fieldset>
+
+
+      <div class="fila fila--separada">
+        <button type="button" class="boton boton--contorno" *ngIf="editandoId === null"
+                (click)="limpiar()">Limpiar</button>
+        <button type="button" class="boton boton--contorno" *ngIf="editandoId !== null"
+                (click)="cancelarEdicion()">Cancelar y volver</button>
+        <button type="submit" class="boton" [disabled]="guardando">
+          <span class="girador" *ngIf="guardando"></span>
+          {{ guardando ? 'Guardando...' : (editandoId === null ? 'Crear espacio' : 'Guardar cambios') }}
+        </button>
+      </div>
+    </form>
+
+
+    <!-- VISTA PREVIA EN VIVO -->
+    <aside class="previa">
+      <h2>Vista previa</h2>
+      <p class="texto-chico texto-suave">Así se verá la tarjeta en el catálogo.</p>
+
+      <article class="tarjeta-previa">
+        <img [src]="formulario.urlFoto || 'assets/espacio-default.svg'"
+             [alt]="formulario.nombre || 'Espacio sin nombre'">
+        <div class="cuerpo">
+          <span class="chip-tipo">{{ etiquetaTipoSeleccionado }}</span>
+          <h3>{{ formulario.nombre || 'Nombre del espacio' }}</h3>
+          <p class="meta">
+            {{ formulario.distrito }} · hasta {{ formulario.capacidad || 0 }} personas ·
+            {{ formulario.horaApertura }}–{{ formulario.horaCierre }}
+          </p>
+          <div class="pie">
+            <div class="precio-previa">
+              <b>{{ formulario.tarifaHora > 0 ? ('$' + formulario.tarifaHora + '/h') : 'Gratuito' }}</b>
+              <small>{{ etiquetaNivelPrecio }}</small>
+            </div>
+            <span class="boton-falso">Reservar</span>
+          </div>
+        </div>
+      </article>
+
+      <p class="previa-dias">
+        <b>Disponible:</b> {{ resumenDias }}
+      </p>
+    </aside>
+
+  </div>
+
+</div>

@@ -1,46 +1,44 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
-import { WeeklyScheduleComponent } from './components/weekly-schedule/weekly-schedule.component';
-import { SpaceCardComponent } from './components/space-card/space-card.component';
+import { HorarioSemanaComponent } from './components/horario-semana/horario-semana.component';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 
 import { NavbarComponent } from './components/navbar/navbar.component';
-import { CatalogComponent } from './pages/catalog/catalog.component';
-import { HomeComponent } from './pages/home/home.component';
-import { ReservationsComponent } from './pages/reservations/reservations.component';
+import { CatalogoComponent } from './pages/catalogo/catalogo.component';
+import { InicioComponent } from './pages/inicio/inicio.component';
+import { ReservasComponent } from './pages/reservas/reservas.component';
 import { AdminComponent } from './pages/admin/admin.component';
 import { LoginComponent } from './pages/login/login.component';
-import { SpaceDetailComponent } from './pages/space-detail/space-detail.component';
-import { ReservationDetailComponent } from './pages/reservation-detail/reservation-detail.component';
-import { EditReservationComponent } from './pages/edit-reservation/edit-reservation.component';
-import { ReportsComponent } from './pages/reports/reports.component';
-import { ProfileComponent } from './pages/profile/profile.component';
+import { DetalleEspacioComponent } from './pages/detalle-espacio/detalle-espacio.component';
+import { DetalleReservaComponent } from './pages/detalle-reserva/detalle-reserva.component';
+import { EditarReservaComponent } from './pages/editar-reserva/editar-reserva.component';
+import { ReportesComponent } from './pages/reportes/reportes.component';
+import { PerfilComponent } from './pages/perfil/perfil.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     NavbarComponent,
-    HomeComponent,
-    CatalogComponent,
-    ReservationsComponent,
+    InicioComponent,
+    CatalogoComponent,
+    ReservasComponent,
     AdminComponent,
     LoginComponent,
-    SpaceDetailComponent,
-    ReservationDetailComponent,
-    EditReservationComponent,
-    ReportsComponent,
-    ProfileComponent
+    DetalleEspacioComponent,
+    DetalleReservaComponent,
+    EditarReservaComponent,
+    ReportesComponent,
+    PerfilComponent
   ],
 
   imports: [
     BrowserModule,
     AppRoutingModule,
     FormsModule,
-    WeeklyScheduleComponent,
-    SpaceCardComponent
+    HorarioSemanaComponent
   ],
 
   providers: [],

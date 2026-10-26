@@ -1,0 +1,87 @@
+<main class="inicio">
+  <h1 class="solo-lectores">Portal Municipal de Nueva York</h1>
+
+  <section class="carrusel" aria-label="Noticias y servicios municipales"
+           (mouseenter)="pausarCarrusel()" (mouseleave)="reanudarCarrusel()"
+           (focusin)="pausarCarrusel()" (focusout)="reanudarCarrusel()">
+    <div class="carrusel__pista" [style.transform]="'translateX(-' + eventoActivo * 100 + '%)'">
+      <article *ngFor="let lamina of laminas; let i = index"
+               class="lamina" [class.lamina--2]="lamina.tema === 2"
+               [class.lamina--3]="lamina.tema === 3"
+               [attr.aria-hidden]="i !== eventoActivo">
+        <div class="lamina__contenido">
+          <span class="lamina__etiqueta">{{ lamina.tipo }}</span>
+          <h2>{{ lamina.titulo }}</h2>
+          <p>{{ lamina.descripcion }}</p>
+          <span class="lamina__detalle">{{ lamina.detalle }}</span>
+          <a [routerLink]="lamina.ruta" class="lamina__enlace"
+             [attr.tabindex]="i === eventoActivo ? null : -1">
+            {{ lamina.enlace }} <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+    </div>
+
+    <button type="button" class="carrusel__flecha carrusel__flecha--anterior"
+            (click)="mostrarEventoAnterior()" aria-label="Lámina anterior">‹</button>
+    <button type="button" class="carrusel__flecha carrusel__flecha--siguiente"
+            (click)="mostrarEventoSiguiente()" aria-label="Lámina siguiente">›</button>
+
+    <div class="carrusel__puntos" aria-label="Elegir lámina">
+      <button *ngFor="let lamina of laminas; let i = index" type="button"
+              class="carrusel__punto" [class.carrusel__punto--activo]="i === eventoActivo"
+              [attr.aria-label]="'Ir a la lámina ' + (i + 1) + ': ' + lamina.titulo"
+              [attr.aria-current]="i === eventoActivo ? 'true' : null"
+              (click)="mostrarEvento(i)"></button>
+    </div>
+  </section>
+
+  <div class="contenido">
+    <section class="atajos" aria-labelledby="titulo-atajos">
+      <h2 id="titulo-atajos">¿Cómo hago para…?</h2>
+      <nav class="atajos__enlaces" aria-label="Accesos rápidos">
+        <a routerLink="/espacios">Reservar un espacio público</a>
+        <a routerLink="/perfil" fragment="titulo-reservas">Revisar el estado de mis reservas</a>
+        <a routerLink="/perfil" fragment="contribuciones">Pagar mis contribuciones</a>
+        <a routerLink="/perfil" fragment="titulo-reporte">Reportar un problema en mi calle</a>
+      </nav>
+    </section>
+
+    <aside class="aviso" aria-label="Aviso">
+      <strong>Aviso</strong>
+      <span>Consulta los espacios disponibles y el estado de tus reservas desde este portal.</span>
+    </aside>
+
+    <section class="servicios" aria-labelledby="titulo-servicios">
+      <h2 id="titulo-servicios" class="seccion-titulo">Servicios del portal</h2>
+      <div class="servicios__grilla">
+        <article *ngFor="let servicio of servicios" class="servicio"
+                 [class.servicio--proximamente]="!servicio.ruta">
+          <h3>{{ servicio.nombre }}</h3>
+          <p>{{ servicio.descripcion }}</p>
+          <a *ngIf="servicio.ruta" [routerLink]="servicio.ruta" class="servicio__enlace">Entrar →</a>
+          <span *ngIf="!servicio.ruta" class="servicio__inactivo">Próximamente</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="proximos" *ngIf="eventos.length > 0" aria-labelledby="titulo-eventos">
+      <h2 id="titulo-eventos" class="seccion-titulo">Próximos eventos</h2>
+      <div class="proximos__grilla">
+        <article *ngFor="let evento of eventos" class="proximo">
+          <div class="proximo__fecha">
+            <strong>{{ evento.fecha.slice(8, 10) }}</strong>
+            <span>{{ mesCorto(evento.fecha) }}</span>
+          </div>
+          <div>
+            <h3>{{ evento.titulo }}</h3>
+            <p>{{ fechaLegible(evento.fecha) }} · {{ evento.horaInicio }} a {{ evento.horaFin }} · {{ evento.lugar }}</p>
+            <a [routerLink]="['/espacio', evento.espacioId]">Ver lugar</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</main>
+
+

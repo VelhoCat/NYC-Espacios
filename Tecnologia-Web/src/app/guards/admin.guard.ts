@@ -8,7 +8,7 @@ export class AdminGuard implements CanActivate {
   constructor(private auth: AuthService, private router: Router) { }
 
   canActivate(): boolean {
-    if (this.auth.isAdmin()) {
+    if (this.auth.esAdmin()) {
       return true;
     }
     this.router.navigate(['/espacios']);
