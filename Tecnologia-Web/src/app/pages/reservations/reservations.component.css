@@ -58,6 +58,10 @@
 .modal-fondo { position: fixed; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.55); }
 .modal { width: min(520px, 100%); padding: 24px; border-radius: 9px; background: white; }
 .modal h2 { margin-top: 0; }
+.modal--reporte label { display: block; margin: 12px 0 6px; color: #112f4e; font-weight: 700; }
+.modal--reporte input,
+.modal--reporte textarea { box-sizing: border-box; width: 100%; padding: 10px; border: 1px solid #a9aeb1; border-radius: 5px; font: inherit; }
+.modal--reporte textarea { resize: vertical; }
 .aviso { padding: 12px; border-left: 4px solid #7a5200; background: #faf3d1; }
 .acciones--final { justify-content: flex-end; margin-top: 20px; }
 
@@ -70,10 +74,11 @@
 .bloque-historial { padding: 18px; border: 2px solid #7bc4d2; border-radius: 12px; background: #eef9fb; }
 .historial-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
 .historial-cabecera p { margin: 0 0 12px; color: #435667; }
-.contador-historial { display: grid; place-items: center; min-width: 38px; height: 38px; border-radius: 50%; background: #112f4e; color: white; font-weight: 700; }
 .reserva--historial { border: 2px solid #80bdcb; background: #fff; box-shadow: 0 2px 8px #112f4e14; }
 .marca-historial { padding: 4px 9px; border-radius: 999px; background: #d9f0f3; color: #164b59; font-size: .75rem; font-weight: 700; }
 .reporte-reserva { padding: 10px 12px; border-left: 3px solid #00a3be; background: #f1fafb; color: #30495c; }
+.reporte-reserva--ciudadano { border-left-color: #008817; background: #ecf3ec; }
+.estado-reporte { display: inline-block; margin-left: 8px; font-weight: 700; }
 
 /* ───── Resumen / estadísticas ───── */
 .resumen { margin: 8px 0 30px; }

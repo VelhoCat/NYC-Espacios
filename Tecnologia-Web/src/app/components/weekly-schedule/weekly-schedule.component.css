@@ -66,7 +66,7 @@
 
 .horario__fila {
   display: grid;
-  grid-template-columns: 64px repeat(5, 1fr);
+  grid-template-columns: 72px repeat(5, 1fr);
   gap: 6px;
   margin-bottom: 6px;
 }
@@ -216,6 +216,6 @@ button.celda:focus-visible { outline: 3px solid var(--cian, #00BDE3); }
 .horario__continuar:focus-visible { outline: 4px solid var(--cian, #00BDE3); }
 
 @media (max-width: 700px) {
-  .horario__fila { grid-template-columns: 48px repeat(5, 1fr); gap: 4px; }
+  .horario__fila { grid-template-columns: 55px repeat(5, 1fr); gap: 4px; }
   .celda { font-size: 0.68em; padding: 6px 1px; }
 }

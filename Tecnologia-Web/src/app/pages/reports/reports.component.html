@@ -7,7 +7,7 @@
   </nav>
 
   <h1>Reportes</h1>
-  <p class="intro">Indicadores generales y reportes publicados sobre cada reserva confirmada.</p>
+  <p class="intro">Revisa los reportes enviados por la ciudadanía y decide si se aceptan.</p>
 
   <!-- INDICADORES -->
   <div class="indicadores">
@@ -29,13 +29,16 @@
     </div>
     <div class="indicador">
       <strong>{{ totalReports }}</strong>
-      <small>Reportes publicados</small>
+      <small>Reportes ciudadanos</small>
     </div>
   </div>
 
   <section class="seccion" aria-labelledby="titulo-reportes-ciudadanos">
     <h2 id="titulo-reportes-ciudadanos">Reportes recibidos de usuarios ({{ citizenReports.length }})</h2>
-    <p class="ayuda">Consultas e incidencias que los usuarios enviaron desde su perfil.</p>
+    <p class="ayuda">Lee el detalle y el contexto de cada reporte. Luego acepta o rechaza su solicitud.</p>
+
+    <p class="aviso aviso--ok" *ngIf="message">{{ message }}</p>
+    <p class="aviso aviso--error" *ngIf="error">{{ error }}</p>
 
     <p class="vacio" *ngIf="citizenReports.length === 0">
       Aún no se han recibido reportes de usuarios.
@@ -50,83 +53,23 @@
             {{ report.createdAt | date:'medium' }}
           </p>
         </div>
-        <span class="insignia insignia--sin">Reserva {{ report.reservationId }}</span>
+        <span class="insignia" [class.insignia--publicado]="report.status === 'accepted'"
+              [class.insignia--sin]="report.status !== 'accepted'">
+          {{ reportStatusLabel(report) }}
+        </span>
       </div>
       <p class="meta">
         {{ report.spaceName }} · {{ readableDate(report.reservationDate) }}
       </p>
       <p class="reporte-ciudadano__descripcion">{{ report.description }}</p>
-    </article>
-  </section>
-
-  <!-- REPORTES POR RESERVA -->
-  <section class="seccion">
-    <h2>Reportes por reserva ({{ confirmedReservations.length }} confirmadas)</h2>
-    <p class="ayuda">
-      El reporte se habilita cuando termina el horario confirmado y puede publicarse durante los 3 días siguientes.
-      El ciudadano lo ve en su historial junto al comprobante.
-    </p>
-
-    <p class="aviso aviso--ok" *ngIf="message">{{ message }}</p>
-    <p class="aviso aviso--error" *ngIf="error">{{ error }}</p>
-
-    <p class="vacio" *ngIf="confirmedReservations.length === 0">
-      Aún no hay reservas confirmadas sobre las cuales publicar reportes.
-    </p>
-
-    <article class="reserva-reporte" *ngFor="let r of confirmedReservations">
-
-      <div class="reserva-datos">
-        <div>
-          <h3>{{ r.spaceName }}</h3>
-          <p class="meta">
-            {{ readableDate(r.date) }} · {{ r.startTime }}–{{ r.endTime }} h ·
-            {{ r.attendees }} asistentes
-            <span *ngIf="r.receipt"> · Comprobante {{ r.receipt }}</span>
-          </p>
-        </div>
-        <span class="insignia" [class.insignia--publicado]="r.report"
-              [class.insignia--sin]="!r.report">
-          {{ r.report ? 'Reporte publicado' : 'Sin reporte' }}
-        </span>
+      <div class="reporte-ciudadano__acciones" *ngIf="report.status === 'pending'">
+        <button type="button" class="btn-publicar" (click)="resolveCitizenReport(report, 'accepted')">
+          Aceptar reporte
+        </button>
+        <button type="button" class="btn-secundario" (click)="resolveCitizenReport(report, 'rejected')">
+          Rechazar reporte
+        </button>
       </div>
-
-      <p class="aviso" *ngIf="!canReport(r)">
-        El formulario se habilitará cuando termine el horario reservado. El historial se conserva 3 días.
-      </p>
-
-      <!-- Reporte ya publicado (lectura) -->
-      <div class="reporte-publicado" *ngIf="canReport(r) && r.report && editingId !== r.id">
-        <p class="reporte-texto">{{ r.report }}</p>
-        <div class="reporte-pie">
-          <span>Publicado el
-            {{ r.reportedAt ? readableDate(r.reportedAt.slice(0, 10)) : '—' }}</span>
-          <button type="button" class="btn-secundario" (click)="editReport(r)">
-            Editar reporte
-          </button>
-        </div>
-      </div>
-
-      <!-- Redactar o editar el reporte -->
-      <div class="reporte-editor" *ngIf="canReport(r) && (!r.report || editingId === r.id)">
-        <label [for]="'reporte-' + r.id">
-          {{ r.report ? 'Editar reporte' : 'Redactar reporte de esta reserva' }}
-        </label>
-        <textarea [id]="'reporte-' + r.id" rows="3"
-                  [(ngModel)]="drafts[r.id]"
-                  [name]="'reporte-' + r.id"
-                  placeholder="Ej: La actividad se realizó con normalidad; el espacio quedó en buen estado..."></textarea>
-        <div class="reporte-acciones">
-          <button type="button" class="btn-publicar" (click)="publishReport(r)">
-            Publicar reporte
-          </button>
-          <button type="button" class="btn-secundario" *ngIf="editingId === r.id"
-                  (click)="cancelReport(r)">
-            Cancelar
-          </button>
-        </div>
-      </div>
-
     </article>
   </section>
 
@@ -157,7 +100,6 @@
           <th>Asistentes</th>
           <th>Usuario</th>
           <th>Estado</th>
-          <th>Reporte</th>
         </tr>
       </thead>
       <tbody>
@@ -172,7 +114,6 @@
               {{ statusConfig[r.status].label }}
             </span>
           </td>
-          <td>{{ r.report ? 'Publicado' : '—' }}</td>
         </tr>
       </tbody>
     </table>

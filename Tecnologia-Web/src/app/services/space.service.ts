@@ -48,6 +48,10 @@ export class SpaceService {
     return this.spaces$.asObservable();
   }
 
+  getSnapshot(id: number): Space | undefined {
+    return this.spaces$.value.find(space => space.id === id);
+  }
+
   getById(id: number, onlyEnabled = false): Observable<Space> {
     const found = this.spaces$.value.find(e => e.id === id &&
       (!onlyEnabled || e.enabled !== false));

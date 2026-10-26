@@ -4,7 +4,7 @@
   <p class="introduccion">
     Consulta el detalle, modifica el horario o cancela tus reservas.
   </p>
-  <p><a routerLink="/espacios" class="boton">Nueva reserva</a></p>
+  <p><a routerLink="/inicio" fragment="espacios-publicos" class="boton">Nueva reserva</a></p>
 
   <div class="mensaje" [class.mensaje--error]="errorMessage" *ngIf="message">
     <span>{{ message }}</span>
@@ -17,7 +17,7 @@
     <span>📅</span>
     <h2>No tienes reservas</h2>
     <p>Selecciona un espacio para crear tu primera reserva.</p>
-    <a routerLink="/espacios" class="boton">Ver espacios</a>
+    <a routerLink="/inicio" fragment="espacios-publicos" class="boton">Ver espacios</a>
   </section>
 
   <!-- Resumen: da contexto a la lista (cuánto reservas, qué está pendiente, cuánto has gastado) -->
@@ -95,7 +95,10 @@
           </span>
         </div>
         <p class="proposito" *ngIf="reservation.purpose">“{{ reservation.purpose }}”</p>
-        <p class="reporte-reserva" *ngIf="reservation.report"><b>Reporte municipal:</b> {{ reservation.report }}</p>
+        <p class="reporte-reserva reporte-reserva--ciudadano" *ngIf="reportFor(reservation) as report">
+          <b>Reporte enviado:</b> {{ report.subject }} · {{ report.createdAt | date:'short' }}
+          <span class="estado-reporte">{{ report.status === 'accepted' ? 'Aceptado' : report.status === 'rejected' ? 'Rechazado' : 'En revisión' }}</span>
+        </p>
         <p class="politica" *ngIf="blockReason(reservation) as reason">{{ reason }}</p>
       </div>
       <div class="acciones">
@@ -103,6 +106,8 @@
         <a *ngIf="canManage(reservation)" [routerLink]="['/reservas', reservation.id, 'editar']" class="boton">Modificar</a>
         <button *ngIf="canManage(reservation)" type="button"
                 class="boton boton--peligro" (click)="requestCancellation(reservation)">Cancelar</button>
+        <button *ngIf="canReport(reservation) && !reportFor(reservation)" type="button"
+                class="boton boton--secundario" (click)="requestReport(reservation)">Reportar uso</button>
         <button *ngIf="isInHistory(reservation)" type="button" class="boton boton--peligro"
                 (click)="removeFromHistory(reservation)">Eliminar del historial</button>
       </div>
@@ -122,9 +127,8 @@
     <div class="historial-cabecera">
       <div>
         <h2>Historial de reservas</h2>
-        <p>Las reservas terminadas se conservan durante 3 días. Puedes eliminarlas antes desde aquí.</p>
+        <p>Las reservas terminadas se conservan hasta 3 días. Puedes reportar durante el uso o dentro de ese plazo.</p>
       </div>
-      <span class="contador-historial">{{ history.length }}</span>
     </div>
     <div class="lista">
       <ng-container *ngFor="let reservation of history; trackBy: byId">
@@ -133,6 +137,34 @@
     </div>
   </section>
 </main>
+
+<div class="modal-fondo" *ngIf="reservationToReport" (click)="closeReportForm()">
+  <section class="modal modal--reporte" role="dialog" aria-modal="true"
+           aria-labelledby="titulo-reporte-reserva" (click)="$event.stopPropagation()">
+    <h2 id="titulo-reporte-reserva">Reportar uso de la reserva</h2>
+    <p>
+      {{ reservationToReport.spaceName }} · {{ reservationToReport.date }} ·
+      {{ reservationToReport.startTime }}–{{ reservationToReport.endTime }}
+    </p>
+    <p class="aviso">
+      Puedes enviar el reporte mientras se usa el espacio y hasta tres días después de que termine.
+    </p>
+    <form (ngSubmit)="submitCitizenReport()">
+      <label for="asunto-reporte">Asunto</label>
+      <input id="asunto-reporte" name="asunto-reporte" [(ngModel)]="reportSubject"
+             maxlength="120" required>
+      <label for="descripcion-reporte">Descripción</label>
+      <textarea id="descripcion-reporte" name="descripcion-reporte"
+                [(ngModel)]="reportDescription" rows="4" maxlength="2000" required></textarea>
+      <div class="acciones acciones--final">
+        <button type="button" class="boton boton--secundario" (click)="closeReportForm()">
+          Cancelar
+        </button>
+        <button type="submit" class="boton">Enviar reporte</button>
+      </div>
+    </form>
+  </section>
+</div>
 
 <div class="modal-fondo" *ngIf="reservationToCancel" (click)="closeConfirmation()">
   <section class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">

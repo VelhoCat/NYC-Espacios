@@ -9,6 +9,7 @@ import { ReservationStatus } from '../../models/reservation-status';
 import { Reservation } from '../../models/reservation';
 import { AuthService } from '../../services/auth.service';
 import { ReservationService } from '../../services/reservation.service';
+import { isWithinBookingHorizon, maximumBookingDateIso } from '../../services/reservation-policy.service';
 
 /** Rango horario elegido en la grilla semanal (1 a 4 horas consecutivas). */
 export interface TimeBlock {
@@ -24,6 +25,7 @@ interface BlockCell extends TimeBlock {
 
 interface ScheduleRow {
   hour: string;
+  endTime: string;
   cells: BlockCell[];
 }
 
@@ -56,6 +58,8 @@ export class WeeklyScheduleComponent implements OnInit, OnChanges, OnDestroy {
   @Input() selectable = false;
   /** Horas mínimas de anticipación: los bloques más cercanos se deshabilitan. */
   @Input() advanceHours = 0;
+  /** Reserva que se está editando: no debe bloquear su propio horario. */
+  @Input() excludedReservationId?: string;
 
   @Output() blockSelected = new EventEmitter<TimeBlock>();
 
@@ -94,9 +98,21 @@ export class WeeklyScheduleComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   changeWeek(step: number): void {
+    if (step > 0 && !this.canNextWeek) {
+      return;
+    }
     this.weekOffset = Math.max(0, this.weekOffset + step);
     this.clearSelection();
     this.buildWeek();
+  }
+
+  get canNextWeek(): boolean {
+    if (!this.selectable) {
+      return true;
+    }
+    const nextMonday = this.mondayOfWeek();
+    nextMonday.setDate(nextMonday.getDate() + 7);
+    return this.toIsoDate(nextMonday) <= maximumBookingDateIso();
   }
 
   // ───── Selección de bloques consecutivos ─────
@@ -215,14 +231,15 @@ export class WeeklyScheduleComponent implements OnInit, OnChanges, OnDestroy {
 
     this.rows = this.spaceHours().map(hour => ({
       hour,
+      endTime: this.endOfHour(hour),
       cells: this.headers.map(c => this.createCell(c.date, hour))
     }));
 
     const friday = new Date(monday);
     friday.setDate(monday.getDate() + 4);
     this.weekLabel =
-      `${monday.getDate()} ${MONTH_NAMES[monday.getMonth()]} – ` +
-      `${friday.getDate()} ${MONTH_NAMES[friday.getMonth()]}`;
+      `${monday.getDate()} ${MONTH_NAMES[monday.getMonth()]} ${monday.getFullYear()} – ` +
+      `${friday.getDate()} ${MONTH_NAMES[friday.getMonth()]} ${friday.getFullYear()}`;
   }
 
   /** Lunes de la semana mostrada; los fines de semana saltan a la siguiente. */
@@ -240,22 +257,31 @@ export class WeeklyScheduleComponent implements OnInit, OnChanges, OnDestroy {
     return monday;
   }
 
-  /** Bloques de una hora entre la apertura y el cierre del espacio. */
+  /** Bloques de una hora desde la apertura hasta la última hora de inicio permitida. */
   private spaceHours(): string[] {
-    const opening = Number(this.space.openingTime.split(':')[0]);
-    const closing = Number(this.space.closingTime.split(':')[0]);
+    const opening = this.toMinutes(this.space.openingTime);
+    const closing = this.toMinutes(this.space.closingTime);
 
     const hours: string[] = [];
-    for (let h = opening; h < closing; h++) {
-      hours.push(String(h).padStart(2, '0') + ':00');
+    for (let start = Math.ceil(opening / 60) * 60; start <= closing; start += 60) {
+      hours.push(this.formatTime(start));
     }
     return hours;
+  }
+
+  private endOfHour(startTime: string): string {
+    return this.formatTime(this.toMinutes(startTime) + 60);
+  }
+
+  private formatTime(minutes: number): string {
+    return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
   }
 
   private createCell(date: string, startTime: string): BlockCell {
     const endTime = String(Number(startTime.split(':')[0]) + 1).padStart(2, '0') + ':00';
 
     const busy = this.reservations.some(reservation =>
+      reservation.id !== this.excludedReservationId &&
       reservation.spaceId === this.space.id &&
       reservation.date === date &&
       this.isActive(reservation) &&
@@ -271,10 +297,11 @@ export class WeeklyScheduleComponent implements OnInit, OnChanges, OnDestroy {
     const start = new Date(`${date}T${startTime}:00`);
     const tooSoon =
       start.getTime() < Date.now() + this.advanceHours * 3_600_000;
+    const outsideBookingWindow = this.selectable && !isWithinBookingHorizon(date);
 
     return {
       date, startTime, endTime, busy,
-      disabled: this.space.enabled === false || closed || tooSoon ||
+      disabled: this.space.enabled === false || closed || tooSoon || outsideBookingWindow ||
         (this.selectable && this.isNearOwnReservation(date, startTime, endTime))
     };
   }
@@ -294,6 +321,7 @@ export class WeeklyScheduleComponent implements OnInit, OnChanges, OnDestroy {
     const margin = SEPARATION_HOURS * 60;
 
     return this.reservations.some(reservation =>
+      reservation.id !== this.excludedReservationId &&
       reservation.userId === user.id &&
       reservation.spaceId === this.space.id &&
       reservation.date === date &&

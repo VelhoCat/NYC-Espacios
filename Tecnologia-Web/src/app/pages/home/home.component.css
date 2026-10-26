@@ -80,9 +80,13 @@
   display: inline-block;
   margin-top: 13px;
   padding-bottom: 3px;
+  border: 0;
   border-bottom: 3px solid var(--cian);
+  background: transparent;
   color: white;
   font-weight: 700;
+  font: inherit;
+  cursor: pointer;
   text-decoration: none;
 }
 .carrusel__flecha {
@@ -145,7 +149,7 @@
 }
 .atajos__enlaces {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .atajos__enlaces a, .atajos__enlaces span {
   display: block;
@@ -177,7 +181,7 @@
   font-size: 0.9rem;
 }
 .aviso strong { color: var(--navy); }
-.servicios, .proximos { margin-top: 32px; }
+.catalogo-inicio, .proximos { margin-top: 32px; scroll-margin-top: 18px; }
 .seccion-titulo {
   margin: 0 0 16px;
   padding-bottom: 8px;
@@ -185,59 +189,167 @@
   color: var(--rojo);
   font-size: 1.55rem;
 }
-.servicios__grilla {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
-}
-.servicio {
+.espacios-inicio {
   display: flex;
-  min-height: 180px;
+  gap: 20px;
+  overflow-x: auto;
+  padding: 3px 2px 16px;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+}
+.espacio-inicio {
+  flex: 0 0 min(370px, 84vw);
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-top: 4px solid var(--cian);
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 1px 4px #112f4e12;
+  scroll-snap-align: start;
+}
+.espacios-inicio__controles { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin: 0 0 10px; color: #52677a; font-size: .9rem; }
+.espacios-inicio__controles button { width: 38px; height: 38px; border: 1px solid var(--navy); border-radius: 50%; background: white; color: var(--navy); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.espacio-inicio__imagen {
+  display: block;
+  width: 100%;
+  height: 165px;
+  object-fit: cover;
+  background: #e7eef3;
+}
+.espacio-inicio__contenido {
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 16px;
-  border: 1px solid var(--navy);
-  border-top: 4px solid var(--navy);
-  background: white;
+  min-height: 250px;
+  padding: 18px;
 }
-.servicio--proximamente {
-  cursor: not-allowed;
-  border-color: var(--borde);
-  border-top-color: #98a2ab;
-  background: var(--fondo-suave);
+.espacio-inicio--seleccionado {
+  border-color: var(--navy);
+  border-top-color: var(--rojo);
+  box-shadow: 0 3px 12px #112f4e24;
 }
-.servicio h3, .proximo h3 {
+.espacio-inicio h3, .proximo h3 {
   margin: 0 0 7px;
   color: var(--navy);
   font-size: 1rem;
 }
-.servicio--proximamente h3 { color: #5c6a79; }
-.servicio p, .proximo p {
+.espacio-inicio p, .proximo p {
   margin: 0 0 14px;
   color: #565c65;
   font-size: 0.85rem;
   line-height: 1.4;
 }
-.servicio__enlace {
-  margin-top: auto;
+.espacio-inicio__tipo {
+  margin-bottom: 8px;
+  color: #52677a;
+  font-size: .75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.espacio-inicio__datos {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  margin: auto 0 14px;
+  color: var(--navy);
+  font-weight: 700;
+  font-size: .85rem;
+}
+.nivel-precio { padding: 4px 9px; border-radius: 99px; background: #e7f6f8; color: var(--navy); }
+.espacio-inicio__capacidad { color: #52677a; font-size: .85rem; }
+.boton-espacio, .boton-reservar-inicio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
   padding: 8px 14px;
-  border-radius: 3px;
+  border: 1px solid var(--navy);
+  border-radius: 5px;
   background: var(--navy);
   color: white;
-  font-size: 0.9rem;
+  font: inherit;
   font-weight: 700;
-  text-decoration: none;
+  cursor: pointer;
 }
-.servicio__inactivo {
-  margin-top: auto;
-  padding: 4px 9px;
-  border-radius: 99px;
-  background: #eceef1;
-  color: #5c6a79;
-  font-size: 0.65rem;
+.boton-espacio--activo { background: #1a4480; }
+.reserva-inicio {
+  margin-top: 22px;
+  padding: 22px;
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+  background: white;
+  scroll-margin-top: 18px;
+}
+.reserva-inicio h3 { margin: 0 0 8px; color: var(--navy); }
+.reserva-inicio__horario { margin: 0 0 14px; color: #52677a; }
+.formulario-reserva-inicio { margin-top: 18px; }
+.resumen-horario-inicio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px;
+  border-left: 4px solid var(--cian);
+  background: #e7f6f8;
+}
+.resumen-horario-inicio div { display: grid; gap: 4px; color: var(--navy); }
+.enlace-horario, .ver-evento {
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+  font: inherit;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.formulario-reserva-inicio label { display: block; margin: 14px 0 6px; color: var(--navy); font-weight: 700; }
+.rangos-inicio { display: flex; flex-wrap: wrap; gap: 8px; }
+.rangos-inicio button {
+  padding: 8px 12px;
+  border: 1px solid #8b949e;
+  border-radius: 5px;
+  background: white;
+  color: var(--navy);
+  font: inherit;
+  cursor: pointer;
+}
+.rangos-inicio button.rango-inicio--activo { border-color: var(--navy); background: var(--navy); color: white; }
+.formulario-reserva-inicio textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 90px;
+  padding: 10px;
+  border: 1px solid #a9aeb1;
+  border-radius: 5px;
+  font: inherit;
+  resize: vertical;
+}
+.costo-inicio { color: #52677a; }
+.mensaje-inicio { margin: 12px 0; padding: 11px 14px; border-left: 4px solid #008817; background: #ecf3ec; }
+.mensaje-inicio--error { border-left-color: #b50909; background: #f4e3db; }
+.boton-reservar-inicio:disabled { opacity: .55; cursor: not-allowed; }
+.catalogo-inicio__introduccion, .catalogo-inicio__vacio { color: #52677a; }
+.catalogo-inicio__vacio { padding: 20px; background: white; }
+.proximo h3 {
+  margin: 0 0 7px;
+  color: var(--navy);
+  font-size: 1rem;
+}
+.proximo p {
+  margin: 0 0 14px;
+  color: #565c65;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.proximo .ver-evento {
+  margin: 0;
+  padding: 0;
+  font-size: .85rem;
 }
 .proximos__grilla {
   display: grid;
@@ -263,7 +375,6 @@
 .proximo a { font-size: 0.85rem; font-weight: 700; }
 
 @media (max-width: 900px) {
-  .servicios__grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .proximos__grilla { grid-template-columns: 1fr; }
   .atajos__enlaces { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
@@ -273,8 +384,10 @@
   .lamina h2 { font-size: 1.35rem; }
   .carrusel__flecha { width: 30px; height: 30px; }
   .contenido { padding: 0 16px; }
-  .atajos__enlaces, .servicios__grilla { grid-template-columns: 1fr; }
+  .atajos__enlaces { grid-template-columns: 1fr; }
   .aviso { flex-direction: column; gap: 4px; }
+  .reserva-inicio { padding: 14px; }
+  .resumen-horario-inicio { align-items: flex-start; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {
   .carrusel__pista { transition: none; }

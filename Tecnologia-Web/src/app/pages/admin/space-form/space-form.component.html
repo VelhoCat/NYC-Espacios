@@ -102,7 +102,7 @@
                    [(ngModel)]="form.openingTime" />
           </div>
           <div class="campo-grupo">
-            <label class="etiqueta" for="cierre">Hora de cierre</label>
+            <label class="etiqueta" for="cierre">Última hora de inicio reservable</label>
             <input class="campo" id="cierre" name="cierre" type="time"
                    [(ngModel)]="form.closingTime" />
           </div>
@@ -191,7 +191,7 @@
           <h3>{{ form.name || 'Nombre del espacio' }}</h3>
           <p class="meta">
             {{ form.district }} · hasta {{ form.capacity || 0 }} personas ·
-            {{ form.openingTime }}–{{ form.closingTime }}
+            Inicios reservables: {{ form.openingTime }}–{{ form.closingTime }}
           </p>
           <div class="pie">
             <div class="precio-previa">

@@ -1,20 +1,25 @@
 <div class="horario">
 
   <div class="horario__cabecera">
-    <span class="horario__titulo">Horarios de lunes a viernes</span>
+    <span class="horario__titulo">
+      Horarios de lunes a viernes · {{ space.openingTime }}–{{ space.closingTime }}
+    </span>
     <div class="horario__nav">
       <button type="button" (click)="changeWeek(-1)"
               [disabled]="weekOffset === 0"
               aria-label="Semana anterior">‹</button>
       <span class="horario__semana">{{ weekLabel }}</span>
       <button type="button" (click)="changeWeek(1)"
+              [disabled]="selectable && !canNextWeek"
               aria-label="Semana siguiente">›</button>
     </div>
   </div>
 
   <p class="horario__ayuda" *ngIf="selectable">
     Elige de <b>1 a 4 bloques consecutivos</b> del mismo día (sin dejar saltos)
-    y luego confirma tu selección.
+    y luego confirma tu selección. Los bloques comienzan desde la apertura hasta la hora final indicada, inclusive.
+    Cada bloque dura una hora.
+    Puedes reservar hasta seis meses por adelantado.
   </p>
 
   <div class="horario__tabla">
@@ -25,7 +30,7 @@
     </div>
 
     <div class="horario__fila" *ngFor="let row of rows">
-      <span class="horario__hora">{{ row.hour }}</span>
+      <span class="horario__hora" [attr.aria-label]="row.hour + ' a ' + row.endTime">{{ row.hour }}</span>
 
       <ng-container *ngFor="let cell of row.cells">
 

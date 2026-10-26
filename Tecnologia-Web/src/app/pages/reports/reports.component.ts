@@ -7,7 +7,7 @@ import { Space } from '../../models/space.model';
 import { ReservationService } from '../../services/reservation.service';
 import { SpaceService } from '../../services/space.service';
 import { CitizenReportService } from '../../services/citizen-report.service';
-import { CitizenReport } from '../../models/citizen-report';
+import { CitizenReport, CitizenReportStatus } from '../../models/citizen-report';
 
 @Component({
   selector: 'app-reports',
@@ -25,12 +25,6 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
   readonly statusConfig = STATUS_CONFIG;
   readonly statuses = Object.values(ReservationStatus);
-
-  /** Borradores de reporte por id de reserva. */
-  drafts: Record<string, string> = {};
-
-  /** id de la reserva cuyo reporte publicado se está editando. */
-  editingId: string | null = null;
 
   message = '';
   error = '';
@@ -86,49 +80,25 @@ export class ReportsComponent implements OnInit, OnDestroy {
     return Number(r.endTime.split(':')[0]) - Number(r.startTime.split(':')[0]);
   }
 
-  // ---------- Reportes por reserva ----------
-
-  /** Reservas confirmadas: sobre ellas se publican los reportes. */
-  get confirmedReservations(): Reservation[] {
-    return this.reservations.filter(r => r.status === ReservationStatus.Confirmed);
-  }
-
   get totalReports(): number {
-    return this.reservations.filter(r => r.report !== undefined).length;
+    return this.citizenReports.length;
   }
 
-  canReport(reservation: Reservation): boolean {
-    return this.reservationService.canPublishReport(reservation);
+  reportStatusLabel(report: CitizenReport): string {
+    if (report.status === 'accepted') { return 'Aceptado'; }
+    if (report.status === 'rejected') { return 'Rechazado'; }
+    return 'Pendiente de revisión';
   }
 
-  editReport(reservation: Reservation): void {
-    this.editingId = reservation.id;
-    this.drafts[reservation.id] = reservation.report ?? '';
-  }
-
-  cancelReport(reservation: Reservation): void {
-    this.editingId = this.editingId === reservation.id ? null : this.editingId;
-    delete this.drafts[reservation.id];
-  }
-
-  publishReport(reservation: Reservation): void {
+  resolveCitizenReport(report: CitizenReport, status: Exclude<CitizenReportStatus, 'pending'>): void {
     this.message = '';
     this.error = '';
-
-    const text = (this.drafts[reservation.id] ?? '').trim();
-    if (!text) {
-      this.error = 'Escribe el reporte antes de publicarlo.';
-      return;
+    try {
+      this.reportsService.resolve(report.id, status);
+      this.message = status === 'accepted' ? 'Reporte aceptado.' : 'Reporte marcado como no aceptado.';
+    } catch (e) {
+      this.error = e instanceof Error ? e.message : 'No se pudo actualizar el reporte.';
     }
-
-    this.reservationService.publishReport(reservation.id, text).subscribe({
-      next: updated => {
-        delete this.drafts[reservation.id];
-        this.editingId = null;
-        this.message = `Reporte publicado en la reserva de ${updated.spaceName} (${updated.date}).`;
-      },
-      error: (e: Error) => this.error = e.message
-    });
   }
 
   readableDate(date: string): string {

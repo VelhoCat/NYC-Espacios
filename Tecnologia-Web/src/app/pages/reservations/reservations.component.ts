@@ -4,9 +4,11 @@ import { Subscription } from 'rxjs';
 
 import { STATUS_CONFIG, ReservationStatus } from '../../models/reservation-status';
 import { Reservation } from '../../models/reservation';
+import { CitizenReport } from '../../models/citizen-report';
 import { ReservationService } from '../../services/reservation.service';
 import { AuthService } from '../../services/auth.service';
 import { ReservationPolicyService } from '../../services/reservation-policy.service';
+import { CitizenReportService } from '../../services/citizen-report.service';
 
 /** Segmento de la barra de estados (cuántas reservas hay en cada estado). */
 export interface StatusSlice {
@@ -39,16 +41,21 @@ export class ReservationsComponent implements OnInit, OnDestroy {
 
   reservations: Reservation[] = [];
   stats: ReservationStats | null = null;
+  citizenReports: CitizenReport[] = [];
   loading = true;
   reservationToCancel: Reservation | null = null;
+  reservationToReport: Reservation | null = null;
+  reportSubject = '';
+  reportDescription = '';
   message = '';
   errorMessage = false;
 
   readonly statusConfig = STATUS_CONFIG;
-  private sub?: Subscription;
+  private readonly subs = new Subscription();
 
   constructor(
     private reservationService: ReservationService,
+    private citizenReportService: CitizenReportService,
     private policy: ReservationPolicyService,
     private route: ActivatedRoute,
     private auth: AuthService
@@ -63,18 +70,21 @@ export class ReservationsComponent implements OnInit, OnDestroy {
       this.loading = false;
       return;
     }
-    this.sub = this.reservationService.listByUser(user.id)
+    this.subs.add(this.reservationService.listByUser(user.id)
       .subscribe(reservations => {
         this.reservations = [...reservations].sort((a, b) =>
           `${b.date}${b.startTime}`.localeCompare(`${a.date}${a.startTime}`)
         );
         this.stats = this.calculateStats(this.reservations);
         this.loading = false;
-      });
+      }));
+    this.subs.add(this.citizenReportService.list().subscribe(reports => {
+      this.citizenReports = reports.filter(report => report.userId === user.id);
+    }));
   }
 
   ngOnDestroy(): void {
-    this.sub?.unsubscribe();
+    this.subs.unsubscribe();
   }
 
   get activeReservations(): Reservation[] {
@@ -105,6 +115,49 @@ export class ReservationsComponent implements OnInit, OnDestroy {
       next: () => this.showMessage('Reserva eliminada del historial.'),
       error: (error: Error) => this.showMessage(error.message, true)
     });
+  }
+
+  canReport(reservation: Reservation): boolean {
+    return this.citizenReportService.canReport(reservation);
+  }
+
+  reportFor(reservation: Reservation): CitizenReport | undefined {
+    return this.citizenReports.find(report => report.reservationId === reservation.id);
+  }
+
+  requestReport(reservation: Reservation): void {
+    if (!this.canReport(reservation)) {
+      this.showMessage('Puedes reportar durante el uso de la reserva y hasta tres días después de que termine.', true);
+      return;
+    }
+    if (this.reportFor(reservation)) {
+      this.showMessage('Ya enviaste un reporte para esta reserva.', true);
+      return;
+    }
+    this.reservationToReport = reservation;
+    this.reportSubject = '';
+    this.reportDescription = '';
+  }
+
+  closeReportForm(): void {
+    this.reservationToReport = null;
+  }
+
+  submitCitizenReport(): void {
+    const user = this.auth.getCurrentUser();
+    if (!user || !this.reservationToReport) {
+      this.showMessage('No se pudo identificar la reserva o tu sesión.', true);
+      return;
+    }
+    try {
+      this.citizenReportService.create(
+        this.reservationToReport, user, this.reportSubject, this.reportDescription
+      );
+      this.closeReportForm();
+      this.showMessage('Reporte enviado a administración.');
+    } catch (error) {
+      this.showMessage(error instanceof Error ? error.message : 'No se pudo enviar el reporte.', true);
+    }
   }
 
   canManage(reservation: Reservation): boolean {

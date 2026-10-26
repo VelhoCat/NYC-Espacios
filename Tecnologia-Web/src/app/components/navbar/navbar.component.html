@@ -1,12 +1,10 @@
 <nav class="navbar" *ngIf="auth.isLoggedIn() && !isHome">
-  <span class="marca">NYC · Espacios Públicos</span>
+  <span class="marca">NYC · Portal Municipal</span>
 
   <div class="enlaces">
     <a routerLink="/inicio" routerLinkActive="activo">Inicio</a>
-    <a *ngIf="!auth.isAdmin()" routerLink="/espacios" routerLinkActive="activo">Espacios Públicos</a>
+    <a *ngIf="!auth.isAdmin()" routerLink="/reservas" routerLinkActive="activo">Mis reservas</a>
     <a *ngIf="auth.isAdmin()" routerLink="/admin" routerLinkActive="activo">Administración</a>
-    <a *ngIf="auth.isAdmin()" routerLink="/admin/espacios" routerLinkActive="activo">Espacios</a>
-    <a *ngIf="auth.isAdmin()" routerLink="/admin/reportes" routerLinkActive="activo">Reportes</a>
   </div>
 
   <div class="sesion">
@@ -21,12 +19,7 @@
 
   <div class="enlaces enlaces--inicio">
     <a routerLink="/inicio" routerLinkActive="activo">Inicio</a>
-    <a *ngIf="!auth.isAdmin()" routerLink="/espacios" routerLinkActive="activo">Espacios Públicos</a>
-    <span *ngIf="auth.isAdmin()" class="pronto" aria-disabled="true" title="Solo para ciudadanos">Espacios Públicos</span>
-    <span class="pronto" aria-disabled="true" title="Próximamente">Permisos y patentes</span>
-    <span class="pronto" aria-disabled="true" title="Próximamente">Pagos municipales</span>
-    <span class="pronto" aria-disabled="true" title="Próximamente">Reclamos</span>
-    <span class="pronto" aria-disabled="true" title="Próximamente">Biblioteca y cultura</span>
+    <a *ngIf="!auth.isAdmin()" routerLink="/reservas" routerLinkActive="activo">Mis reservas</a>
     <a *ngIf="auth.isAdmin()" routerLink="/admin" routerLinkActive="activo">Administración</a>
   </div>
 

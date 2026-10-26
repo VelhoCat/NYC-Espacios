@@ -18,41 +18,49 @@
 
       <form *ngIf="!blockReason" (ngSubmit)="save()">
         <p class="alerta">
-          Al guardar se revisará nuevamente la disponibilidad y la reserva volverá a Pendiente.
+          Elige el espacio y selecciona el nuevo horario en la misma grilla de disponibilidad.
+          Al guardar se revisará la disponibilidad y la reserva volverá a Pendiente.
         </p>
 
-        <label for="fecha">Nueva fecha</label>
-        <input id="fecha" name="fecha" type="date" [min]="today" [(ngModel)]="date" required>
+        <label for="espacio">Espacio público</label>
+        <select id="espacio" name="espacio" [(ngModel)]="selectedSpaceId"
+                (ngModelChange)="onSpaceChange()" required>
+          <option *ngFor="let space of availableSpaces" [ngValue]="space.id"
+                  [disabled]="space.enabled === false">
+            {{ space.name }}{{ space.enabled === false ? ' (Deshabilitado)' : '' }}
+          </option>
+        </select>
 
-        <div class="fila-horas">
-          <div>
-            <label for="inicio">Hora de inicio</label>
-            <select id="inicio" name="inicio" [(ngModel)]="startTime"
-                    (ngModelChange)="onStartChange()" required>
-              <option value="">Selecciona</option>
-              <option *ngFor="let hour of startTimes" [value]="hour">{{ hour }}</option>
-            </select>
-          </div>
-          <div>
-            <label for="fin">Hora de término</label>
-            <select id="fin" name="fin" [(ngModel)]="endTime" [disabled]="!startTime" required>
-              <option value="">Selecciona</option>
-              <option *ngFor="let hour of endTimes" [value]="hour">{{ hour }}</option>
-            </select>
-          </div>
-        </div>
+        <p class="alerta alerta--error" *ngIf="selectedSpace?.enabled === false">
+          Este espacio está deshabilitado. Selecciona otro para cambiar la reserva.
+        </p>
+
+        <app-weekly-schedule *ngIf="selectedSpace" [space]="selectedSpace"
+          [selectable]="true" [advanceHours]="24"
+          [excludedReservationId]="reservation.id"
+          (blockSelected)="selectBlock($event)">
+        </app-weekly-schedule>
+
+        <p class="alerta alerta--error" *ngIf="!selectedBlock && selectedSpace?.enabled !== false">
+          Selecciona un horario disponible en la grilla.
+        </p>
+
+        <p class="resumen-horario" *ngIf="selectedBlock">
+          <strong>Nuevo horario:</strong>
+          {{ readableDate(selectedBlock.date) }} · {{ selectedBlock.startTime }}–{{ selectedBlock.endTime }}
+        </p>
 
         <p class="alerta alerta--error" *ngIf="hasOverlap">
           El espacio ya está reservado en ese horario.
         </p>
         <p class="alerta alerta--ok"
-           *ngIf="date && startTime && endTime && !hasOverlap">
+           *ngIf="selectedBlock && !hasOverlap">
           Horario disponible.
         </p>
         <p class="alerta alerta--error" *ngIf="errorMessage">{{ errorMessage }}</p>
 
         <div class="precio" *ngIf="estimatedCost !== undefined">
-          <span>Tarifa: {{ reservation.hourlyRate | currency:'USD':'symbol':'1.0-0' }}/h</span>
+          <span>Tarifa: {{ selectedSpace?.hourlyRate | currency:'USD':'symbol':'1.0-0' }}/h</span>
           <strong>Nuevo total: {{ estimatedCost | currency:'USD':'symbol':'1.0-0' }}</strong>
         </div>
 
@@ -60,7 +68,7 @@
           <a [routerLink]="['/reservas', reservation.id]" class="boton boton--secundario">
             Cancelar edición
           </a>
-          <button type="submit" class="boton" [disabled]="saving || hasOverlap">
+          <button type="submit" class="boton" [disabled]="saving || !selectedBlock || !selectedSpace || hasOverlap || selectedSpace.enabled === false">
             {{ saving ? 'Guardando...' : 'Guardar cambios' }}
           </button>
         </div>

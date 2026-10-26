@@ -1,3 +1,5 @@
+export type CitizenReportStatus = 'pending' | 'accepted' | 'rejected';
+
 export interface CitizenReport {
   id: string;
   reservationId: string;
@@ -9,4 +11,6 @@ export interface CitizenReport {
   subject: string;
   description: string;
   createdAt: string;
+  status: CitizenReportStatus;
+  resolvedAt?: string;
 }

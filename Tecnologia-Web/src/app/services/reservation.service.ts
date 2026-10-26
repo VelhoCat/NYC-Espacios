@@ -1,11 +1,12 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Optional } from '@angular/core';
 import { BehaviorSubject, Observable, delay, map, of, throwError } from 'rxjs';
 
 import { Space } from '../models/space.model';
 import { ReservationStatus } from '../models/reservation-status';
 import { UpdateReservationDto } from '../models/update-reservation-dto';
 import { Reservation } from '../models/reservation';
-import { ReservationPolicyService } from './reservation-policy.service';
+import { ReservationPolicyService, isWithinBookingHorizon } from './reservation-policy.service';
+import { SpaceService } from './space.service';
 
 const RESERVATIONS_KEY = 'reservations';
 const DEMO_EVENTS_UPDATED_KEY = 'reservationsDemoEventsV1';
@@ -28,7 +29,10 @@ export class ReservationService {
 
   private readonly reservations$ = new BehaviorSubject<Reservation[]>([]);
 
-  constructor(private policy: ReservationPolicyService) {
+  constructor(
+    private policy: ReservationPolicyService,
+    @Optional() private spaceService?: SpaceService
+  ) {
     let saved = localStorage.getItem(RESERVATIONS_KEY) === null
       ? this.createDemoData()
       : this.read();
@@ -74,6 +78,9 @@ export class ReservationService {
     if (!data.date || !data.startTime || !data.endTime) {
       return throwError(() => new Error('Debes completar la fecha y el horario.'));
     }
+    if (!isWithinBookingHorizon(data.date)) {
+      return throwError(() => new Error('Solo puedes reservar fechas dentro de los próximos seis meses.'));
+    }
     if (data.startTime >= data.endTime) {
       return throwError(() => new Error('La hora final debe ser posterior a la inicial.'));
     }
@@ -93,15 +100,10 @@ export class ReservationService {
       return throwError(() => new Error('La reserva debe hacerse con al menos 24 horas de anticipación.'));
     }
 
-    // HU-14: aplica el calendario del espacio también si se envía una URL manipulada.
     if (space) {
-      const day = new Date(`${data.date}T12:00:00`).getDay() || 7;
-      const openDays = space.availableDays ?? [1, 2, 3, 4, 5];
-      if (!openDays.includes(day)) {
-        return throwError(() => new Error('El espacio no recibe reservas ese día.'));
-      }
-      if (data.startTime < space.openingTime || data.endTime > space.closingTime) {
-        return throwError(() => new Error('El horario está fuera de la apertura del espacio.'));
+      const scheduleError = this.validateSpaceSchedule(space, data.date, data.startTime, data.endTime);
+      if (scheduleError) {
+        return throwError(() => new Error(scheduleError));
       }
     }
 
@@ -196,8 +198,39 @@ export class ReservationService {
     if (!changes.date || !changes.startTime || !changes.endTime) {
       return throwError(() => new Error('Debes completar la fecha y el horario.'));
     }
+    if (!isWithinBookingHorizon(changes.date)) {
+      return throwError(() => new Error('Solo puedes reservar fechas dentro de los próximos seis meses.'));
+    }
     if (changes.startTime >= changes.endTime) {
       return throwError(() => new Error('La hora final debe ser posterior a la inicial.'));
+    }
+
+    const targetSpaceId = changes.spaceId ?? current.spaceId;
+    const targetSpace = this.spaceService?.getSnapshot(targetSpaceId);
+    if (changes.spaceId !== undefined && !targetSpace) {
+      return throwError(() => new Error('El espacio seleccionado ya no existe.'));
+    }
+    if (targetSpace?.enabled === false) {
+      return throwError(() => new Error('Este espacio está deshabilitado y no acepta nuevas reservas.'));
+    }
+    if (targetSpace && current.attendees > targetSpace.capacity) {
+      return throwError(() => new Error(
+        `El espacio admite hasta ${targetSpace.capacity} asistentes; la reserva tiene ${current.attendees}.`
+      ));
+    }
+    if (targetSpace) {
+      const scheduleError = this.validateSpaceSchedule(
+        targetSpace, changes.date, changes.startTime, changes.endTime
+      );
+      if (scheduleError) {
+        return throwError(() => new Error(scheduleError));
+      }
+    }
+
+    const proposedStart = new Date(`${changes.date}T${changes.startTime}:00`);
+    const hoursInAdvance = (proposedStart.getTime() - Date.now()) / 3_600_000;
+    if (Number.isNaN(proposedStart.getTime()) || hoursInAdvance < 24) {
+      return throwError(() => new Error('La reserva debe hacerse con al menos 24 horas de anticipación.'));
     }
 
     const durationMinutes = this.toMinutes(changes.endTime) - this.toMinutes(changes.startTime);
@@ -205,14 +238,20 @@ export class ReservationService {
       return throwError(() => new Error('Una reserva puede durar como máximo 4 horas consecutivas.'));
     }
 
-    const proposal: Reservation = { ...current, ...changes };
+    const proposal: Reservation = {
+      ...current,
+      ...changes,
+      spaceId: targetSpaceId,
+      spaceName: targetSpace?.name ?? current.spaceName,
+      hourlyRate: targetSpace?.hourlyRate ?? current.hourlyRate
+    };
     const proposedRule = this.policy.evaluateModification(proposal);
     if (!proposedRule.allowed) {
       return throwError(() => new Error(proposedRule.reason));
     }
 
     const sameSpaceAndDay = this.reservations$.value.filter(reservation =>
-      reservation.spaceId === current.spaceId && reservation.date === changes.date
+      reservation.spaceId === targetSpaceId && reservation.date === changes.date
     );
     if (this.hasOverlap(
       sameSpaceAndDay,
@@ -235,15 +274,15 @@ export class ReservationService {
 
     const updated: Reservation = {
       ...current,
-      ...changes,
+      ...proposal,
       status: ReservationStatus.Pending,
       adminNote: undefined,
       receipt: undefined,
       report: undefined,
       reportedAt: undefined,
-      totalCost: current.hourlyRate === undefined
+      totalCost: proposal.hourlyRate === undefined
         ? current.totalCost
-        : this.calculateCost(current.hourlyRate, changes.startTime, changes.endTime),
+        : this.calculateCost(proposal.hourlyRate, changes.startTime, changes.endTime),
       updatedAt: new Date().toISOString()
     };
 
@@ -424,6 +463,22 @@ export class ReservationService {
   private calculateCost(rate: number, start: string, end: string): number {
     const minutes = this.toMinutes(end) - this.toMinutes(start);
     return Math.max(0, minutes / 60) * rate;
+  }
+
+  private validateSpaceSchedule(space: Space, date: string, startTime: string, endTime: string): string | null {
+    const day = new Date(`${date}T12:00:00`).getDay() || 7;
+    const openDays = space.availableDays ?? [1, 2, 3, 4, 5];
+    if (!openDays.includes(day)) {
+      return 'El espacio no recibe reservas ese día.';
+    }
+    const opening = this.toMinutes(space.openingTime);
+    const lastStart = this.toMinutes(space.closingTime);
+    const start = this.toMinutes(startTime);
+    const end = this.toMinutes(endTime);
+    if (start < opening || start > lastStart || end > Math.min(24 * 60, lastStart + 60)) {
+      return 'El horario está fuera de los bloques reservables del espacio.';
+    }
+    return null;
   }
 
   private toMinutes(hour: string): number {

@@ -20,8 +20,8 @@ import { CitizenGuard } from './guards/citizen.guard';
 const routes: Routes = [
   { path: '', component: LoginComponent, canActivate: [PublicGuard] },
   { path: 'inicio', component: HomeComponent, canActivate: [AuthGuard] },
-  { path: 'espacios', component: CatalogComponent, canActivate: [AuthGuard, CitizenGuard] },
-  { path: 'catalogo', redirectTo: 'espacios', pathMatch: 'full' },
+  { path: 'espacios', redirectTo: 'inicio', pathMatch: 'full' },
+  { path: 'catalogo', redirectTo: 'inicio', pathMatch: 'full' },
   { path: 'espacio/:id', component: SpaceDetailComponent, canActivate: [AuthGuard, CitizenGuard] },
   { path: 'reservas', component: ReservationsComponent, canActivate: [AuthGuard, CitizenGuard] },
   { path: 'reservas/:id/editar', component: EditReservationComponent, canActivate: [AuthGuard, CitizenGuard] },

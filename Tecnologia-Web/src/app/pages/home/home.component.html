@@ -17,10 +17,11 @@
             {{ slide.activeReservations }}
             {{ slide.activeReservations === 1 ? 'reserva activa' : 'reservas activas' }} · {{ slide.district }}
           </span>
-          <a *ngIf="!isAdmin" [routerLink]="['/espacio', slide.spaceId]" class="lamina__enlace"
-             [attr.tabindex]="i === activeSlide ? null : -1">
+          <button *ngIf="!isAdmin" type="button" class="lamina__enlace"
+                  (click)="selectSpace(slide.spaceId)"
+                  [attr.tabindex]="i === activeSlide ? null : -1">
             Reservar este espacio <span aria-hidden="true">→</span>
-          </a>
+          </button>
           <a *ngIf="isAdmin" [routerLink]="['/admin/crear-espacio', slide.spaceId]" class="lamina__enlace"
              [attr.tabindex]="i === activeSlide ? null : -1">
             Editar este espacio <span aria-hidden="true">→</span>
@@ -58,10 +59,8 @@
     <section class="atajos" aria-labelledby="titulo-atajos">
       <h2 id="titulo-atajos">¿Cómo hago para…?</h2>
       <nav class="atajos__enlaces" aria-label="Accesos rápidos">
-        <a routerLink="/espacios" [queryParams]="{ tipo: 'cancha_deportiva' }">Reservar una cancha deportiva</a>
+        <a routerLink="/inicio" fragment="espacios-publicos">Reservar una cancha deportiva</a>
         <a routerLink="/reservas">Revisar el estado de mis reservas</a>
-        <span class="deshabilitado" aria-disabled="true" title="Próximamente">Pagar mis contribuciones</span>
-        <span class="deshabilitado" aria-disabled="true" title="Próximamente">Reportar un problema en mi calle</span>
       </nav>
     </section>
 
@@ -70,18 +69,101 @@
       <span>Consulta los espacios disponibles y el estado de tus reservas desde este portal.</span>
     </aside>
 
-    <section class="servicios" aria-labelledby="titulo-servicios">
-      <h2 id="titulo-servicios" class="seccion-titulo">Servicios del portal</h2>
-      <div class="servicios__grilla">
-        <article *ngFor="let service of services" class="servicio"
-                 [class.servicio--proximamente]="!service.route">
-          <h3>{{ service.name }}</h3>
-          <p>{{ service.description }}</p>
-          <a *ngIf="service.route" [routerLink]="service.route" [queryParams]="service.queryParams"
-             class="servicio__enlace">{{ service.linkText || 'Entrar' }} →</a>
-          <span *ngIf="!service.route" class="servicio__inactivo">Próximamente</span>
+    <section id="espacios-publicos" class="catalogo-inicio" aria-labelledby="titulo-espacios"
+             *ngIf="!isAdmin">
+      <h2 id="titulo-espacios" class="seccion-titulo">Espacios Públicos</h2>
+      <p class="catalogo-inicio__introduccion">
+        Elige un espacio para ver su horario y enviar una solicitud sin salir de Inicio.
+      </p>
+
+      <div class="espacios-inicio__controles" *ngIf="spaces.length > 1">
+        <button type="button" aria-label="Espacios anteriores" (click)="scrollSpaces(-1)">‹</button>
+        <span>Desliza horizontalmente para ver más espacios</span>
+        <button type="button" aria-label="Espacios siguientes" (click)="scrollSpaces(1)">›</button>
+      </div>
+      <div id="espacios-inicio" class="espacios-inicio" *ngIf="spaces.length > 0">
+        <article class="espacio-inicio" *ngFor="let space of spaces"
+                 [class.espacio-inicio--seleccionado]="selectedSpaceId === space.id">
+          <img class="espacio-inicio__imagen"
+               [src]="space.photoUrl || 'assets/space-default.svg'"
+               [alt]="'Imagen de ' + space.name"
+               (error)="useSpacePhotoFallback(space)" />
+          <div class="espacio-inicio__contenido">
+          <span class="espacio-inicio__tipo">{{ typeLabel[space.type] }}</span>
+          <h3>{{ space.name }}</h3>
+          <p>{{ space.district }}<span *ngIf="space.address"> · {{ space.address }}</span></p>
+          <p>{{ space.description }}</p>
+          <p class="espacio-inicio__capacidad">
+            Hasta {{ space.capacity }} personas · {{ space.isCovered ? 'Cubierto' : 'Al aire libre' }}
+          </p>
+          <div class="espacio-inicio__datos">
+            <span>Inicios {{ space.openingTime }}–{{ space.closingTime }}</span>
+            <span class="nivel-precio" [attr.data-nivel]="priceLevelLabel(space)">{{ priceLevelLabel(space) }}</span>
+            <span>{{ space.hourlyRate > 0 ? ('$' + space.hourlyRate + '/h') : 'Sin costo' }}</span>
+          </div>
+          <button type="button" class="boton-espacio"
+                  [class.boton-espacio--activo]="selectedSpaceId === space.id"
+                  (click)="selectSpace(space)">
+            {{ selectedSpaceId === space.id ? 'Horario abierto' : 'Ver horario y reservar' }}
+          </button>
+          </div>
         </article>
       </div>
+
+      <p class="catalogo-inicio__vacio" *ngIf="spaces.length === 0">
+        Aún no hay espacios publicados.
+      </p>
+
+      <section class="reserva-inicio" id="reserva-en-linea" *ngIf="selectedSpace as space"
+               aria-labelledby="titulo-reserva-inicio">
+        <h3 id="titulo-reserva-inicio">Reservar {{ space.name }}</h3>
+        <p class="reserva-inicio__horario">
+          Los bloques comienzan entre {{ space.openingTime }} y {{ space.closingTime }}, inclusive.
+          Cada reserva dura una hora; el último bloque termina una hora después.
+        </p>
+
+        <app-weekly-schedule *ngIf="reservationStep === 1" [space]="space"
+          [selectable]="true" [advanceHours]="24"
+          (blockSelected)="selectBlock($event)">
+        </app-weekly-schedule>
+
+        <div class="formulario-reserva-inicio" *ngIf="reservationStep === 2 && selectedBlock">
+          <div class="resumen-horario-inicio">
+            <div>
+              <strong>{{ readableDate(selectedBlock.date) }}</strong>
+              <span>{{ selectedBlock.startTime }}–{{ selectedBlock.endTime }}</span>
+            </div>
+            <button type="button" class="enlace-horario" (click)="changeSchedule()">
+              Cambiar horario
+            </button>
+          </div>
+
+          <label>Asistentes (máx. {{ space.capacity }})</label>
+          <div class="rangos-inicio" role="group" aria-label="Rango de asistentes">
+            <button type="button" *ngFor="let range of attendeeRanges"
+                    [class.rango-inicio--activo]="attendees === range.value"
+                    (click)="selectAttendees(range.value)">
+              {{ range.label }}
+            </button>
+          </div>
+
+          <label for="proposito-inicio">Propósito de la actividad</label>
+          <textarea id="proposito-inicio" [(ngModel)]="purpose"
+                    placeholder="Describe brevemente la actividad..."></textarea>
+
+          <p class="costo-inicio">Costo estimado: <strong>{{ estimatedCost > 0 ? ('$' + estimatedCost) : 'Gratis' }}</strong></p>
+          <p class="mensaje-inicio" [class.mensaje-inicio--error]="messageType === 'error'" *ngIf="message">
+            {{ message }}
+          </p>
+          <button type="button" class="boton-reservar-inicio" [disabled]="sending"
+                  (click)="submitReservation()">
+            {{ sending ? 'Enviando...' : 'Solicitar reserva' }}
+          </button>
+        </div>
+
+        <p class="mensaje-inicio" [class.mensaje-inicio--error]="messageType === 'error'"
+           *ngIf="message && reservationStep === 1">{{ message }}</p>
+      </section>
     </section>
 
     <section class="proximos" *ngIf="events.length > 0" aria-labelledby="titulo-eventos">
@@ -95,7 +177,8 @@
           <div>
             <h3>{{ event.title }}</h3>
             <p>{{ readableDate(event.date) }} · {{ event.startTime }} a {{ event.endTime }} · {{ event.place }}</p>
-            <a [routerLink]="['/espacio', event.spaceId]">Ver lugar</a>
+            <button *ngIf="!isAdmin" type="button" class="ver-evento"
+                    (click)="selectSpace(event.spaceId)">Ver horario</button>
           </div>
         </article>
       </div>

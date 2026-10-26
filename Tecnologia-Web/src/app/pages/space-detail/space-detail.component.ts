@@ -6,6 +6,7 @@ import { SPACE_TYPE_LABEL } from '../../models/space-type.enum';
 import { SpaceService } from '../../services/space.service';
 import { ReservationService } from '../../services/reservation.service';
 import { AuthService } from '../../services/auth.service';
+import { isWithinBookingHorizon } from '../../services/reservation-policy.service';
 import { TimeBlock } from '../../components/weekly-schedule/weekly-schedule.component';
 
 @Component({
@@ -84,8 +85,8 @@ export class SpaceDetailComponent implements OnInit, OnDestroy {
     const availableDays = this.space?.availableDays ?? [1, 2, 3, 4, 5];
     const opening = Number(this.space?.openingTime.slice(0, 2));
     const closing = Number(this.space?.closingTime.slice(0, 2));
-    const validForSpace = isValidDate && availableDays.includes(weekDay) &&
-      startHour >= opening && endHourNumber <= closing && endHourNumber <= 24 &&
+    const validForSpace = isValidDate && isWithinBookingHorizon(date) && availableDays.includes(weekDay) &&
+      startHour >= opening && startHour <= closing && endHourNumber <= closing + 1 && endHourNumber <= 24 &&
       new Date(`${date}T${hour}:00`).getTime() >= Date.now() + 24 * 3_600_000;
 
     const user = this.auth.getCurrentUser();

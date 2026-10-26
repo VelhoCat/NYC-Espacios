@@ -1,6 +1,6 @@
 <div class="detalle" *ngIf="space">
 
-  <a routerLink="/espacios" class="volver">
+  <a routerLink="/inicio" fragment="espacios-publicos" class="volver">
     ← Volver a Espacios Públicos
   </a>
 
@@ -56,7 +56,7 @@
         <div class="dato">
           <span class="icono">◷</span>
           <strong>{{ space.openingTime }} - {{ space.closingTime }}</strong>
-          <small>Horario</small>
+          <small>Inicios reservables</small>
         </div>
 
       </div>
@@ -226,5 +226,5 @@
 <section class="detalle-error contenedor" *ngIf="!space && messageVisible">
   <h1>No se puede reservar este espacio</h1>
   <p>{{ message }}</p>
-  <a routerLink="/espacios" class="boton">Volver a Espacios Públicos</a>
+  <a routerLink="/inicio" fragment="espacios-publicos" class="boton">Volver a Espacios Públicos</a>
 </section>

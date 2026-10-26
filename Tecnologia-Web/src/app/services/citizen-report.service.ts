@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 
-import { CitizenReport } from '../models/citizen-report';
+import { CitizenReport, CitizenReportStatus } from '../models/citizen-report';
 import { Reservation } from '../models/reservation';
+import { ReservationStatus } from '../models/reservation-status';
 import { User } from '../models/user';
 
 const CITIZEN_REPORTS_KEY = 'citizenReports';
@@ -12,9 +13,12 @@ function isCitizenReport(value: unknown): value is CitizenReport {
     return false;
   }
   const report = value as Record<string, unknown>;
-  return ['id', 'reservationId', 'userId', 'userName', 'userEmail',
+  const requiredFieldsValid = ['id', 'reservationId', 'userId', 'userName', 'userEmail',
     'spaceName', 'reservationDate', 'subject', 'description', 'createdAt']
     .every(field => typeof report[field] === 'string');
+  const statusValid = report['status'] === undefined ||
+    report['status'] === 'pending' || report['status'] === 'accepted' || report['status'] === 'rejected';
+  return requiredFieldsValid && statusValid;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -25,11 +29,42 @@ export class CitizenReportService {
     return this.reports$.asObservable();
   }
 
+  resolve(id: string, status: Exclude<CitizenReportStatus, 'pending'>): CitizenReport {
+    const report = this.reports$.value.find(item => item.id === id);
+    if (!report) {
+      throw new Error('No se encontró el reporte seleccionado.');
+    }
+    const updated = { ...report, status, resolvedAt: new Date().toISOString() };
+    this.save(this.reports$.value.map(item => item.id === id ? updated : item));
+    return updated;
+  }
+
+  canReport(reservation: Reservation, now = new Date()): boolean {
+    if (reservation.status !== ReservationStatus.Confirmed) {
+      return false;
+    }
+    const start = new Date(`${reservation.date}T${reservation.startTime}:00`);
+    const end = new Date(`${reservation.date}T${reservation.endTime}:00`);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+      return false;
+    }
+    const deadline = end.getTime() + 3 * 24 * 60 * 60 * 1000;
+    return now.getTime() >= start.getTime() && now.getTime() < deadline;
+  }
+
   create(reservation: Reservation, user: User, subject: string, description: string): CitizenReport {
     const cleanSubject = subject.trim();
     const cleanDescription = description.trim();
     if (reservation.userId !== user.id) {
       throw new Error('Solo puedes reportar una de tus propias reservas.');
+    }
+    if (!this.canReport(reservation)) {
+      throw new Error('Puedes reportar desde que comienza la reserva y hasta tres días después de que termina.');
+    }
+    if (this.reports$.value.some(report =>
+      report.userId === user.id && report.reservationId === reservation.id
+    )) {
+      throw new Error('Ya enviaste un reporte para esta reserva.');
     }
     if (!cleanSubject || !cleanDescription) {
       throw new Error('Completa el asunto y la descripción del reporte.');
@@ -45,7 +80,8 @@ export class CitizenReportService {
       reservationDate: reservation.date,
       subject: cleanSubject,
       description: cleanDescription,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
+      status: 'pending'
     };
     this.save([report, ...this.reports$.value]);
     return report;
@@ -61,7 +97,7 @@ export class CitizenReportService {
     if (!Array.isArray(reports) || !reports.every(isCitizenReport)) {
       throw new Error('Los reportes recibidos no tienen un formato válido.');
     }
-    return reports;
+    return reports.map(report => ({ ...report, status: report.status ?? 'pending' }));
   }
 
   private save(reports: CitizenReport[]): void {

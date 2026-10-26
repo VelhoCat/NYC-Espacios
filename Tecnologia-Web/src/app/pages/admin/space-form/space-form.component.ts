@@ -203,7 +203,7 @@ export class SpaceFormComponent implements OnInit, OnDestroy {
       return;
     }
     if (this.form.closingTime <= this.form.openingTime) {
-      this.error = 'La hora de cierre debe ser posterior a la de apertura';
+      this.error = 'La última hora de inicio debe ser posterior a la apertura';
       return;
     }
 
