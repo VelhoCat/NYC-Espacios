@@ -1,0 +1,121 @@
+<main class="perfil-pagina" *ngIf="user">
+  <h1>Mi perfil</h1>
+  <p class="introduccion">
+    {{ auth.isAdmin()
+      ? 'Tus datos personales y la información de tu cuenta.'
+      : 'Tus datos personales y el estado de todas tus reservas, con sus comprobantes.' }}
+  </p>
+
+  <p *ngIf="message" class="aviso aviso--ok" role="status">{{ message }}</p>
+  <p *ngIf="error" class="aviso aviso--error" role="alert">{{ error }}</p>
+
+  <div class="perfil-contenido">
+    <section class="tarjeta-perfil" aria-label="Datos personales">
+      <div class="usuario-cabecera">
+        <span class="usuario-avatar" aria-hidden="true">{{ nameInitials }}</span>
+        <div class="usuario-identidad">
+          <h2>{{ user.name }}</h2>
+          <p>{{ user.email }} · {{ user.role }}</p>
+        </div>
+      </div>
+
+      <form (ngSubmit)="saveProfile()">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" name="nombre" [(ngModel)]="name" maxlength="100" required>
+
+        <label for="nuevaClave">Nueva contraseña (opcional)</label>
+        <input id="nuevaClave" name="nuevaClave" type="password" [(ngModel)]="newPassword"
+               autocomplete="new-password" placeholder="Déjala vacía para mantener la actual">
+
+        <button type="submit" class="boton">Guardar cambios</button>
+      </form>
+    </section>
+
+    <section class="reservas-perfil" aria-labelledby="titulo-reservas" *ngIf="!auth.isAdmin()">
+      <h2 id="titulo-reservas">Mis reservas ({{ reservations.length }})</h2>
+
+      <p *ngIf="reservations.length === 0" class="vacio">
+        Aún no tienes reservas asociadas a tu cuenta.
+        <a routerLink="/espacios">Explorar Espacios Públicos</a>
+      </p>
+
+      <article class="reserva-perfil" *ngFor="let reservation of reservations">
+        <div class="reserva-perfil__encabezado">
+          <div class="reserva-perfil__datos">
+            <h3>{{ reservation.spaceName }}</h3>
+            <p>
+              {{ readableDate(reservation.date) }} · {{ reservation.startTime }}–{{ reservation.endTime }}
+              · {{ reservation.attendees }} asistentes
+            </p>
+          </div>
+          <div class="reserva-perfil__acciones">
+            <span class="estado" [ngClass]="statusConfig[reservation.status].cssClass">
+              {{ statusConfig[reservation.status].label }}
+            </span>
+            <a [routerLink]="['/reservas', reservation.id]" class="enlace-gestionar">Gestionar</a>
+          </div>
+        </div>
+
+        <p class="reserva-perfil__datos" *ngIf="reservation.totalCost !== undefined">
+          Total {{ reservation.totalCost | currency:'USD':'symbol':'1.0-0' }}
+        </p>
+
+        <details class="comprobante" *ngIf="reservation.receipt">
+          <summary>Ver comprobante {{ reservation.receipt }}</summary>
+          <div class="comprobante__contenido">
+            <p><strong>Municipalidad de Nueva York</strong></p>
+            <p>Comprobante de reserva: <strong>{{ reservation.receipt }}</strong></p>
+            <p>Espacio: {{ reservation.spaceName }}</p>
+            <p>Fecha: {{ readableDate(reservation.date) }}</p>
+            <p>Horario: {{ reservation.startTime }}–{{ reservation.endTime }}</p>
+            <p>Asistentes: {{ reservation.attendees }}</p>
+            <p *ngIf="reservation.totalCost !== undefined">
+              Total: {{ reservation.totalCost | currency:'USD':'symbol':'1.0-0' }}
+            </p>
+          </div>
+        </details>
+
+        <p *ngIf="!reservation.receipt" class="sin-comprobante">
+          El comprobante estará disponible cuando la municipalidad apruebe esta reserva.
+        </p>
+      </article>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="titulo-reporte" *ngIf="!auth.isAdmin()">
+    <h2 id="titulo-reporte">Enviar reporte a administración</h2>
+    <p>Selecciona una reserva propia y describe tu consulta o incidencia.</p>
+
+    <form (ngSubmit)="sendReport()" class="formulario-reporte">
+      <label for="reservaReporte">Reserva</label>
+      <select id="reservaReporte" name="reservaReporte" [(ngModel)]="selectedReservationId" required>
+        <option value="" disabled>Selecciona una reserva</option>
+        <option *ngFor="let reservation of reservations" [value]="reservation.id">
+          {{ reservation.spaceName }} · {{ readableDate(reservation.date) }}
+        </option>
+      </select>
+
+      <label for="asuntoReporte">Asunto</label>
+      <input id="asuntoReporte" name="asuntoReporte" [(ngModel)]="subject"
+             maxlength="120" required>
+
+      <label for="descripcionReporte">Descripción</label>
+      <textarea id="descripcionReporte" name="descripcionReporte" [(ngModel)]="description"
+                rows="4" maxlength="2000" required></textarea>
+
+      <button type="submit" class="boton" [disabled]="reservations.length === 0">
+        Enviar reporte
+      </button>
+    </form>
+
+    <div class="reportes-enviados" *ngIf="reports.length > 0">
+      <h3>Reportes enviados</h3>
+      <article class="reporte-enviado" *ngFor="let report of reports">
+        <h4>{{ report.subject }}</h4>
+        <p>{{ report.description }}</p>
+        <small>{{ report.spaceName }} · {{ readableDate(report.reservationDate) }}
+          · Enviado {{ report.createdAt | date:'short' }}</small>
+      </article>
+    </div>
+  </section>
+</main>

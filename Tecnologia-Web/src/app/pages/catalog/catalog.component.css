@@ -1,0 +1,172 @@
+.ancho {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Encabezado navy del apartado */
+.encabezado {
+  background: var(--navy, #112F4E);
+  color: white;
+  padding: 34px 0 30px;
+  border-bottom: 5px solid var(--cian, #00BDE3);
+}
+
+.encabezado h1 {
+  margin: 0 0 6px;
+  color: white;
+  font-size: 30px;
+}
+
+.encabezado p {
+  margin: 0;
+  color: var(--celeste, #D2EBF1);
+  font-size: 15px;
+  max-width: 640px;
+}
+
+.cuerpo { padding: 26px 20px 48px; }
+
+/* Título de sección editorial: rojo con filete inferior (design system) */
+.titulo-seccion {
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 5px solid var(--rojo, #D83933);
+  color: var(--rojo, #D83933);
+  font-size: 26px;
+}
+
+.introduccion {
+  margin: 8px 0 18px;
+  color: #565C65;
+  font-size: 0.95rem;
+}
+
+/* Filtros */
+.filtros {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.buscador {
+  min-width: 280px;
+  flex: 1;
+  max-width: 420px;
+}
+
+.filtros select {
+  min-width: 180px;
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.chip-filtro {
+  padding: 7px 14px;
+  border: 1px solid var(--navy, #112F4E);
+  border-radius: 999px;
+  background: white;
+  color: var(--navy, #112F4E);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip-filtro:hover { background: #E7F6F8; }
+.chip-filtro:focus-visible { outline: 4px solid var(--cian, #00BDE3); }
+
+.chip-filtro--precio { margin-left: 8px; }
+
+.chip-filtro.activo {
+  background: var(--navy, #112F4E);
+  color: white;
+}
+
+.fila-cuenta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0 16px;
+}
+
+.cuenta {
+  font-weight: 700;
+  color: var(--navy, #112F4E);
+  margin: 0;
+}
+
+.limpiar {
+  background: none;
+  border: none;
+  color: var(--navy, #112F4E);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 13.5px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Carrusel de resultados: permite scroll táctil y arrastre con el mouse. */
+.carrusel-controles {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0 0 10px;
+  color: #565C65;
+  font-size: 13px;
+}
+
+.carrusel-flecha {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--navy, #112F4E);
+  border-radius: 50%;
+  background: white;
+  color: var(--navy, #112F4E);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.carrusel-flecha:hover { background: #E7F6F8; }
+.carrusel-flecha:focus-visible { outline: 4px solid var(--cian, #00BDE3); }
+
+.carrusel {
+  display: flex;
+  overflow-x: auto;
+  gap: 18px;
+  padding: 2px 2px 14px;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  cursor: grab;
+  scrollbar-color: var(--navy, #112F4E) #E7F6F8;
+  scrollbar-width: thin;
+  touch-action: pan-x pan-y;
+  user-select: none;
+}
+
+.carrusel--arrastrando {
+  cursor: grabbing;
+  scroll-behavior: auto;
+  scroll-snap-type: none;
+}
+
+.vacio {
+  color: #565C65;
+  font-style: italic;
+  margin-top: 16px;
+}
+
+@media (max-width: 700px) {
+  .buscador { min-width: 100%; }
+}

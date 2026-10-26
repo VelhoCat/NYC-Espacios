@@ -1,9 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 
-import { CONFIG_ESTADO, EstadoReserva } from '../../models/estado-reserva';
-import { Reserva } from '../../models/reserva';
-import { CicloReservaService } from '../../services/ciclo-reserva.service';
+import { STATUS_CONFIG, ReservationStatus } from '../../models/reservation-status';
+import { Reservation } from '../../models/reservation';
+import { ReservationService } from '../../services/reservation.service';
 
 @Component({
   selector: 'app-admin',
@@ -12,42 +12,42 @@ import { CicloReservaService } from '../../services/ciclo-reserva.service';
 })
 export class AdminComponent implements OnInit, OnDestroy {
 
-  reservas: Reserva[] = [];
-  mensaje = '';
-  readonly configEstado = CONFIG_ESTADO;
+  reservations: Reservation[] = [];
+  message = '';
+  readonly statusConfig = STATUS_CONFIG;
 
-  private suscripcion?: Subscription;
+  private subscription?: Subscription;
 
-  constructor(private cicloReserva: CicloReservaService) { }
+  constructor(private reservationService: ReservationService) { }
 
   ngOnInit(): void {
-    this.suscripcion = this.cicloReserva.listar()
-      .subscribe(reservas => this.reservas = reservas);
+    this.subscription = this.reservationService.list()
+      .subscribe(reservations => this.reservations = reservations);
   }
 
   ngOnDestroy(): void {
-    this.suscripcion?.unsubscribe();
+    this.subscription?.unsubscribe();
   }
 
-  get pendientes(): Reserva[] {
-    return this.reservas.filter(reserva => reserva.estado === EstadoReserva.Pendiente);
+  get pending(): Reservation[] {
+    return this.reservations.filter(reservation => reservation.status === ReservationStatus.Pending);
   }
 
-  get resueltas(): Reserva[] {
-    return this.reservas.filter(reserva => reserva.estado !== EstadoReserva.Pendiente);
+  get resolved(): Reservation[] {
+    return this.reservations.filter(reservation => reservation.status !== ReservationStatus.Pending);
   }
 
-  aprobar(reserva: Reserva): void {
-    this.cicloReserva.aprobar(reserva.id).subscribe({
-      next: aprobada => this.mensaje = `Reserva de ${aprobada.nombreEspacio} aprobada.`,
-      error: (error: Error) => this.mensaje = error.message
+  approve(reservation: Reservation): void {
+    this.reservationService.approve(reservation.id).subscribe({
+      next: approved => this.message = `Reserva de ${approved.spaceName} aprobada.`,
+      error: (error: Error) => this.message = error.message
     });
   }
 
-  rechazar(reserva: Reserva): void {
-    this.cicloReserva.rechazar(reserva.id, 'No cumple los requisitos municipales.').subscribe({
-      next: rechazada => this.mensaje = `Reserva de ${rechazada.nombreEspacio} rechazada.`,
-      error: (error: Error) => this.mensaje = error.message
+  reject(reservation: Reservation): void {
+    this.reservationService.reject(reservation.id, 'No cumple los requisitos municipales.').subscribe({
+      next: rejected => this.message = `Reserva de ${rejected.spaceName} rechazada.`,
+      error: (error: Error) => this.message = error.message
     });
   }
 }

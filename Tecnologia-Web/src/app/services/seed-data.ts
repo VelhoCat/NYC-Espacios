@@ -1,0 +1,97 @@
+import { Space } from '../models/space.model';
+import { PriceLevel } from '../models/price-level.enum';
+import { SpaceType } from '../models/space-type.enum';
+
+
+export const SEED_SPACES: Space[] = [
+  {
+    id: 1,
+    name: 'Cancha Deportiva Riverside',
+    type: SpaceType.SPORTS_COURT,
+    district: 'Manhattan',
+    address: '120 Riverside Dr',
+    capacity: 80,
+    isCovered: false,
+    hourlyRate: 25,
+    priceLevel: PriceLevel.MEDIUM,
+    services: ['Baños', 'Estacionamiento', 'Sonido'],
+    description: 'Cancha multifuncional al aire libre con vista al río Hudson, ideal para fútbol, básquet y eventos deportivos comunitarios.',
+    photoUrl: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=600',
+    rules: 'Reservar con 48 horas de anticipación.\nNo se permite consumo de alcohol.\nDejar el espacio limpio al terminar.',
+    openingTime: '08:00',
+    closingTime: '21:00',
+    createdAt: '2026-01-10'
+  },
+  {
+    id: 2,
+    name: 'Salón Comunitario Brooklyn Heights',
+    type: SpaceType.COMMUNITY_HALL,
+    district: 'Brooklyn',
+    address: '55 Pierrepont St',
+    capacity: 120,
+    isCovered: true,
+    hourlyRate: 40,
+    priceLevel: PriceLevel.HIGH,
+    services: ['Baños', 'WiFi', 'Cocina'],
+    description: 'Salón amplio y luminoso para reuniones, talleres y celebraciones comunitarias.',
+    photoUrl: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=600',
+    rules: 'Respetar el horario reservado.\nNo superar la capacidad máxima.\nDejar el salón limpio.',
+    openingTime: '09:00',
+    closingTime: '22:00',
+    createdAt: '2026-01-15'
+  },
+  {
+    id: 3,
+    name: 'Plaza Cívica Queens',
+    type: SpaceType.PLAZA,
+    district: 'Queens',
+    address: 'Queens Blvd & 82nd Ave',
+    capacity: 500,
+    isCovered: false,
+    hourlyRate: 0,
+    priceLevel: PriceLevel.FREE,
+    services: ['Baños', 'Accesibilidad'],
+    description: 'Plaza pública abierta para ferias, mercados y actividades culturales.',
+    photoUrl: 'https://images.unsplash.com/photo-1519638399535-1b036603ac77?w=600',
+    rules: 'Mantener limpio el recinto.\nRespetar las áreas verdes.',
+    openingTime: '07:00',
+    closingTime: '22:00',
+    createdAt: '2026-01-20'
+  },
+  {
+    id: 4,
+    name: 'Centro Cultural Bronx',
+    type: SpaceType.CULTURAL_CENTER,
+    district: 'Bronx',
+    address: '450 Grand Concourse',
+    capacity: 150,
+    isCovered: true,
+    hourlyRate: 30,
+    priceLevel: PriceLevel.MEDIUM,
+    services: ['Sonido', 'Baños', 'Accesibilidad'],
+    description: 'Centro cultural con auditorio y salas para actividades artísticas y comunitarias.',
+    photoUrl: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=600',
+    rules: 'Respetar los horarios.\nNo fumar dentro del recinto.',
+    openingTime: '09:00',
+    closingTime: '21:00',
+    createdAt: '2026-02-01'
+  },
+  {
+    id: 5,
+    name: 'Quincho Staten Island',
+    type: SpaceType.BARBECUE_AREA,
+    district: 'Staten Island',
+    address: '1000 Richmond Terrace',
+    capacity: 60,
+    isCovered: true,
+    hourlyRate: 20,
+    priceLevel: PriceLevel.LOW,
+    services: ['Estacionamiento', 'Baños'],
+    description: 'Quincho equipado para reuniones familiares y actividades comunitarias.',
+    photoUrl: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=600',
+    rules: 'Dejar el lugar limpio.\nNo exceder la capacidad máxima.',
+    openingTime: '10:00',
+    closingTime: '22:00',
+    createdAt: '2026-02-10'
+  }
+];

@@ -1,0 +1,185 @@
+<div class="reportes">
+
+  <nav class="subnav" aria-label="Secciones de administración">
+    <a routerLink="/admin">Solicitudes</a>
+    <a routerLink="/admin/espacios">Espacios</a>
+    <a routerLink="/admin/reportes" class="subnav__activo">Reportes</a>
+  </nav>
+
+  <h1>Reportes</h1>
+  <p class="intro">Indicadores generales y reportes publicados sobre cada reserva confirmada.</p>
+
+  <!-- INDICADORES -->
+  <div class="indicadores">
+    <div class="indicador">
+      <strong>{{ totalRequests }}</strong>
+      <small>Solicitudes totales</small>
+    </div>
+    <div class="indicador">
+      <strong>{{ totalConfirmed }}</strong>
+      <small>Confirmadas</small>
+    </div>
+    <div class="indicador">
+      <strong>{{ reservedHours }}</strong>
+      <small>Horas reservadas</small>
+    </div>
+    <div class="indicador">
+      <strong>${{ estimatedRevenue }}</strong>
+      <small>Ingresos estimados</small>
+    </div>
+    <div class="indicador">
+      <strong>{{ totalReports }}</strong>
+      <small>Reportes publicados</small>
+    </div>
+  </div>
+
+  <section class="seccion" aria-labelledby="titulo-reportes-ciudadanos">
+    <h2 id="titulo-reportes-ciudadanos">Reportes recibidos de usuarios ({{ citizenReports.length }})</h2>
+    <p class="ayuda">Consultas e incidencias que los usuarios enviaron desde su perfil.</p>
+
+    <p class="vacio" *ngIf="citizenReports.length === 0">
+      Aún no se han recibido reportes de usuarios.
+    </p>
+
+    <article class="reporte-ciudadano" *ngFor="let report of citizenReports">
+      <div class="reporte-ciudadano__encabezado">
+        <div>
+          <h3>{{ report.subject }}</h3>
+          <p class="meta">
+            {{ report.userName }} · {{ report.userEmail }} ·
+            {{ report.createdAt | date:'medium' }}
+          </p>
+        </div>
+        <span class="insignia insignia--sin">Reserva {{ report.reservationId }}</span>
+      </div>
+      <p class="meta">
+        {{ report.spaceName }} · {{ readableDate(report.reservationDate) }}
+      </p>
+      <p class="reporte-ciudadano__descripcion">{{ report.description }}</p>
+    </article>
+  </section>
+
+  <!-- REPORTES POR RESERVA -->
+  <section class="seccion">
+    <h2>Reportes por reserva ({{ confirmedReservations.length }} confirmadas)</h2>
+    <p class="ayuda">
+      El reporte se habilita cuando termina el horario confirmado y puede publicarse durante los 3 días siguientes.
+      El ciudadano lo ve en su historial junto al comprobante.
+    </p>
+
+    <p class="aviso aviso--ok" *ngIf="message">{{ message }}</p>
+    <p class="aviso aviso--error" *ngIf="error">{{ error }}</p>
+
+    <p class="vacio" *ngIf="confirmedReservations.length === 0">
+      Aún no hay reservas confirmadas sobre las cuales publicar reportes.
+    </p>
+
+    <article class="reserva-reporte" *ngFor="let r of confirmedReservations">
+
+      <div class="reserva-datos">
+        <div>
+          <h3>{{ r.spaceName }}</h3>
+          <p class="meta">
+            {{ readableDate(r.date) }} · {{ r.startTime }}–{{ r.endTime }} h ·
+            {{ r.attendees }} asistentes
+            <span *ngIf="r.receipt"> · Comprobante {{ r.receipt }}</span>
+          </p>
+        </div>
+        <span class="insignia" [class.insignia--publicado]="r.report"
+              [class.insignia--sin]="!r.report">
+          {{ r.report ? 'Reporte publicado' : 'Sin reporte' }}
+        </span>
+      </div>
+
+      <p class="aviso" *ngIf="!canReport(r)">
+        El formulario se habilitará cuando termine el horario reservado. El historial se conserva 3 días.
+      </p>
+
+      <!-- Reporte ya publicado (lectura) -->
+      <div class="reporte-publicado" *ngIf="canReport(r) && r.report && editingId !== r.id">
+        <p class="reporte-texto">{{ r.report }}</p>
+        <div class="reporte-pie">
+          <span>Publicado el
+            {{ r.reportedAt ? readableDate(r.reportedAt.slice(0, 10)) : '—' }}</span>
+          <button type="button" class="btn-secundario" (click)="editReport(r)">
+            Editar reporte
+          </button>
+        </div>
+      </div>
+
+      <!-- Redactar o editar el reporte -->
+      <div class="reporte-editor" *ngIf="canReport(r) && (!r.report || editingId === r.id)">
+        <label [for]="'reporte-' + r.id">
+          {{ r.report ? 'Editar reporte' : 'Redactar reporte de esta reserva' }}
+        </label>
+        <textarea [id]="'reporte-' + r.id" rows="3"
+                  [(ngModel)]="drafts[r.id]"
+                  [name]="'reporte-' + r.id"
+                  placeholder="Ej: La actividad se realizó con normalidad; el espacio quedó en buen estado..."></textarea>
+        <div class="reporte-acciones">
+          <button type="button" class="btn-publicar" (click)="publishReport(r)">
+            Publicar reporte
+          </button>
+          <button type="button" class="btn-secundario" *ngIf="editingId === r.id"
+                  (click)="cancelReport(r)">
+            Cancelar
+          </button>
+        </div>
+      </div>
+
+    </article>
+  </section>
+
+  <!-- LISTADO FILTRABLE -->
+  <section class="seccion">
+    <h2>Todas las reservas ({{ filteredReservations.length }})</h2>
+
+    <div class="filtros-reporte">
+      <label for="filtroEspacio">Espacio</label>
+      <select id="filtroEspacio" [(ngModel)]="spaceIdFilter">
+        <option value="">Todos</option>
+        <option *ngFor="let e of spaces" [value]="e.id">{{ e.name }}</option>
+      </select>
+
+      <label for="filtroEstado">Estado</label>
+      <select id="filtroEstado" [(ngModel)]="statusFilter">
+        <option value="">Todos</option>
+        <option *ngFor="let statusOption of statuses" [value]="statusOption">{{ statusOption }}</option>
+      </select>
+    </div>
+
+    <table class="tabla-reservas">
+      <thead>
+        <tr>
+          <th>Espacio</th>
+          <th>Fecha</th>
+          <th>Horario</th>
+          <th>Asistentes</th>
+          <th>Usuario</th>
+          <th>Estado</th>
+          <th>Reporte</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of filteredReservations">
+          <td>{{ r.spaceName }}</td>
+          <td>{{ r.date }}</td>
+          <td>{{ r.startTime }} - {{ r.endTime }}</td>
+          <td>{{ r.attendees }}</td>
+          <td>{{ r.userId }}</td>
+          <td>
+            <span class="estado" [ngClass]="statusConfig[r.status].cssClass">
+              {{ statusConfig[r.status].label }}
+            </span>
+          </td>
+          <td>{{ r.report ? 'Publicado' : '—' }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p *ngIf="filteredReservations.length === 0" class="vacio">
+      No hay reservas con estos filtros.
+    </p>
+  </section>
+
+</div>

@@ -9,15 +9,15 @@
   <h1>Administración de reservas</h1>
   <p class="subtitulo">Solicitudes de la ciudadanía a la espera de resolución</p>
 
-  <p class="aviso" *ngIf="mensaje">{{ mensaje }}</p>
+  <p class="aviso" *ngIf="message">{{ message }}</p>
 
-  <h2>Pendientes ({{ pendientes.length }})</h2>
+  <h2>Pendientes ({{ pending.length }})</h2>
 
-  <p class="vacio" *ngIf="pendientes.length === 0">
+  <p class="vacio" *ngIf="pending.length === 0">
     No hay solicitudes pendientes por ahora.
   </p>
 
-  <table *ngIf="pendientes.length > 0">
+  <table *ngIf="pending.length > 0">
     <tr>
       <th>Espacio</th>
       <th>Fecha</th>
@@ -27,27 +27,27 @@
       <th>Costo</th>
       <th>Acciones</th>
     </tr>
-    <tr *ngFor="let reserva of pendientes">
-      <td>{{ reserva.nombreEspacio }}</td>
-      <td>{{ reserva.fecha }}</td>
-      <td>{{ reserva.horaInicio }} – {{ reserva.horaFin }}</td>
-      <td>{{ reserva.asistentes }}</td>
-      <td>{{ reserva.proposito || '—' }}</td>
-      <td>{{ reserva.costoTotal !== undefined ? ('$' + reserva.costoTotal) : '—' }}</td>
+    <tr *ngFor="let reservation of pending">
+      <td>{{ reservation.spaceName }}</td>
+      <td>{{ reservation.date }}</td>
+      <td>{{ reservation.startTime }} – {{ reservation.endTime }}</td>
+      <td>{{ reservation.attendees }}</td>
+      <td>{{ reservation.purpose || '—' }}</td>
+      <td>{{ reservation.totalCost !== undefined ? ('$' + reservation.totalCost) : '—' }}</td>
       <td>
-        <button class="btn-aprobar" (click)="aprobar(reserva)">Aprobar</button>
-        <button class="btn-rechazar" (click)="rechazar(reserva)">Rechazar</button>
+        <button class="btn-aprobar" (click)="approve(reservation)">Aprobar</button>
+        <button class="btn-rechazar" (click)="reject(reservation)">Rechazar</button>
       </td>
     </tr>
   </table>
 
   <h2>Historial</h2>
 
-  <p class="vacio" *ngIf="resueltas.length === 0">
+  <p class="vacio" *ngIf="resolved.length === 0">
     Aún no hay reservas resueltas.
   </p>
 
-  <table *ngIf="resueltas.length > 0">
+  <table *ngIf="resolved.length > 0">
     <tr>
       <th>Espacio</th>
       <th>Fecha</th>
@@ -55,16 +55,16 @@
       <th>Estado</th>
       <th>Nota</th>
     </tr>
-    <tr *ngFor="let reserva of resueltas">
-      <td>{{ reserva.nombreEspacio }}</td>
-      <td>{{ reserva.fecha }}</td>
-      <td>{{ reserva.horaInicio }} – {{ reserva.horaFin }}</td>
+    <tr *ngFor="let reservation of resolved">
+      <td>{{ reservation.spaceName }}</td>
+      <td>{{ reservation.date }}</td>
+      <td>{{ reservation.startTime }} – {{ reservation.endTime }}</td>
       <td>
-        <span class="estado" [ngClass]="configEstado[reserva.estado].clase">
-          {{ configEstado[reserva.estado].etiqueta }}
+        <span class="estado" [ngClass]="statusConfig[reservation.status].cssClass">
+          {{ statusConfig[reservation.status].label }}
         </span>
       </td>
-      <td>{{ reserva.notaAdmin || '—' }}</td>
+      <td>{{ reservation.adminNote || '—' }}</td>
     </tr>
   </table>
 

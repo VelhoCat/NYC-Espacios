@@ -1,0 +1,59 @@
+<main class="pagina-detalle">
+  <p *ngIf="loading">Cargando reserva...</p>
+
+  <section class="no-encontrada" *ngIf="!loading && !reservation">
+    <h1>Reserva no encontrada</h1>
+    <p>La reserva no existe o no pertenece al usuario actual.</p>
+    <a routerLink="/reservas" class="boton">Volver a Mis reservas</a>
+  </section>
+
+  <ng-container *ngIf="reservation">
+    <a routerLink="/reservas" class="volver">← Volver a Mis reservas</a>
+
+    <article class="detalle">
+      <header>
+        <div>
+          <small>Reserva {{ reservation.id }}</small>
+          <h1>{{ reservation.spaceName }}</h1>
+        </div>
+        <span class="estado" [ngClass]="statusConfig[reservation.status].cssClass">
+          {{ statusConfig[reservation.status].label }}
+        </span>
+      </header>
+
+      <dl>
+        <div><dt>Fecha</dt><dd>{{ reservation.date }}</dd></div>
+        <div><dt>Horario</dt><dd>{{ reservation.startTime }}–{{ reservation.endTime }}</dd></div>
+        <div><dt>Asistentes</dt><dd>{{ reservation.attendees }}</dd></div>
+        <div>
+          <dt>Tarifa por hora</dt>
+          <dd>{{ reservation.hourlyRate === undefined ? 'No informada' : (reservation.hourlyRate | currency:'USD':'symbol':'1.0-0') }}</dd>
+        </div>
+        <div>
+          <dt>Costo total</dt>
+          <dd>{{ reservation.totalCost === undefined ? 'No informado' : (reservation.totalCost | currency:'USD':'symbol':'1.0-0') }}</dd>
+        </div>
+        <div><dt>Creada</dt><dd>{{ reservation.createdAt | date:'medium' }}</dd></div>
+      </dl>
+
+      <section class="proposito" *ngIf="reservation.purpose">
+        <h2>Propósito</h2>
+        <p>{{ reservation.purpose }}</p>
+      </section>
+      <section class="proposito" *ngIf="reservation.report">
+        <h2>Reporte municipal</h2>
+        <p>{{ reservation.report }}</p>
+        <small *ngIf="reservation.reportedAt">Publicado {{ reservation.reportedAt | date:'medium' }}</small>
+      </section>
+
+      <p class="aviso" *ngIf="blockReason as reason">{{ reason }}</p>
+
+      <div class="acciones">
+        <a routerLink="/reservas" class="boton boton--secundario">Volver</a>
+        <a *ngIf="canModify" [routerLink]="['/reservas', reservation.id, 'editar']" class="boton">
+          Modificar reserva
+        </a>
+      </div>
+    </article>
+  </ng-container>
+</main>

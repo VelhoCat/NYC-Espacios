@@ -1,0 +1,80 @@
+<div class="horario">
+
+  <div class="horario__cabecera">
+    <span class="horario__titulo">Horarios de lunes a viernes</span>
+    <div class="horario__nav">
+      <button type="button" (click)="changeWeek(-1)"
+              [disabled]="weekOffset === 0"
+              aria-label="Semana anterior">‹</button>
+      <span class="horario__semana">{{ weekLabel }}</span>
+      <button type="button" (click)="changeWeek(1)"
+              aria-label="Semana siguiente">›</button>
+    </div>
+  </div>
+
+  <p class="horario__ayuda" *ngIf="selectable">
+    Elige de <b>1 a 4 bloques consecutivos</b> del mismo día (sin dejar saltos)
+    y luego confirma tu selección.
+  </p>
+
+  <div class="horario__tabla">
+
+    <div class="horario__fila horario__fila--encabezado">
+      <span class="horario__hora"></span>
+      <span class="horario__dia" *ngFor="let c of headers">{{ c.label }}</span>
+    </div>
+
+    <div class="horario__fila" *ngFor="let row of rows">
+      <span class="horario__hora">{{ row.hour }}</span>
+
+      <ng-container *ngFor="let cell of row.cells">
+
+        <!-- Modo seleccionable: cada bloque libre es un botón -->
+        <button *ngIf="selectable" type="button" class="celda"
+                [class.celda--ocupada]="cell.busy"
+                [class.celda--deshabilitada]="!cell.busy && cell.disabled"
+                [class.celda--activa]="isSelected(cell)"
+                [disabled]="cell.busy || cell.disabled"
+                (click)="pick(cell)">
+          {{ cell.busy ? '✕' : (cell.disabled ? '—' : (isSelected(cell) ? '✓' : 'Libre')) }}
+        </button>
+
+        <!-- Modo lectura (administración) -->
+        <span *ngIf="!selectable" class="celda celda--lectura"
+              [class.celda--ocupada]="cell.busy"
+              [class.celda--deshabilitada]="!cell.busy && cell.disabled">
+          {{ cell.busy ? '✕' : (cell.disabled ? '—' : 'Libre') }}
+        </span>
+
+      </ng-container>
+    </div>
+
+  </div>
+
+  <div class="horario__leyenda">
+    <span><i class="muestra muestra--libre"></i> Libre</span>
+    <span><i class="muestra muestra--ocupada"></i> Reservado</span>
+    <span><i class="muestra muestra--deshabilitada"></i> No disponible</span>
+    <span *ngIf="selectable"><i class="muestra muestra--activa"></i> Tu selección</span>
+  </div>
+
+  <!-- Barra de confirmación de la selección -->
+  <div class="horario__seleccion" *ngIf="selectable">
+
+    <p class="horario__aviso" *ngIf="notice">{{ notice }}</p>
+
+    <div class="horario__confirmar" *ngIf="selectedHours.length > 0">
+      <span class="horario__resumen">
+        <b>{{ selectedDateLabel }}</b> · {{ selectionSummary }}
+      </span>
+      <button type="button" class="horario__quitar" (click)="clearSelection()">
+        Quitar selección
+      </button>
+      <button type="button" class="horario__continuar" (click)="confirmSelection()">
+        Continuar →
+      </button>
+    </div>
+
+  </div>
+
+</div>
