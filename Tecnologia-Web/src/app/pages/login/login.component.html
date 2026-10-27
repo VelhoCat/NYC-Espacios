@@ -7,57 +7,57 @@
         <line x1="15" y1="12" x2="3" y2="12"></line>
       </svg>
     </div>
-    <h1>{{ registrando ? 'Crear cuenta ciudadana' : 'Iniciar sesión' }}</h1>
-    <p>{{ registrando ? 'Regístrate para reservar espacios públicos' : 'Accede con tu cuenta municipal' }}</p>
+    <h1>{{ registering ? 'Crear cuenta ciudadana' : 'Iniciar sesión' }}</h1>
+    <p>{{ registering ? 'Regístrate para reservar espacios públicos' : 'Accede con tu cuenta municipal' }}</p>
   </div>
 
   <div class="card">
-    <form *ngIf="!registrando" (ngSubmit)="IniciarSecion()">
+    <form *ngIf="!registering" (ngSubmit)="logIn()">
       <div class="form-group">
         <label for="correo">Correo electrónico</label>
-        <input type="email" name="correo" id="correo" [(ngModel)]="correo"
+        <input type="email" name="correo" id="correo" [(ngModel)]="email"
                autocomplete="email" placeholder="tucorreo@ejemplo.com" required />
       </div>
       <div class="form-group">
         <label for="contrasena">Contraseña</label>
-        <input type="password" name="contrasena" id="contrasena" [(ngModel)]="contrasena"
+        <input type="password" name="contrasena" id="contrasena" [(ngModel)]="password"
                autocomplete="current-password" required />
       </div>
       <button type="submit" class="btn-submit">Ingresar</button>
     </form>
 
-    <form *ngIf="registrando" (ngSubmit)="registrar()">
+    <form *ngIf="registering" (ngSubmit)="register()">
       <div class="form-group">
         <label for="nombre">Nombre completo</label>
-        <input type="text" name="nombre" id="nombre" [(ngModel)]="nombre"
+        <input type="text" name="nombre" id="nombre" [(ngModel)]="name"
                autocomplete="name" required />
       </div>
       <div class="form-group">
         <label for="correo-registro">Correo electrónico</label>
-        <input type="email" name="correoRegistro" id="correo-registro" [(ngModel)]="correo"
+        <input type="email" name="correoRegistro" id="correo-registro" [(ngModel)]="email"
                autocomplete="email" required />
       </div>
       <div class="form-group">
         <label for="clave-registro">Contraseña</label>
-        <input type="password" name="claveRegistro" id="clave-registro" [(ngModel)]="contrasena"
+        <input type="password" name="claveRegistro" id="clave-registro" [(ngModel)]="password"
                autocomplete="new-password" minlength="8" required />
       </div>
       <div class="form-group">
         <label for="confirmar-clave">Confirmar contraseña</label>
-        <input type="password" name="confirmarClave" id="confirmar-clave" [(ngModel)]="confirmarContrasena"
+        <input type="password" name="confirmarClave" id="confirmar-clave" [(ngModel)]="confirmPassword"
                autocomplete="new-password" required />
       </div>
       <p class="registro-nota">Solo se crean cuentas ciudadanas. En esta versión, la cuenta se guarda en este navegador.</p>
       <button type="submit" class="btn-submit">Crear cuenta</button>
     </form>
 
-    <p *ngIf="mensajeError" class="mensaje mensaje--error" role="alert">{{ mensajeError }}</p>
-    <p *ngIf="mensajeExito" class="mensaje mensaje--exito" role="status">{{ mensajeExito }}</p>
+    <p *ngIf="errorMessage" class="mensaje mensaje--error" role="alert">{{ errorMessage }}</p>
+    <p *ngIf="successMessage" class="mensaje mensaje--exito" role="status">{{ successMessage }}</p>
 
     <div class="footer-link">
-      {{ registrando ? '¿Ya tienes cuenta?' : '¿No tienes cuenta?' }}
-      <button type="button" (click)="alternarRegistro()">
-        {{ registrando ? 'Iniciar sesión' : 'Crear una' }}
+      {{ registering ? '¿Ya tienes cuenta?' : '¿No tienes cuenta?' }}
+      <button type="button" (click)="toggleRegistration()">
+        {{ registering ? 'Iniciar sesión' : 'Crear una' }}
       </button>
     </div>
   </div>

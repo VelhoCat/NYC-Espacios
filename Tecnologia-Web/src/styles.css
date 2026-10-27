@@ -38,6 +38,26 @@ a {
   color: var(--navy);
 }
 
+.subnav-ciudadano {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--borde);
+}
+.subnav-ciudadano a {
+  margin-bottom: -2px;
+  padding: 10px 16px;
+  border-bottom: 3px solid transparent;
+  color: #5c6a79;
+  font-weight: 600;
+  text-decoration: none;
+}
+.subnav-ciudadano a:hover { color: var(--navy); }
+.subnav-ciudadano a.subnav-ciudadano__activo {
+  border-bottom-color: var(--cian);
+  color: var(--navy);
+}
+
 button {
   font-family: inherit;
   cursor: pointer;

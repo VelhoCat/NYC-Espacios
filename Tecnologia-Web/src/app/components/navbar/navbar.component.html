@@ -1,43 +1,34 @@
-<nav class="navbar" *ngIf="auth.estaLogueado() && !esInicio">
-  <span class="marca">NYC · Espacios Públicos</span>
+<nav class="navbar" *ngIf="auth.isLoggedIn() && !isHome">
+  <span class="marca">NYC · Portal Municipal</span>
 
   <div class="enlaces">
     <a routerLink="/inicio" routerLinkActive="activo">Inicio</a>
-    <a *ngIf="!auth.esAdmin()" routerLink="/espacios" routerLinkActive="activo">Espacios Públicos</a>
-    <a *ngIf="auth.esAdmin()" routerLink="/admin" routerLinkActive="activo">Administración</a>
-    <a *ngIf="auth.esAdmin()" routerLink="/admin/crear-espacio" routerLinkActive="activo">Espacios</a>
-    <a *ngIf="auth.esAdmin()" routerLink="/admin/reportes" routerLinkActive="activo">Reportes</a>
+    <a *ngIf="auth.isAdmin()" routerLink="/admin" routerLinkActive="activo">Administración</a>
   </div>
 
   <div class="sesion">
-    <span class="usuario">{{ auth.getUsuarioActual()?.nombre }}</span>
+    <span class="usuario">{{ auth.getCurrentUser()?.name }}</span>
     <a routerLink="/perfil" class="modificar-perfil">Modificar perfil</a>
-    <button (click)="cerrarSesion()">Cerrar sesión</button>
+    <button (click)="signOut()">Cerrar sesión</button>
   </div>
 </nav>
 
-<nav class="navbar navbar--inicio" *ngIf="auth.estaLogueado() && esInicio">
+<nav class="navbar navbar--inicio" *ngIf="auth.isLoggedIn() && isHome">
   <a class="marca marca--inicio" routerLink="/inicio">NYC · Portal Municipal</a>
 
   <div class="enlaces enlaces--inicio">
     <a routerLink="/inicio" routerLinkActive="activo">Inicio</a>
-    <a *ngIf="!auth.esAdmin()" routerLink="/espacios" routerLinkActive="activo">Espacios Públicos</a>
-    <span *ngIf="auth.esAdmin()" class="pronto">Espacios Públicos</span>
-    <span class="pronto">Permisos y patentes</span>
-    <span class="pronto">Pagos municipales</span>
-    <span class="pronto">Reclamos</span>
-    <span class="pronto">Biblioteca y cultura</span>
-    <a *ngIf="auth.esAdmin()" routerLink="/admin" routerLinkActive="activo">Administración</a>
+    <a *ngIf="auth.isAdmin()" routerLink="/admin" routerLinkActive="activo">Administración</a>
   </div>
 
   <details class="menu-perfil">
     <summary aria-label="Menú de usuario">
-      <span class="perfil__icono" aria-hidden="true">{{ auth.getUsuarioActual()?.nombre?.charAt(0) }}</span>
+      <span class="perfil__icono" aria-hidden="true">{{ auth.getCurrentUser()?.name?.charAt(0) }}</span>
     </summary>
     <div class="menu-perfil__contenido">
-      <strong>{{ auth.getUsuarioActual()?.nombre }}</strong>
+      <strong>{{ auth.getCurrentUser()?.name }}</strong>
       <a routerLink="/perfil">Modificar perfil</a>
-      <button type="button" (click)="cerrarSesion()">Cerrar sesión</button>
+      <button type="button" (click)="signOut()">Cerrar sesión</button>
     </div>
   </details>
 </nav>

@@ -1,0 +1,33 @@
+<main class="perfil-pagina" *ngIf="user">
+  <h1>Mi perfil</h1>
+  <p class="introduccion">
+    Tus datos personales y la información de tu cuenta.
+  </p>
+
+  <p *ngIf="message" class="aviso aviso--ok" role="status">{{ message }}</p>
+  <p *ngIf="error" class="aviso aviso--error" role="alert">{{ error }}</p>
+
+  <div class="perfil-contenido">
+    <section class="tarjeta-perfil" aria-label="Datos personales">
+      <div class="usuario-cabecera">
+        <span class="usuario-avatar" aria-hidden="true">{{ nameInitials }}</span>
+        <div class="usuario-identidad">
+          <h2>{{ user.name }}</h2>
+          <p>{{ user.email }} · {{ user.role }}</p>
+        </div>
+      </div>
+
+      <form (ngSubmit)="saveProfile()">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" name="nombre" [(ngModel)]="name" maxlength="100" required>
+
+        <label for="nuevaClave">Nueva contraseña (opcional)</label>
+        <input id="nuevaClave" name="nuevaClave" type="password" [(ngModel)]="newPassword"
+               autocomplete="new-password" placeholder="Déjala vacía para mantener la actual">
+
+        <button type="submit" class="boton">Guardar cambios</button>
+      </form>
+    </section>
+
+  </div>
+</main>

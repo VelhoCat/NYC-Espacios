@@ -1,0 +1,81 @@
+<div class="contenedor seccion">
+
+  <nav class="subnav" aria-label="Secciones de administración">
+    <a routerLink="/admin">Solicitudes</a>
+    <a routerLink="/admin/espacios" class="subnav__activo">Espacios</a>
+    <a routerLink="/admin/reportes">Reportes</a>
+  </nav>
+
+  <h1>Gestionar espacios</h1>
+  <p class="texto-suave cabecera-pagina">
+    Revisa horarios, edita los datos, habilita o deshabilita espacios y elimina los que ya no se usarán.
+  </p>
+
+  <div class="alerta alerta--ok" *ngIf="success">{{ success }}</div>
+
+  <div class="fila barra">
+    <input class="campo buscador" type="search" name="filtro" [(ngModel)]="filter"
+           placeholder="Buscar por nombre, distrito o tipo..."
+           aria-label="Buscar espacios" />
+    <span class="texto-suave cuenta">{{ filteredSpaces.length }} de {{ spaces.length }} espacios</span>
+    <a class="boton" routerLink="/admin/crear-espacio">+ Crear espacio</a>
+  </div>
+
+  <div class="lista">
+    <article class="tarjeta tarjeta__cuerpo" *ngFor="let e of filteredSpaces"
+             [class.espacio-inhabilitado]="e.enabled === false">
+
+      <div class="fila fila--separada fila--envuelve">
+        <div class="crece">
+          <h3>{{ e.name }}</h3>
+          <p class="texto-chico texto-suave">
+            {{ typeLabel(e) }} · {{ e.district }} · Cap. {{ e.capacity }} ·
+            {{ daysSummary(e) }}, inicios reservables {{ e.openingTime }}–{{ e.closingTime }}
+          </p>
+        </div>
+        <span class="insignia insignia--gris">
+          {{ e.hourlyRate > 0 ? ('$' + e.hourlyRate + '/h') : 'Gratuito' }}
+        </span>
+        <div class="acciones" *ngIf="deletingId !== e.id">
+          <span class="estado-espacio" [class.estado-espacio--inactivo]="e.enabled === false">
+            {{ e.enabled === false ? 'Deshabilitado' : 'Publicado' }}
+          </span>
+          <button type="button" class="boton boton--contorno boton--chico"
+                  [disabled]="updatingStatusId === e.id"
+                  (click)="setEnabled(e)">
+            {{ e.enabled === false ? 'Habilitar' : 'Deshabilitar' }}
+          </button>
+          <button type="button" class="boton boton--contorno boton--chico"
+                  (click)="toggleSchedule(e.id)">
+            {{ scheduleId === e.id ? 'Ocultar horarios' : 'Horarios' }}
+          </button>
+          <a class="boton boton--contorno boton--chico"
+             [routerLink]="['/admin/crear-espacio', e.id]">Editar</a>
+          <button type="button" class="boton boton--peligro boton--chico"
+                  (click)="requestDelete(e.id)">Eliminar</button>
+        </div>
+      </div>
+
+      <!-- Misma grilla de horarios que ve el ciudadano, en modo lectura -->
+      <div class="horarios-admin" *ngIf="scheduleId === e.id && scheduleSpace">
+        <app-weekly-schedule [space]="scheduleSpace!" [selectable]="false">
+        </app-weekly-schedule>
+      </div>
+
+      <div class="confirmar" *ngIf="deletingId === e.id">
+        <span>¿Eliminar "{{ e.name }}" del catálogo? Esta acción no se puede deshacer.</span>
+        <button type="button" class="boton boton--peligro boton--chico"
+                (click)="confirmDelete()">Sí, eliminar</button>
+        <button type="button" class="boton boton--contorno boton--chico"
+                (click)="cancelDelete()">Cancelar</button>
+      </div>
+
+    </article>
+  </div>
+
+  <p class="texto-suave" *ngIf="filteredSpaces.length === 0">
+    No hay espacios que coincidan con la búsqueda.
+    <a routerLink="/admin/crear-espacio">Crear un espacio nuevo</a>.
+  </p>
+
+</div>

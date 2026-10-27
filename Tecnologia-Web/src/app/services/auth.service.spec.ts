@@ -1,48 +1,48 @@
-import { AlmacenamientoService } from './almacenamiento.service';
+import { StorageService } from './storage.service';
 import { AuthService } from './auth.service';
 
 describe('AuthService - registro ciudadano', () => {
   beforeEach(() => {
-    localStorage.removeItem('usuariosCiudadanos');
-    localStorage.removeItem('usuarioActual');
-    localStorage.removeItem('nombresUsuarios');
+    localStorage.removeItem('registeredCitizens');
+    localStorage.removeItem('currentUser');
+    localStorage.removeItem('userNames');
   });
 
   afterEach(() => {
-    localStorage.removeItem('usuariosCiudadanos');
-    localStorage.removeItem('usuarioActual');
-    localStorage.removeItem('nombresUsuarios');
+    localStorage.removeItem('registeredCitizens');
+    localStorage.removeItem('currentUser');
+    localStorage.removeItem('userNames');
   });
 
   it('registra solo ciudadanos y permite ingresar tras recargar el servicio', () => {
-    const auth = new AuthService(new AlmacenamientoService());
-    const creado = auth.registrarCiudadano(' María Vecina ', ' MARIA@EJEMPLO.COM ', 'clave-segura');
+    const auth = new AuthService(new StorageService());
+    const created = auth.registerCitizen(' María Vecina ', ' MARIA@EJEMPLO.COM ', 'clave-segura');
 
-    expect(creado.rol).toBe('Ciudadano');
-    expect(creado.correo).toBe('maria@ejemplo.com');
-    const nuevoServicio = new AuthService(new AlmacenamientoService());
-    expect(nuevoServicio.login('maria@ejemplo.com', 'clave-segura')?.id).toBe(creado.id);
-    expect(nuevoServicio.esAdmin()).toBeFalse();
+    expect(created.role).toBe('Ciudadano');
+    expect(created.email).toBe('maria@ejemplo.com');
+    const newService = new AuthService(new StorageService());
+    expect(newService.login('maria@ejemplo.com', 'clave-segura')?.id).toBe(created.id);
+    expect(newService.isAdmin()).toBeFalse();
   });
 
   it('rechaza correos repetidos, incluso si pertenecen a la cuenta administradora', () => {
-    const auth = new AuthService(new AlmacenamientoService());
-    auth.registrarCiudadano('María', 'maria@ejemplo.com', 'clave-segura');
+    const auth = new AuthService(new StorageService());
+    auth.registerCitizen('María', 'maria@ejemplo.com', 'clave-segura');
 
-    expect(() => auth.registrarCiudadano('Otra', 'MARIA@EJEMPLO.COM', 'otra-clave'))
+    expect(() => auth.registerCitizen('Otra', 'MARIA@EJEMPLO.COM', 'otra-clave'))
       .toThrowError('Ya existe una cuenta con ese correo.');
-    expect(() => auth.registrarCiudadano('Otra', 'ADMIN@NYC.GOV', 'otra-clave'))
+    expect(() => auth.registerCitizen('Otra', 'ADMIN@NYC.GOV', 'otra-clave'))
       .toThrowError('Ya existe una cuenta con ese correo.');
   });
 
   it('conserva los cambios de perfil de una cuenta registrada', () => {
-    const auth = new AuthService(new AlmacenamientoService());
-    auth.registrarCiudadano('María', 'maria@ejemplo.com', 'clave-segura');
+    const auth = new AuthService(new StorageService());
+    auth.registerCitizen('María', 'maria@ejemplo.com', 'clave-segura');
     auth.login('maria@ejemplo.com', 'clave-segura');
-    auth.actualizarPerfil('María Actualizada', 'nueva-clave');
+    auth.updateProfile('María Actualizada', 'nueva-clave');
 
-    const nuevoServicio = new AuthService(new AlmacenamientoService());
-    expect(nuevoServicio.login('maria@ejemplo.com', 'nueva-clave')?.nombre)
+    const newService = new AuthService(new StorageService());
+    expect(newService.login('maria@ejemplo.com', 'nueva-clave')?.name)
       .toBe('María Actualizada');
   });
 });

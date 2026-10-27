@@ -1,145 +1,145 @@
 import { Injectable } from '@angular/core';
-import { Usuario } from '../models/usuario';
-import { AlmacenamientoService } from './almacenamiento.service';
+import { User } from '../models/user';
+import { StorageService } from './storage.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly LLAVE = 'usuarioActual';
-  private readonly LLAVE_NOMBRES = 'nombresUsuarios';
-  private readonly LLAVE_REGISTRADOS = 'usuariosCiudadanos';
+  private readonly CURRENT_USER_KEY = 'currentUser';
+  private readonly NAMES_KEY = 'userNames';
+  private readonly REGISTERED_KEY = 'registeredCitizens';
 
   /** Usuarios simulados: en esta etapa del curso no hay backend. */
-  private usuarios: Usuario[] = [
-    { id: 'u1', nombre: 'Juan Vecino', correo: 'ciudadano@nyc.gov', clave: '1234', rol: 'Ciudadano' },
-    { id: 'a1', nombre: 'Ana Municipal', correo: 'admin@nyc.gov', clave: 'admin1234', rol: 'Administrador' }
+  private users: User[] = [
+    { id: 'u1', name: 'Juan Vecino', email: 'ciudadano@nyc.gov', password: '1234', role: 'Ciudadano' },
+    { id: 'a1', name: 'Ana Municipal', email: 'admin@nyc.gov', password: 'admin1234', role: 'Administrador' }
   ];
 
-  constructor(private almacenamiento: AlmacenamientoService) {}
+  constructor(private storage: StorageService) {}
 
-  registrarCiudadano(nombre: string, correo: string, clave: string): Usuario {
-    const nombreLimpio = nombre.trim();
-    const correoLimpio = correo.trim().toLowerCase();
-    if (!nombreLimpio || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correoLimpio)) {
+  registerCitizen(name: string, email: string, password: string): User {
+    const cleanName = name.trim();
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       throw new Error('Ingresa un nombre y un correo válido.');
     }
-    if (clave.length < 8) {
+    if (password.length < 8) {
       throw new Error('La contraseña debe tener al menos 8 caracteres.');
     }
 
-    const registrados = this.leerRegistrados();
-    if ([...this.usuarios, ...registrados].some(u => u.correo.toLowerCase() === correoLimpio)) {
+    const registered = this.readRegistered();
+    if ([...this.users, ...registered].some(u => u.email.toLowerCase() === cleanEmail)) {
       throw new Error('Ya existe una cuenta con ese correo.');
     }
 
-    const usuario: Usuario = {
-      id: this.almacenamiento.nuevoId('u'),
-      nombre: nombreLimpio,
-      correo: correoLimpio,
-      clave,
-      rol: 'Ciudadano'
+    const user: User = {
+      id: this.storage.newId('u'),
+      name: cleanName,
+      email: cleanEmail,
+      password,
+      role: 'Ciudadano'
     };
-    localStorage.setItem(this.LLAVE_REGISTRADOS, JSON.stringify([...registrados, usuario]));
-    return usuario;
+    localStorage.setItem(this.REGISTERED_KEY, JSON.stringify([...registered, user]));
+    return user;
   }
 
-  login(correo: string, clave: string): Usuario | null {
-    const correoLimpio = correo.trim().toLowerCase();
-    const encontrado = [...this.usuarios, ...this.leerRegistrados()]
-      .find(u => u.correo.toLowerCase() === correoLimpio && u.clave === clave);
-    if (!encontrado) {
+  login(email: string, password: string): User | null {
+    const cleanEmail = email.trim().toLowerCase();
+    const found = [...this.users, ...this.readRegistered()]
+      .find(u => u.email.toLowerCase() === cleanEmail && u.password === password);
+    if (!found) {
       return null;
     }
-    const nombreGuardado = this.leerNombres()[encontrado.id];
-    const usuario = nombreGuardado
-      ? { ...encontrado, nombre: nombreGuardado }
-      : encontrado;
-    localStorage.setItem(this.LLAVE, JSON.stringify(usuario));
-    return usuario;
+    const savedName = this.readNames()[found.id];
+    const user = savedName
+      ? { ...found, name: savedName }
+      : found;
+    localStorage.setItem(this.CURRENT_USER_KEY, JSON.stringify(user));
+    return user;
   }
 
   logout(): void {
-    localStorage.removeItem(this.LLAVE);
+    localStorage.removeItem(this.CURRENT_USER_KEY);
   }
 
-  getUsuarioActual(): Usuario | null {
-    const texto = localStorage.getItem(this.LLAVE);
-    return texto === null ? null : JSON.parse(texto);
+  getCurrentUser(): User | null {
+    const text = localStorage.getItem(this.CURRENT_USER_KEY);
+    return text === null ? null : JSON.parse(text);
   }
 
-  estaLogueado(): boolean {
-    return this.getUsuarioActual() !== null;
+  isLoggedIn(): boolean {
+    return this.getCurrentUser() !== null;
   }
 
-  esAdmin(): boolean {
-    return this.getUsuarioActual()?.rol === 'Administrador';
+  isAdmin(): boolean {
+    return this.getCurrentUser()?.role === 'Administrador';
   }
 
-  actualizarPerfil(nombre: string, nuevaClave?: string): Usuario | null {
-    const actual = this.getUsuarioActual();
-    if (actual === null || !nombre.trim()) {
+  updateProfile(name: string, newPassword?: string): User | null {
+    const current = this.getCurrentUser();
+    if (current === null || !name.trim()) {
       return null;
     }
 
-    const actualizado: Usuario = {
-      ...actual,
-      nombre: nombre.trim(),
-      clave: nuevaClave?.trim() ? nuevaClave.trim() : actual.clave
+    const updated: User = {
+      ...current,
+      name: name.trim(),
+      password: newPassword?.trim() ? newPassword.trim() : current.password
     };
-    const registrados = this.leerRegistrados();
-    if (registrados.some(u => u.id === actualizado.id)) {
-      localStorage.setItem(this.LLAVE_REGISTRADOS, JSON.stringify(
-        registrados.map(u => u.id === actualizado.id ? { ...actualizado, rol: 'Ciudadano' } : u)
+    const registered = this.readRegistered();
+    if (registered.some(u => u.id === updated.id)) {
+      localStorage.setItem(this.REGISTERED_KEY, JSON.stringify(
+        registered.map(u => u.id === updated.id ? { ...updated, role: 'Ciudadano' } : u)
       ));
     } else {
-      this.usuarios = this.usuarios.map(u => u.id === actualizado.id ? actualizado : u);
+      this.users = this.users.map(u => u.id === updated.id ? updated : u);
     }
 
-    const nombres = this.leerNombres();
-    nombres[actualizado.id] = actualizado.nombre;
-    localStorage.setItem(this.LLAVE_NOMBRES, JSON.stringify(nombres));
-    localStorage.setItem(this.LLAVE, JSON.stringify(actualizado));
-    return actualizado;
+    const names = this.readNames();
+    names[updated.id] = updated.name;
+    localStorage.setItem(this.NAMES_KEY, JSON.stringify(names));
+    localStorage.setItem(this.CURRENT_USER_KEY, JSON.stringify(updated));
+    return updated;
   }
 
-  private leerRegistrados(): Usuario[] {
-    const texto = localStorage.getItem(this.LLAVE_REGISTRADOS);
-    if (texto === null) {
+  private readRegistered(): User[] {
+    const text = localStorage.getItem(this.REGISTERED_KEY);
+    if (text === null) {
       return [];
     }
-    let datos: unknown;
+    let data: unknown;
     try {
-      datos = JSON.parse(texto);
+      data = JSON.parse(text);
     } catch {
       throw new Error('No se pudieron leer las cuentas guardadas.');
     }
-    if (!Array.isArray(datos) || !datos.every((item: unknown) => {
+    if (!Array.isArray(data) || !data.every((item: unknown) => {
       if (!item || typeof item !== 'object') {
         return false;
       }
-      const usuario = item as Partial<Usuario>;
-      return typeof usuario.id === 'string' && typeof usuario.nombre === 'string' &&
-        typeof usuario.correo === 'string' && typeof usuario.clave === 'string' &&
-        usuario.rol === 'Ciudadano';
+      const user = item as Partial<User>;
+      return typeof user.id === 'string' && typeof user.name === 'string' &&
+        typeof user.email === 'string' && typeof user.password === 'string' &&
+        user.role === 'Ciudadano';
     })) {
       throw new Error('Las cuentas guardadas no tienen un formato válido.');
     }
-    return datos as Usuario[];
+    return data as User[];
   }
 
-  private leerNombres(): Record<string, string> {
-    const texto = localStorage.getItem(this.LLAVE_NOMBRES);
-    if (texto === null) {
+  private readNames(): Record<string, string> {
+    const text = localStorage.getItem(this.NAMES_KEY);
+    if (text === null) {
       return {};
     }
 
-    const nombres: unknown = JSON.parse(texto);
-    if (nombres === null || typeof nombres !== 'object' || Array.isArray(nombres)) {
+    const names: unknown = JSON.parse(text);
+    if (names === null || typeof names !== 'object' || Array.isArray(names)) {
       throw new Error('No se pudieron leer los nombres de perfil guardados.');
     }
-    if (!Object.entries(nombres).every(([id, nombre]) => id.length > 0 && typeof nombre === 'string')) {
+    if (!Object.entries(names).every(([id, name]) => id.length > 0 && typeof name === 'string')) {
       throw new Error('Los nombres de perfil guardados no tienen un formato válido.');
     }
 
-    return nombres as Record<string, string>;
+    return names as Record<string, string>;
   }
 }
