@@ -16,8 +16,8 @@
           <small>Reserva {{ reservation.id }}</small>
           <h1>{{ reservation.spaceName }}</h1>
         </div>
-        <span class="estado" [ngClass]="statusConfig[reservation.status].cssClass">
-          {{ statusConfig[reservation.status].label }}
+        <span class="estado" [ngClass]="statusConfig[displayStatus(reservation)].cssClass">
+          {{ statusConfig[displayStatus(reservation)].label }}
         </span>
       </header>
 

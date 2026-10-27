@@ -105,5 +105,6 @@ button {
 
 .estado--pendiente { background: #fdf3d9; color: #936f38; }
 .estado--confirmada { background: #e7f4e4; color: #2e8540; }
+.estado--en-uso { background: #d7ecff; color: #124a73; }
 .estado--cancelada { background: #eceef1; color: #5c6a79; }
 .estado--rechazada { background: #fbe1e0; color: #D83933; }

@@ -56,13 +56,10 @@
   </section>
 
   <div class="contenido">
-    <section class="atajos" aria-labelledby="titulo-atajos">
-      <h2 id="titulo-atajos">¿Cómo hago para…?</h2>
-      <nav class="atajos__enlaces" aria-label="Accesos rápidos">
-        <a routerLink="/inicio" fragment="espacios-publicos">Reservar una cancha deportiva</a>
-        <a routerLink="/reservas">Revisar el estado de mis reservas</a>
-      </nav>
-    </section>
+    <nav class="subnav-ciudadano" *ngIf="!isAdmin" aria-label="Secciones de Inicio">
+      <a routerLink="/inicio" fragment="espacios-publicos" class="subnav-ciudadano__activo" aria-current="page">Espacios públicos</a>
+      <a routerLink="/reservas">Mis reservas</a>
+    </nav>
 
     <aside class="aviso" aria-label="Aviso">
       <strong>Aviso</strong>

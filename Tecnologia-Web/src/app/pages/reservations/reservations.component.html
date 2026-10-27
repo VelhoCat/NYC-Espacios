@@ -1,8 +1,11 @@
 <main class="pagina-reservas">
-  <a routerLink="/inicio" class="volver">← Volver al inicio</a>
+  <nav class="subnav-ciudadano" aria-label="Secciones de Inicio">
+    <a routerLink="/inicio" fragment="espacios-publicos">Espacios públicos</a>
+    <a routerLink="/reservas" class="subnav-ciudadano__activo" aria-current="page">Mis reservas</a>
+  </nav>
   <h1>Mis reservas</h1>
   <p class="introduccion">
-    Consulta el detalle, modifica el horario o cancela tus reservas.
+    Consulta tus reservas. Puedes modificar solicitudes pendientes y cancelar hasta dos horas antes del inicio.
   </p>
   <p><a routerLink="/inicio" fragment="espacios-publicos" class="boton">Nueva reserva</a></p>
 
@@ -18,6 +21,13 @@
     <h2>No tienes reservas</h2>
     <p>Selecciona un espacio para crear tu primera reserva.</p>
     <a routerLink="/inicio" fragment="espacios-publicos" class="boton">Ver espacios</a>
+  </section>
+
+  <section class="filtro-reservas" *ngIf="!loading && reservations.length > 0">
+    <label for="filtro-estado-reservas">Filtrar reservas por estado</label>
+    <select id="filtro-estado-reservas" [(ngModel)]="reservationFilter">
+      <option *ngFor="let filter of reservationFilters" [ngValue]="filter.value">{{ filter.label }}</option>
+    </select>
   </section>
 
   <!-- Resumen: da contexto a la lista (cuánto reservas, qué está pendiente, cuánto has gastado) -->
@@ -38,7 +48,7 @@
       <article class="dato">
         <span class="dato__etiqueta">Horas reservadas</span>
         <strong class="dato__valor">{{ stats.hoursBooked | number:'1.0-1' }} h</strong>
-        <span class="dato__detalle">Pendientes y confirmadas</span>
+        <span class="dato__detalle">En espera, confirmadas y en uso</span>
       </article>
       <article class="dato">
         <span class="dato__etiqueta">Gasto confirmado</span>
@@ -98,13 +108,14 @@
         <p class="reporte-reserva reporte-reserva--ciudadano" *ngIf="reportFor(reservation) as report">
           <b>Reporte enviado:</b> {{ report.subject }} · {{ report.createdAt | date:'short' }}
           <span class="estado-reporte">{{ report.status === 'accepted' ? 'Aceptado' : report.status === 'rejected' ? 'Rechazado' : 'En revisión' }}</span>
+          <span *ngIf="report.resolutionDetail"><br><b>Detalle de administración:</b> {{ report.resolutionDetail }}</span>
         </p>
         <p class="politica" *ngIf="blockReason(reservation) as reason">{{ reason }}</p>
       </div>
       <div class="acciones">
         <a [routerLink]="['/reservas', reservation.id]" class="boton boton--secundario">Ver detalle</a>
         <a *ngIf="canManage(reservation)" [routerLink]="['/reservas', reservation.id, 'editar']" class="boton">Modificar</a>
-        <button *ngIf="canManage(reservation)" type="button"
+        <button *ngIf="canCancel(reservation)" type="button"
                 class="boton boton--peligro" (click)="requestCancellation(reservation)">Cancelar</button>
         <button *ngIf="canReport(reservation) && !reportFor(reservation)" type="button"
                 class="boton boton--secundario" (click)="requestReport(reservation)">Reportar uso</button>
@@ -122,6 +133,10 @@
       </ng-container>
     </div>
   </section>
+
+  <p class="estado-vacio" *ngIf="!loading && reservations.length > 0 && activeReservations.length === 0 && history.length === 0">
+    No hay reservas con el estado seleccionado.
+  </p>
 
   <section class="bloque-historial" *ngIf="!loading && history.length > 0">
     <div class="historial-cabecera">

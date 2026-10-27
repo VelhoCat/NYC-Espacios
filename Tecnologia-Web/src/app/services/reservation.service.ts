@@ -33,6 +33,7 @@ export class ReservationService {
     private policy: ReservationPolicyService,
     @Optional() private spaceService?: SpaceService
   ) {
+    const now = new Date();
     let saved = localStorage.getItem(RESERVATIONS_KEY) === null
       ? this.createDemoData()
       : this.read();
@@ -40,6 +41,7 @@ export class ReservationService {
         localStorage.getItem('demoReservationSeeded') !== '1') {
       saved = [this.createBusyDemoReservation(), ...saved];
     }
+    saved = this.ensureReportDemoReservation(saved, now);
     localStorage.setItem('demoReservationSeeded', '1');
 
     if (localStorage.getItem(DEMO_EVENTS_UPDATED_KEY) !== 'true' &&
@@ -395,7 +397,7 @@ export class ReservationService {
   }
 
   hasEnded(reservation: Reservation, now = new Date()): boolean {
-    const end = new Date(`${reservation.date}T${reservation.endTime}:00`);
+    const end = new Date(`${reservation.endDate ?? reservation.date}T${reservation.endTime}:00`);
     return !Number.isNaN(end.getTime()) && end.getTime() <= now.getTime();
   }
 
@@ -442,7 +444,7 @@ export class ReservationService {
   private isExpired(reservation: Reservation, now = new Date()): boolean {
     // No purgar solicitudes pendientes: el administrador todavía debe resolverlas.
     if (reservation.status === ReservationStatus.Pending) { return false; }
-    const end = new Date(`${reservation.date}T${reservation.endTime}:00`);
+    const end = new Date(`${reservation.endDate ?? reservation.date}T${reservation.endTime}:00`);
     if (Number.isNaN(end.getTime())) { return false; }
     return now.getTime() >= end.getTime() + 3 * 24 * 60 * 60 * 1000;
   }
@@ -525,24 +527,83 @@ export class ReservationService {
   }
 
   private createBusyDemoReservation(): Reservation {
-    const endTime = Math.max(9, Math.min(21, new Date().getHours()));
-    const startTime = endTime - 1;
+    return this.createReportDemoReservation('res-demo-ocupada', new Date());
+  }
+
+  private createReportDemoReservation(id: string, now: Date): Reservation {
+    const start = new Date(now);
+    start.setMinutes(0, 0, 0);
+    const end = new Date(start.getTime() + 60 * 60 * 1000);
     return {
-      id: 'res-demo-ocupada',
+      id,
       spaceId: 1,
-      spaceName: 'Espacio de prueba (primer espacio creado)',
-      date: this.futureDate(0),
-      startTime: String(startTime).padStart(2, '0') + ':00',
-      endTime: String(endTime).padStart(2, '0') + ':00',
+      spaceName: 'Cancha Deportiva Riverside (reserva de prueba para reportes)',
+      date: this.localDate(start),
+      endDate: this.localDate(end),
+      startTime: this.localTime(start),
+      endTime: this.localTime(end),
       status: ReservationStatus.Confirmed,
       attendees: 12,
-      purpose: 'Reserva de demostración para comprobar el horario y el reporte.',
+      purpose: 'Reserva de demostración vigente para probar reportes ciudadanos.',
       userId: DEMO_USER_ID,
-      createdAt: new Date().toISOString(),
+      createdAt: now.toISOString(),
       hourlyRate: 0,
       totalCost: 0,
-      receipt: 'NYC-' + new Date().getFullYear() + '-0001'
+      receipt: `NYC-${now.getFullYear()}-PRUEBA`
     };
+  }
+
+  private ensureReportDemoReservation(reservations: Reservation[], now: Date): Reservation[] {
+    const demoReservations = reservations.filter(reservation =>
+      reservation.id === 'res-demo-ocupada' || reservation.id.startsWith('res-demo-reporte-')
+    );
+    const submittedReportIds = this.readSubmittedReportReservationIds();
+    const usable = demoReservations.find(reservation =>
+      reservation.userId === DEMO_USER_ID &&
+      reservation.status === ReservationStatus.Confirmed &&
+      !submittedReportIds.has(reservation.id) &&
+      this.isWithinReservation(reservation, now)
+    );
+    if (usable) { return reservations; }
+
+    const reusable = demoReservations.find(reservation =>
+      reservation.userId === DEMO_USER_ID && !submittedReportIds.has(reservation.id)
+    );
+    const replacement = this.createReportDemoReservation(
+      reusable?.id ?? `res-demo-reporte-${Date.now()}`,
+      now
+    );
+    return reusable
+      ? reservations.map(reservation => reservation.id === reusable.id ? replacement : reservation)
+      : [replacement, ...reservations];
+  }
+
+  private isWithinReservation(reservation: Reservation, now: Date): boolean {
+    const start = new Date(`${reservation.date}T${reservation.startTime}:00`);
+    const end = new Date(`${reservation.endDate ?? reservation.date}T${reservation.endTime}:00`);
+    return !Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) &&
+      now.getTime() >= start.getTime() && now.getTime() < end.getTime();
+  }
+
+  private readSubmittedReportReservationIds(): Set<string> {
+    try {
+      const reports: unknown = JSON.parse(localStorage.getItem('citizenReports') ?? '[]');
+      if (!Array.isArray(reports)) { return new Set(); }
+      return new Set(reports
+        .filter(report => report && typeof report.reservationId === 'string')
+        .map(report => (report as { reservationId: string }).reservationId));
+    } catch {
+      return new Set();
+    }
+  }
+
+  private localDate(date: Date): string {
+    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+    return local.toISOString().slice(0, 10);
+  }
+
+  private localTime(date: Date): string {
+    return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
   }
 
   private createExtraDemoReservation(): Reservation {

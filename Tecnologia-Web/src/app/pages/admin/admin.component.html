@@ -60,8 +60,8 @@
       <td>{{ reservation.date }}</td>
       <td>{{ reservation.startTime }} – {{ reservation.endTime }}</td>
       <td>
-        <span class="estado" [ngClass]="statusConfig[reservation.status].cssClass">
-          {{ statusConfig[reservation.status].label }}
+        <span class="estado" [ngClass]="statusConfig[displayStatus(reservation)].cssClass">
+          {{ statusConfig[displayStatus(reservation)].label }}
         </span>
       </td>
       <td>{{ reservation.adminNote || '—' }}</td>

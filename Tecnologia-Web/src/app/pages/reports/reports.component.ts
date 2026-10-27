@@ -28,8 +28,13 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
   message = '';
   error = '';
+  now = new Date();
+  reportBeingResolved: CitizenReport | null = null;
+  resolutionStatus: Exclude<CitizenReportStatus, 'pending'> | null = null;
+  resolutionDetail = '';
 
   private subs: Subscription[] = [];
+  private clock?: ReturnType<typeof setInterval>;
 
   constructor(
     private reservationService: ReservationService,
@@ -38,6 +43,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
+    this.clock = setInterval(() => this.now = new Date(), 30_000);
     this.subs.push(
       this.reservationService.list().subscribe(reservations => this.reservations = reservations),
       this.spaceService.list().subscribe(spaces => this.spaces = spaces),
@@ -47,6 +53,17 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subs.forEach(s => s.unsubscribe());
+    if (this.clock) { clearInterval(this.clock); }
+  }
+
+  displayStatus(reservation: Reservation): ReservationStatus {
+    if (reservation.status !== ReservationStatus.Confirmed) { return reservation.status; }
+    const start = new Date(`${reservation.date}T${reservation.startTime}:00`);
+    const end = new Date(`${reservation.endDate ?? reservation.date}T${reservation.endTime}:00`);
+    return !Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) &&
+      this.now.getTime() >= start.getTime() && this.now.getTime() < end.getTime()
+      ? ReservationStatus.InUse
+      : ReservationStatus.Confirmed;
   }
 
   // ---------- Indicadores ----------
@@ -90,12 +107,30 @@ export class ReportsComponent implements OnInit, OnDestroy {
     return 'Pendiente de revisión';
   }
 
-  resolveCitizenReport(report: CitizenReport, status: Exclude<CitizenReportStatus, 'pending'>): void {
+  beginResolution(report: CitizenReport, status: Exclude<CitizenReportStatus, 'pending'>): void {
+    this.message = '';
+    this.error = '';
+    this.reportBeingResolved = report;
+    this.resolutionStatus = status;
+    this.resolutionDetail = '';
+  }
+
+  cancelResolution(): void {
+    this.reportBeingResolved = null;
+    this.resolutionStatus = null;
+    this.resolutionDetail = '';
+  }
+
+  resolveCitizenReport(): void {
+    const report = this.reportBeingResolved;
+    const status = this.resolutionStatus;
+    if (!report || !status) { return; }
     this.message = '';
     this.error = '';
     try {
-      this.reportsService.resolve(report.id, status);
+      this.reportsService.resolve(report.id, status, this.resolutionDetail);
       this.message = status === 'accepted' ? 'Reporte aceptado.' : 'Reporte marcado como no aceptado.';
+      this.cancelResolution();
     } catch (e) {
       this.error = e instanceof Error ? e.message : 'No se pudo actualizar el reporte.';
     }
@@ -110,7 +145,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
   get filteredReservations(): Reservation[] {
     return this.reservations.filter(r => {
       const matchesSpace = this.spaceIdFilter === '' || r.spaceId === Number(this.spaceIdFilter);
-      const matchesStatus = this.statusFilter === '' || r.status === this.statusFilter;
+      const matchesStatus = this.statusFilter === '' || this.displayStatus(r) === this.statusFilter;
       return matchesSpace && matchesStatus;
     });
   }

@@ -13,4 +13,5 @@ export interface CitizenReport {
   createdAt: string;
   status: CitizenReportStatus;
   resolvedAt?: string;
+  resolutionDetail?: string;
 }

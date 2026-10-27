@@ -32,6 +32,8 @@ export interface ReservationStats {
   byStatus: StatusSlice[];
 }
 
+type ReservationFilter = ReservationStatus | 'Todas';
+
 @Component({
   selector: 'app-reservations',
   templateUrl: './reservations.component.html',
@@ -49,9 +51,20 @@ export class ReservationsComponent implements OnInit, OnDestroy {
   reportDescription = '';
   message = '';
   errorMessage = false;
+  reservationFilter: ReservationFilter = 'Todas';
+  now = new Date();
 
   readonly statusConfig = STATUS_CONFIG;
+  readonly reservationFilters: { value: ReservationFilter; label: string }[] = [
+    { value: 'Todas', label: 'Todas' },
+    { value: ReservationStatus.InUse, label: 'En uso' },
+    { value: ReservationStatus.Confirmed, label: 'Confirmadas' },
+    { value: ReservationStatus.Pending, label: 'En espera' },
+    { value: ReservationStatus.Rejected, label: 'Rechazadas' },
+    { value: ReservationStatus.Cancelled, label: 'Canceladas' }
+  ];
   private readonly subs = new Subscription();
+  private clock?: ReturnType<typeof setInterval>;
 
   constructor(
     private reservationService: ReservationService,
@@ -62,6 +75,12 @@ export class ReservationsComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.clock = setInterval(() => {
+      this.now = new Date();
+      if (this.reservations.length > 0) {
+        this.stats = this.calculateStats(this.reservations, this.now);
+      }
+    }, 30_000);
     if (this.route.snapshot.queryParamMap.get('creada') === '1') {
       this.showMessage('Reserva creada correctamente.');
     }
@@ -85,14 +104,23 @@ export class ReservationsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subs.unsubscribe();
+    if (this.clock) { clearInterval(this.clock); }
   }
 
   get activeReservations(): Reservation[] {
-    return this.reservations.filter(reservation => !this.isInHistory(reservation));
+    return this.reservations.filter(reservation =>
+      !this.isInHistory(reservation) && this.matchesFilter(reservation)
+    );
   }
 
   get history(): Reservation[] {
-    return this.reservations.filter(reservation => this.isInHistory(reservation));
+    return this.reservations.filter(reservation =>
+      this.isInHistory(reservation) && this.matchesFilter(reservation)
+    );
+  }
+
+  private matchesFilter(reservation: Reservation): boolean {
+    return this.reservationFilter === 'Todas' || this.displayStatus(reservation) === this.reservationFilter;
   }
 
   isInHistory(reservation: Reservation): boolean {
@@ -101,11 +129,22 @@ export class ReservationsComponent implements OnInit, OnDestroy {
   }
 
   statusClass(reservation: Reservation): string {
-    return STATUS_CONFIG[reservation.status].cssClass;
+    return STATUS_CONFIG[this.displayStatus(reservation)].cssClass;
   }
 
   statusLabel(reservation: Reservation): string {
-    return STATUS_CONFIG[reservation.status].label;
+    return STATUS_CONFIG[this.displayStatus(reservation)].label;
+  }
+
+  displayStatus(reservation: Reservation, now = this.now): ReservationStatus {
+    if (reservation.status !== ReservationStatus.Confirmed) { return reservation.status; }
+    const start = new Date(`${reservation.date}T${reservation.startTime}:00`);
+    const end = new Date(`${reservation.endDate ?? reservation.date}T${reservation.endTime}:00`);
+    if (!Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) &&
+        now.getTime() >= start.getTime() && now.getTime() < end.getTime()) {
+      return ReservationStatus.InUse;
+    }
+    return ReservationStatus.Confirmed;
   }
 
   removeFromHistory(reservation: Reservation): void {
@@ -164,8 +203,22 @@ export class ReservationsComponent implements OnInit, OnDestroy {
     return this.policy.evaluateModification(reservation).allowed;
   }
 
+  canCancel(reservation: Reservation): boolean {
+    return this.policy.evaluateCancellation(reservation).allowed;
+  }
+
   blockReason(reservation: Reservation): string | undefined {
-    return this.policy.evaluateModification(reservation).reason;
+    if (reservation.status === ReservationStatus.Pending) {
+      const modification = this.policy.evaluateModification(reservation);
+      if (modification.allowed) { return undefined; }
+      return this.policy.evaluateCancellation(reservation).allowed
+        ? `No se puede modificar: ${modification.reason} Aún puedes cancelar hasta dos horas antes del inicio.`
+        : modification.reason;
+    }
+    if (reservation.status === ReservationStatus.Confirmed) {
+      return this.policy.evaluateCancellation(reservation).reason;
+    }
+    return undefined;
   }
 
   requestCancellation(reservation: Reservation): void {
@@ -208,7 +261,7 @@ export class ReservationsComponent implements OnInit, OnDestroy {
       r.status === ReservationStatus.Pending || r.status === ReservationStatus.Confirmed);
 
     const upcoming = valid
-      .filter(r => !this.reservationService.hasEnded(r, now))
+      .filter(r => !this.reservationService.hasEnded(r, now) && this.displayStatus(r, now) !== ReservationStatus.InUse)
       .sort((a, b) => `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`));
     const next = upcoming[0] ?? null;
 
@@ -237,7 +290,7 @@ export class ReservationsComponent implements OnInit, OnDestroy {
     const resolved = confirmed + rejected;
 
     const byStatus = Object.values(ReservationStatus).map(status => {
-      const count = reservations.filter(r => r.status === status).length;
+      const count = reservations.filter(r => this.displayStatus(r, now) === status).length;
       return {
         status,
         label: STATUS_CONFIG[status].label,

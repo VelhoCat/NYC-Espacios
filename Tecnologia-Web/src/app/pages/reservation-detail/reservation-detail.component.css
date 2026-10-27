@@ -18,6 +18,7 @@
 .estado { align-self: flex-start; padding: 4px 10px; border-radius: 999px; font-size: .75rem; font-weight: 700; }
 .estado--pendiente { background: #d2ebf1; color: #1a4480; }
 .estado--confirmada { background: #ecf3ec; color: #008817; }
+.estado--en-uso { background: #d7ecff; color: #124a73; }
 .estado--cancelada { background: #f0f0f0; color: #565c65; }
 .estado--rechazada { background: #f4e3db; color: #b50909; }
 .no-encontrada { padding: 48px 20px; border: 1px solid #dfe1e2; border-radius: 9px; text-align: center; }

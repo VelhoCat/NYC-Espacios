@@ -160,6 +160,7 @@ h1, h2 { color: #112F4E; }
 .estado { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.85em; }
 .estado--pendiente  { background: #fff3cd; color: #7a5c00; }
 .estado--confirmada { background: #d9f2e5; color: #14532d; }
+.estado--en-uso { background: #d7ecff; color: #124a73; }
 .estado--cancelada  { background: #fde5e3; color: #D83933; }
 .estado--rechazada  { background: #eee; color: #555; }
 
@@ -196,6 +197,11 @@ h1, h2 { color: #112F4E; }
   white-space: pre-wrap;
 }
 .reporte-ciudadano__acciones { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+.reporte-ciudadano__resolucion { padding: 10px 12px; border-left: 3px solid #00a3be; background: #f1fafb; }
+.resolucion-reporte { display: grid; gap: 8px; margin-top: 16px; }
+.resolucion-reporte label { color: #112f4e; font-weight: 700; }
+.resolucion-reporte textarea { box-sizing: border-box; width: 100%; padding: 10px; border: 1px solid #a9aeb1; border-radius: 5px; font: inherit; resize: vertical; }
+.resolucion-reporte button:disabled { opacity: .55; cursor: not-allowed; }
 
 @media (max-width: 600px) {
   .reporte-ciudadano__encabezado {

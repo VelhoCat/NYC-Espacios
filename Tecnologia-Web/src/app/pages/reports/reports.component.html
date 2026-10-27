@@ -62,14 +62,31 @@
         {{ report.spaceName }} · {{ readableDate(report.reservationDate) }}
       </p>
       <p class="reporte-ciudadano__descripcion">{{ report.description }}</p>
+      <p class="reporte-ciudadano__resolucion" *ngIf="report.resolutionDetail">
+        <strong>Detalle de la decisión:</strong> {{ report.resolutionDetail }}
+      </p>
       <div class="reporte-ciudadano__acciones" *ngIf="report.status === 'pending'">
-        <button type="button" class="btn-publicar" (click)="resolveCitizenReport(report, 'accepted')">
+        <button type="button" class="btn-publicar" (click)="beginResolution(report, 'accepted')">
           Aceptar reporte
         </button>
-        <button type="button" class="btn-secundario" (click)="resolveCitizenReport(report, 'rejected')">
+        <button type="button" class="btn-secundario" (click)="beginResolution(report, 'rejected')">
           Rechazar reporte
         </button>
       </div>
+      <form class="resolucion-reporte" *ngIf="reportBeingResolved?.id === report.id" (ngSubmit)="resolveCitizenReport()">
+        <label [for]="'detalle-resolucion-' + report.id">
+          Detalle obligatorio para {{ resolutionStatus === 'accepted' ? 'aceptar' : 'rechazar' }}
+        </label>
+        <textarea [id]="'detalle-resolucion-' + report.id" name="detalle-resolucion"
+                  [(ngModel)]="resolutionDetail" rows="3" maxlength="1000" required
+                  placeholder="Explica el motivo de la decisión..."></textarea>
+        <div class="reporte-ciudadano__acciones">
+          <button type="button" class="btn-secundario" (click)="cancelResolution()">Cancelar</button>
+          <button type="submit" class="btn-publicar" [disabled]="!resolutionDetail.trim()">
+            Confirmar {{ resolutionStatus === 'accepted' ? 'aceptación' : 'rechazo' }}
+          </button>
+        </div>
+      </form>
     </article>
   </section>
 
@@ -110,8 +127,8 @@
           <td>{{ r.attendees }}</td>
           <td>{{ r.userId }}</td>
           <td>
-            <span class="estado" [ngClass]="statusConfig[r.status].cssClass">
-              {{ statusConfig[r.status].label }}
+            <span class="estado" [ngClass]="statusConfig[displayStatus(r)].cssClass">
+              {{ statusConfig[displayStatus(r)].label }}
             </span>
           </td>
         </tr>

@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 
-import { STATUS_CONFIG } from '../../models/reservation-status';
+import { STATUS_CONFIG, ReservationStatus } from '../../models/reservation-status';
 import { Reservation } from '../../models/reservation';
 import { ReservationService } from '../../services/reservation.service';
 import { AuthService } from '../../services/auth.service';
@@ -17,8 +17,10 @@ export class ReservationDetailComponent implements OnInit, OnDestroy {
 
   reservation: Reservation | null = null;
   loading = true;
+  now = new Date();
   readonly statusConfig = STATUS_CONFIG;
   private sub?: Subscription;
+  private clock?: ReturnType<typeof setInterval>;
 
   constructor(
     private route: ActivatedRoute,
@@ -28,6 +30,7 @@ export class ReservationDetailComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.clock = setInterval(() => this.now = new Date(), 30_000);
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) {
       this.loading = false;
@@ -48,6 +51,17 @@ export class ReservationDetailComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+    if (this.clock) { clearInterval(this.clock); }
+  }
+
+  displayStatus(reservation: Reservation): ReservationStatus {
+    if (reservation.status !== ReservationStatus.Confirmed) { return reservation.status; }
+    const start = new Date(`${reservation.date}T${reservation.startTime}:00`);
+    const end = new Date(`${reservation.endDate ?? reservation.date}T${reservation.endTime}:00`);
+    return !Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) &&
+      this.now.getTime() >= start.getTime() && this.now.getTime() < end.getTime()
+      ? ReservationStatus.InUse
+      : ReservationStatus.Confirmed;
   }
 
   get canModify(): boolean {

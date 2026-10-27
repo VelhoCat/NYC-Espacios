@@ -3,7 +3,6 @@
 
   <div class="enlaces">
     <a routerLink="/inicio" routerLinkActive="activo">Inicio</a>
-    <a *ngIf="!auth.isAdmin()" routerLink="/reservas" routerLinkActive="activo">Mis reservas</a>
     <a *ngIf="auth.isAdmin()" routerLink="/admin" routerLinkActive="activo">Administración</a>
   </div>
 
@@ -19,7 +18,6 @@
 
   <div class="enlaces enlaces--inicio">
     <a routerLink="/inicio" routerLinkActive="activo">Inicio</a>
-    <a *ngIf="!auth.isAdmin()" routerLink="/reservas" routerLinkActive="activo">Mis reservas</a>
     <a *ngIf="auth.isAdmin()" routerLink="/admin" routerLinkActive="activo">Administración</a>
   </div>
 

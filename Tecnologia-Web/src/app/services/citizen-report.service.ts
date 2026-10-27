@@ -29,12 +29,19 @@ export class CitizenReportService {
     return this.reports$.asObservable();
   }
 
-  resolve(id: string, status: Exclude<CitizenReportStatus, 'pending'>): CitizenReport {
+  resolve(id: string, status: Exclude<CitizenReportStatus, 'pending'>, detail: string): CitizenReport {
     const report = this.reports$.value.find(item => item.id === id);
     if (!report) {
       throw new Error('No se encontró el reporte seleccionado.');
     }
-    const updated = { ...report, status, resolvedAt: new Date().toISOString() };
+    const cleanDetail = detail.trim();
+    if (!cleanDetail) {
+      throw new Error('Debes escribir el detalle de la decisión.');
+    }
+    if (report.status !== 'pending') {
+      throw new Error('Este reporte ya fue resuelto.');
+    }
+    const updated = { ...report, status, resolutionDetail: cleanDetail, resolvedAt: new Date().toISOString() };
     this.save(this.reports$.value.map(item => item.id === id ? updated : item));
     return updated;
   }
@@ -44,7 +51,7 @@ export class CitizenReportService {
       return false;
     }
     const start = new Date(`${reservation.date}T${reservation.startTime}:00`);
-    const end = new Date(`${reservation.date}T${reservation.endTime}:00`);
+    const end = new Date(`${reservation.endDate ?? reservation.date}T${reservation.endTime}:00`);
     if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
       return false;
     }

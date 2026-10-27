@@ -6,6 +6,8 @@ export interface Reservation {
   spaceId: number;
   spaceName: string;
   date: string;
+  /** Fecha final, solo necesaria para reservas que cruzan la medianoche. */
+  endDate?: string;
   startTime: string;
   endTime: string;
   status: ReservationStatus;

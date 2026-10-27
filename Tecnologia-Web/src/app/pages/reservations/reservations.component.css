@@ -26,6 +26,15 @@
 .politica { margin: 10px 0 0; color: #7a5200; font-size: .82rem; }
 
 .estado { padding: 4px 10px; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+.estado--pendiente { background: #fff3cd; color: #7a5c00; }
+.estado--confirmada { background: #d9f2e5; color: #14532d; }
+.estado--en-uso { background: #d7ecff; color: #124a73; }
+.estado--cancelada { background: #eee; color: #555; }
+.estado--rechazada { background: #fde5e3; color: #b50909; }
+
+.filtro-reservas { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
+.filtro-reservas label { color: #112f4e; font-weight: 700; }
+.filtro-reservas select { min-width: 190px; padding: 8px 10px; border: 1px solid #a9aeb1; border-radius: 5px; background: #fff; color: #112f4e; font: inherit; }
 
 .acciones { display: flex; gap: 8px; flex-wrap: wrap; }
 .boton {
@@ -113,6 +122,7 @@
 
 .segmento--pendiente { background: #e5a000; }
 .segmento--confirmada { background: #008817; }
+.segmento--en-uso { background: #1675b8; }
 .segmento--cancelada { background: #8a96a1; }
 .segmento--rechazada { background: #b50909; }
 
