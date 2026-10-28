@@ -3,7 +3,6 @@ import { RouterModule, Routes } from '@angular/router';
 import { LoginComponent } from './pages/login/login.component';
 import { HomeComponent } from './pages/home/home.component';
 import { CatalogComponent } from './pages/catalog/catalog.component';
-import { ReservationsComponent } from './pages/reservations/reservations.component';
 import { AdminComponent } from './pages/admin/admin.component';
 import { SpaceDetailComponent } from './pages/space-detail/space-detail.component';
 import { SpaceFormComponent } from './pages/admin/space-form/space-form.component';
@@ -16,6 +15,7 @@ import { AuthGuard } from './guards/auth.guard';
 import { AdminGuard } from './guards/admin.guard';
 import { PublicGuard } from './guards/public.guard';
 import { CitizenGuard } from './guards/citizen.guard';
+import { ReservationsTabGuard } from './guards/reservations-tab.guard';
 
 const routes: Routes = [
   { path: '', component: LoginComponent, canActivate: [PublicGuard] },
@@ -23,7 +23,8 @@ const routes: Routes = [
   { path: 'espacios', redirectTo: 'inicio', pathMatch: 'full' },
   { path: 'catalogo', redirectTo: 'inicio', pathMatch: 'full' },
   { path: 'espacio/:id', component: SpaceDetailComponent, canActivate: [AuthGuard, CitizenGuard] },
-  { path: 'reservas', component: ReservationsComponent, canActivate: [AuthGuard, CitizenGuard] },
+  // Mis reservas vive como pestaña en Inicio; /reservas solo redirige ahí
+  { path: 'reservas', pathMatch: 'full', canActivate: [AuthGuard, CitizenGuard, ReservationsTabGuard], children: [] },
   { path: 'reservas/:id/editar', component: EditReservationComponent, canActivate: [AuthGuard, CitizenGuard] },
   { path: 'reservas/:id', component: ReservationDetailComponent, canActivate: [AuthGuard, CitizenGuard] },
   { path: 'perfil', component: ProfileComponent, canActivate: [AuthGuard] },

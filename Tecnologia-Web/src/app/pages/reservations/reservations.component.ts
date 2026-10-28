@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 
@@ -34,12 +34,19 @@ export interface ReservationStats {
 
 type ReservationFilter = ReservationStatus | 'Todas';
 
+/**
+ * Pestaña "Mis reservas" de Espacios Públicos. Se muestra dentro de Inicio (HomeComponent);
+ * con @Output avisa al padre cuando el usuario quiere hacer una nueva reserva.
+ */
 @Component({
   selector: 'app-reservations',
   templateUrl: './reservations.component.html',
   styleUrls: ['./reservations.component.css']
 })
 export class ReservationsComponent implements OnInit, OnDestroy {
+
+  /** El usuario pidió crear una reserva: el padre cambia a la pestaña de espacios. */
+  @Output() newReservation = new EventEmitter<void>();
 
   reservations: Reservation[] = [];
   stats: ReservationStats | null = null;

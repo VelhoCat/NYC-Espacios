@@ -149,7 +149,7 @@
 }
 .atajos__enlaces {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .atajos__enlaces a, .atajos__enlaces span {
   display: block;
@@ -168,6 +168,58 @@
   color: #8a96a1;
   cursor: not-allowed;
   user-select: none;
+}
+
+/* ───── Pestañas Espacios públicos / Mis reservas ───── */
+.pestanas {
+  margin-top: 24px;
+  border-bottom: 2px solid var(--borde);
+  scroll-margin-top: 12px;
+}
+.pestanas__grupo {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+}
+.pestanas__grupo button {
+  padding: 10px 20px;
+  border: 0;
+  background: transparent;
+  color: #5c6a79;
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+.pestanas__grupo button:hover,
+.pestanas__grupo .pestanas__activa { color: var(--navy); }
+.pestanas__grupo button:focus-visible { outline: 3px solid var(--cian); outline-offset: -3px; }
+/* La línea celeste se desliza bajo la pestaña activa */
+.pestanas__indicador {
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 50%;
+  height: 3px;
+  background: var(--cian);
+  transition: transform 300ms ease;
+}
+.pestanas__grupo--reservas .pestanas__indicador { transform: translateX(100%); }
+
+.paneles { overflow-x: clip; }
+.panel { padding-top: 4px; }
+.panel--reservas { padding-top: 24px; }
+.panel--oculto { display: none; }
+/* Espacios entra desde la izquierda y Mis reservas desde la derecha */
+.paneles--animadas .panel--espacios { animation: desde-izquierda 350ms ease; }
+.paneles--animadas .panel--reservas { animation: desde-derecha 350ms ease; }
+@keyframes desde-izquierda {
+  from { opacity: 0; transform: translateX(-48px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes desde-derecha {
+  from { opacity: 0; transform: translateX(48px); }
+  to { opacity: 1; transform: none; }
 }
 
 .aviso {
@@ -391,4 +443,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .carrusel__pista { transition: none; }
+  .pestanas__indicador { transition: none; }
+  .paneles--animadas .panel { animation: none; }
 }

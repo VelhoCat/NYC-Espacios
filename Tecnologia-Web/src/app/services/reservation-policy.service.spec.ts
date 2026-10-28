@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { ReservationStatus } from '../models/reservation-status';
 import { Reservation } from '../models/reservation';
-import { MIN_HOURS_IN_ADVANCE, ReservationPolicyService } from './reservation-policy.service';
+import { MIN_CANCELLATION_HOURS_IN_ADVANCE, ReservationPolicyService } from './reservation-policy.service';
 
 describe('PoliticaReservaService', () => {
   let service: ReservationPolicyService;
@@ -32,15 +32,15 @@ describe('PoliticaReservaService', () => {
   it('permite cancelar con el mínimo exacto de anticipación', () => {
     const now = new Date('2030-01-10T10:00:00');
     const result = service.evaluateCancellation(
-      reservationAt(MIN_HOURS_IN_ADVANCE, now),
+      reservationAt(MIN_CANCELLATION_HOURS_IN_ADVANCE, now),
       now
     );
     expect(result.allowed).toBeTrue();
   });
 
-  it('rechaza una cancelación con menos de 24 horas', () => {
+  it('rechaza una cancelación dentro de las horas mínimas previas al inicio', () => {
     const now = new Date('2030-01-10T10:00:00');
-    const result = service.evaluateCancellation(reservationAt(23, now), now);
+    const result = service.evaluateCancellation(reservationAt(MIN_CANCELLATION_HOURS_IN_ADVANCE - 1, now), now);
     expect(result.allowed).toBeFalse();
   });
 

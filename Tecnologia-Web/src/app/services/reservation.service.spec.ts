@@ -7,8 +7,25 @@ import { ReservationService, NewReservation } from './reservation.service';
 import { ReservationPolicyService } from './reservation-policy.service';
 
 const USER = 'usuario-prueba';
-const FUTURE_DATE = '2035-06-16';
-const FUTURE_MONDAY = '2035-06-18';
+/**
+ * Fechas de prueba relativas a hoy: el motor solo acepta reservas dentro de los próximos
+ * seis meses, así que una fecha fija (p. ej. 2035) hace fallar las pruebas con el tiempo.
+ */
+function localIsoDate(date: Date): string {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
+function nextSaturdayAfter(days: number): Date {
+  const date = new Date();
+  date.setHours(12, 0, 0, 0);
+  date.setDate(date.getDate() + days);
+  while (date.getDay() !== 6) {
+    date.setDate(date.getDate() + 1);
+  }
+  return date;
+}
+const SATURDAY = nextSaturdayAfter(30);
+const FUTURE_DATE = localIsoDate(SATURDAY);
+const FUTURE_MONDAY = localIsoDate(new Date(SATURDAY.getFullYear(), SATURDAY.getMonth(), SATURDAY.getDate() + 2, 12));
 
 /** Solo los datos del espacio que usa la regla de días y horario (HU-14). */
 const SPACE = { availableDays: [1, 2, 3, 4, 5], openingTime: '08:00', closingTime: '22:00' } as Space;
@@ -135,8 +152,11 @@ describe('CicloReservaService - políticas del motor de reservas', () => {
   });
 
   it('rechaza reservas fuera del horario del espacio', () => {
-    const error = errorOf(service.create(data('21:00', '23:00', FUTURE_MONDAY), USER, SPACE));
-    expect(error?.message).toContain('fuera de la apertura');
+    // closingTime es el último inicio permitido: antes de abrir o después de las 22:00 no hay bloques
+    const beforeOpening = errorOf(service.create(data('07:00', '08:00', FUTURE_MONDAY), USER, SPACE));
+    const afterLastStart = errorOf(service.create(data('22:30', '23:00', FUTURE_MONDAY), USER, SPACE));
+    expect(beforeOpening?.message).toContain('fuera de los bloques reservables');
+    expect(afterLastStart?.message).toContain('fuera de los bloques reservables');
   });
 
   it('acepta reservas dentro del día y horario del espacio', async () => {

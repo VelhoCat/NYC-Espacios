@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { combineLatest, Subscription } from 'rxjs';
 
 import { ReservationStatus } from '../../models/reservation-status';
@@ -20,6 +21,9 @@ interface PopularSlide {
   district: string;
   activeReservations: number;
 }
+
+/** Pestañas de Espacios Públicos dentro de Inicio. */
+export type HomeTab = 'espacios' | 'reservas';
 
 interface HomeEvent {
   title: string;
@@ -55,13 +59,20 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   readonly typeLabel = SPACE_TYPE_LABEL;
 
+  /** Pestaña visible; se guarda en la URL (?seccion=reservas) para que funcione "atrás" y los enlaces. */
+  activeTab: HomeTab = 'espacios';
+  /** Solo se anima el deslizamiento después del primer cambio (no al cargar la página). */
+  tabChanged = false;
+
   private readonly subs = new Subscription();
   private timer?: ReturnType<typeof setInterval>;
 
   constructor(
     private reservationService: ReservationService,
     private spaceService: SpaceService,
-    private auth: AuthService
+    private auth: AuthService,
+    private route: ActivatedRoute,
+    private router: Router
   ) {}
 
   get isAdmin(): boolean {
@@ -123,7 +134,45 @@ export class HomeComponent implements OnInit, OnDestroy {
         this.activeSlide = Math.min(this.activeSlide, Math.max(this.slides.length - 1, 0));
       })
     );
+    this.subs.add(
+      this.route.queryParamMap.subscribe(params => {
+        const tab: HomeTab = params.get('seccion') === 'reservas' && !this.isAdmin ? 'reservas' : 'espacios';
+        if (tab !== this.activeTab) {
+          this.tabChanged = true;
+          this.activeTab = tab;
+        }
+        if (params.has('seccion')) {
+          this.scrollToTabs();
+        }
+      })
+    );
     this.resumeCarousel();
+  }
+
+  /** Cambia de pestaña (Espacios públicos / Mis reservas) sin salir de Inicio. */
+  showTab(tab: HomeTab): void {
+    if (tab === this.activeTab) {
+      return;
+    }
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { seccion: tab }
+    });
+  }
+
+  /** Accesos de "¿Cómo hago para…?": abre la pestaña y baja hasta ella. */
+  goToTab(tab: HomeTab): void {
+    if (tab === this.activeTab) {
+      this.scrollToTabs();
+    } else {
+      this.showTab(tab);
+    }
+  }
+
+  private scrollToTabs(): void {
+    window.setTimeout(() => {
+      document.getElementById('secciones-espacios')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
 
   ngOnDestroy(): void {
