@@ -1,7 +1,14 @@
 .pagina-reservas {
-  max-width: 980px;
-  margin: 0 auto;
-  padding: 36px 20px 60px;
+  padding: 0 0 24px;
+}
+
+/* Mismo estilo que el título "Espacios Públicos" de Inicio */
+.titulo-seccion {
+  margin: 0 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 4px solid var(--rojo, #D83933);
+  color: var(--rojo, #D83933);
+  font-size: 1.55rem;
 }
 
 .volver { color: #1a4480; text-decoration: none; }

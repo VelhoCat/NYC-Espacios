@@ -1,18 +1,40 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Subscription } from 'rxjs';
+
+import { ReservationStatus, STATUS_CONFIG } from '../../models/reservation-status';
+import { CitizenReport, CitizenReportStatus } from '../../models/citizen-report';
+import { Reservation } from '../../models/reservation';
 import { User } from '../../models/user';
 import { AuthService } from '../../services/auth.service';
+import { CitizenReportService } from '../../services/citizen-report.service';
+import { ReservationService } from '../../services/reservation.service';
+
+/** Etiqueta visible del estado de un reporte ciudadano. */
+const REPORT_STATUS_LABEL: Record<CitizenReportStatus, string> = {
+  pending: 'En revisión',
+  accepted: 'Aceptado',
+  rejected: 'Rechazado'
+};
 
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.css']
 })
-export class ProfileComponent implements OnInit {
+export class ProfileComponent implements OnInit, OnDestroy {
   user: User | null = null;
   name = '';
   newPassword = '';
   message = '';
   error = '';
+
+  /** Reservas y reportes del usuario, para tenerlos a mano desde el perfil. */
+  reservations: Reservation[] = [];
+  reports: CitizenReport[] = [];
+
+  readonly statusConfig = STATUS_CONFIG;
+  readonly reportStatusLabel = REPORT_STATUS_LABEL;
+  private readonly subs = new Subscription();
 
   get nameInitials(): string {
     return this.name
@@ -25,7 +47,20 @@ export class ProfileComponent implements OnInit {
       .toUpperCase() || 'U';
   }
 
-  constructor(public auth: AuthService) {}
+  get confirmedCount(): number {
+    return this.reservations.filter(r =>
+      r.status === ReservationStatus.Confirmed || r.status === ReservationStatus.InUse).length;
+  }
+
+  get pendingCount(): number {
+    return this.reservations.filter(r => r.status === ReservationStatus.Pending).length;
+  }
+
+  constructor(
+    public auth: AuthService,
+    private reservationService: ReservationService,
+    private reportService: CitizenReportService
+  ) {}
 
   ngOnInit(): void {
     this.user = this.auth.getCurrentUser();
@@ -33,6 +68,24 @@ export class ProfileComponent implements OnInit {
       return;
     }
     this.name = this.user.name;
+    if (this.auth.isAdmin()) {
+      return;
+    }
+
+    const userId = this.user.id;
+    this.subs.add(this.reservationService.listByUser(userId).subscribe(reservations => {
+      this.reservations = [...reservations].sort((a, b) =>
+        `${b.date}${b.startTime}`.localeCompare(`${a.date}${a.startTime}`));
+    }));
+    this.subs.add(this.reportService.list().subscribe(reports => {
+      this.reports = reports
+        .filter(report => report.userId === userId)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    }));
+  }
+
+  ngOnDestroy(): void {
+    this.subs.unsubscribe();
   }
 
   saveProfile(): void {
@@ -60,4 +113,8 @@ export class ProfileComponent implements OnInit {
     }
   }
 
+  /** 2026-10-29 → 29/10/2026 */
+  readableDate(date: string): string {
+    return date.split('-').reverse().join('/');
+  }
 }

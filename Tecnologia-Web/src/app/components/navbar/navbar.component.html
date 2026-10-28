@@ -1,34 +1,27 @@
-<nav class="navbar" *ngIf="auth.isLoggedIn() && !isHome">
-  <span class="marca">NYC · Portal Municipal</span>
-
-  <div class="enlaces">
-    <a routerLink="/inicio" routerLinkActive="activo">Inicio</a>
-    <a *ngIf="auth.isAdmin()" routerLink="/admin" routerLinkActive="activo">Administración</a>
-  </div>
-
-  <div class="sesion">
-    <span class="usuario">{{ auth.getCurrentUser()?.name }}</span>
-    <a routerLink="/perfil" class="modificar-perfil">Modificar perfil</a>
-    <button (click)="signOut()">Cerrar sesión</button>
-  </div>
-</nav>
-
-<nav class="navbar navbar--inicio" *ngIf="auth.isLoggedIn() && isHome">
+<!-- Una sola barra para todo el portal (antes Inicio tenía una distinta) -->
+<nav class="navbar navbar--inicio" *ngIf="auth.isLoggedIn()">
   <a class="marca marca--inicio" routerLink="/inicio">NYC · Portal Municipal</a>
 
   <div class="enlaces enlaces--inicio">
-    <a routerLink="/inicio" routerLinkActive="activo">Inicio</a>
+    <a routerLink="/inicio" [class.activo]="section === 'inicio'">Inicio</a>
+    <a *ngIf="!auth.isAdmin()" routerLink="/inicio" [queryParams]="{ seccion: 'espacios' }"
+       [class.activo]="section === 'espacios'">Espacios Públicos</a>
+    <span *ngIf="auth.isAdmin()" class="pronto" aria-disabled="true" title="Solo para ciudadanos">Espacios Públicos</span>
+    <span class="pronto" aria-disabled="true" title="Próximamente">Permisos y patentes</span>
+    <span class="pronto" aria-disabled="true" title="Próximamente">Pagos municipales</span>
+    <span class="pronto" aria-disabled="true" title="Próximamente">Reclamos</span>
+    <span class="pronto" aria-disabled="true" title="Próximamente">Biblioteca y cultura</span>
     <a *ngIf="auth.isAdmin()" routerLink="/admin" routerLinkActive="activo">Administración</a>
   </div>
 
-  <details class="menu-perfil">
+  <details class="menu-perfil" #menu>
     <summary aria-label="Menú de usuario">
       <span class="perfil__icono" aria-hidden="true">{{ auth.getCurrentUser()?.name?.charAt(0) }}</span>
     </summary>
     <div class="menu-perfil__contenido">
       <strong>{{ auth.getCurrentUser()?.name }}</strong>
-      <a routerLink="/perfil">Modificar perfil</a>
-      <button type="button" (click)="signOut()">Cerrar sesión</button>
+      <a routerLink="/perfil" (click)="menu.open = false">Ver perfil</a>
+      <button type="button" (click)="menu.open = false; signOut()">Cerrar sesión</button>
     </div>
   </details>
 </nav>
