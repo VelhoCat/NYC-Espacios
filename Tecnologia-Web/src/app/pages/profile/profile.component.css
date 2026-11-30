@@ -274,6 +274,7 @@ h3 {
 .estado--confirmada { background: #d9f2e5; color: #14532d; }
 .estado--cancelada { background: #fde5e3; color: #b50909; }
 .estado--rechazada { background: #eee; color: #555; }
+.estado--ignorada { background: #eee9f6; color: #5a4a8c; }
 .estado--en-uso { background: #dbeafe; color: #1e3a8a; }
 
 .reporte--pending { background: #fff3cd; color: #7a5c00; }
@@ -378,3 +379,5 @@ h3 {
     align-items: flex-start;
   }
 }
+
+.ver-todos { margin-left: 8px; font-size: .85rem; font-weight: 600; }

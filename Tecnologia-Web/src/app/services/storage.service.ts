@@ -4,11 +4,11 @@ import { Injectable } from '@angular/core';
 export class StorageService {
 
 
-  read<T>(password: string, fallback: T): T {
+  read<T>(key: string, fallback: T): T {
     try {
-      const raw = localStorage.getItem(password);
+      const raw = localStorage.getItem(key);
       if (raw === null) {
-        this.write(password, fallback);
+        this.write(key, fallback);
         return fallback;
       }
       return JSON.parse(raw) as T;
@@ -18,16 +18,21 @@ export class StorageService {
     }
   }
 
-  write<T>(password: string, value: T): void {
+  /** Guarda el valor; devuelve false si el navegador no lo permitió (p. ej. almacenamiento lleno). */
+  write<T>(key: string, value: T): boolean {
     try {
-      localStorage.setItem(password, JSON.stringify(value));
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
     } catch {
-  
+      return false;
     }
   }
 
-  remove(password: string): void {
-    localStorage.removeItem(password);
+  /** Borra la clave; devuelve true si existía. */
+  remove(key: string): boolean {
+    const existed = localStorage.getItem(key) !== null;
+    localStorage.removeItem(key);
+    return existed;
   }
 
   /** va a generar un id simple con timestamp + algo random */

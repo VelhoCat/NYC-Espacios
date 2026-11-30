@@ -163,6 +163,7 @@ h1, h2 { color: #112F4E; }
 .estado--en-uso { background: #d7ecff; color: #124a73; }
 .estado--cancelada  { background: #fde5e3; color: #D83933; }
 .estado--rechazada  { background: #eee; color: #555; }
+.estado--ignorada   { background: #eee9f6; color: #5a4a8c; }
 
 .vacio { color: #555; }
 
@@ -208,3 +209,16 @@ h1, h2 { color: #112F4E; }
     flex-direction: column;
   }
 }
+
+.seccion__cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ocupacion {
+  display: inline-block;
+  width: 70px;
+  height: 8px;
+  margin-right: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #e4e8ec;
+  vertical-align: middle;
+}
+.ocupacion span { display: block; height: 100%; background: var(--cian, #00BDE3); }

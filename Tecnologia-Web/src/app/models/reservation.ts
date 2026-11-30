@@ -25,6 +25,11 @@ export interface Reservation {
   /** Reporte publicado por la municipalidad sobre esta reserva. */
   report?: string;
   reportedAt?: string;
+  /** HU-17: reserva especial (evento de más de 4 horas) que exige justificación. */
+  special?: boolean;
+  specialReason?: string;
+  /** Quién canceló: el ciudadano o la municipalidad (p. ej. al deshabilitar el espacio). */
+  cancelledBy?: 'citizen' | 'municipality';
 }
 
 export const TIME_SLOTS: string[] = [

@@ -4,7 +4,13 @@ import { Subscription } from 'rxjs';
 import { STATUS_CONFIG, ReservationStatus } from '../../models/reservation-status';
 import { Reservation } from '../../models/reservation';
 import { ReservationService } from '../../services/reservation.service';
+import { displayStatus } from '../../services/reservation-time';
 
+/**
+ * Solicitudes de reserva (HU-08) y reservas especiales (HU-18).
+ * Rechazar exige un motivo, que le llega al ciudadano en su aviso.
+ * Aprobar se bloquea si la solicitud venció o el espacio cambió y ya no calza (caso de Sergio).
+ */
 @Component({
   selector: 'app-admin',
   templateUrl: './admin.component.html',
@@ -14,7 +20,11 @@ export class AdminComponent implements OnInit, OnDestroy {
 
   reservations: Reservation[] = [];
   message = '';
+  isError = false;
   now = new Date();
+  /** Solicitud que se está rechazando (muestra el campo de motivo). */
+  rejectingId: string | null = null;
+  rejectNote = '';
   readonly statusConfig = STATUS_CONFIG;
 
   private subscription?: Subscription;
@@ -34,34 +44,79 @@ export class AdminComponent implements OnInit, OnDestroy {
   }
 
   displayStatus(reservation: Reservation): ReservationStatus {
-    if (reservation.status !== ReservationStatus.Confirmed) { return reservation.status; }
-    const start = new Date(`${reservation.date}T${reservation.startTime}:00`);
-    const end = new Date(`${reservation.endDate ?? reservation.date}T${reservation.endTime}:00`);
-    return !Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) &&
-      this.now.getTime() >= start.getTime() && this.now.getTime() < end.getTime()
-      ? ReservationStatus.InUse
-      : ReservationStatus.Confirmed;
+    return displayStatus(reservation, this.now);
   }
 
   get pending(): Reservation[] {
-    return this.reservations.filter(reservation => reservation.status === ReservationStatus.Pending);
+    return this.reservations
+      .filter(reservation => reservation.status === ReservationStatus.Pending)
+      .sort((a, b) => `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`));
+  }
+
+  get pendingSpecial(): Reservation[] {
+    return this.pending.filter(reservation => reservation.special);
+  }
+
+  get pendingStandard(): Reservation[] {
+    return this.pending.filter(reservation => !reservation.special);
   }
 
   get resolved(): Reservation[] {
     return this.reservations.filter(reservation => reservation.status !== ReservationStatus.Pending);
   }
 
-  approve(reservation: Reservation): void {
-    this.reservationService.approve(reservation.id).subscribe({
-      next: approved => this.message = `Reserva de ${approved.spaceName} aprobada.`,
-      error: (error: Error) => this.message = error.message
-    });
+  /** Motivo por el que no se puede aprobar (o null si se puede). */
+  approvalProblem(reservation: Reservation): string | null {
+    return this.reservationService.approvalProblem(reservation, this.now);
   }
 
-  reject(reservation: Reservation): void {
-    this.reservationService.reject(reservation.id, 'No cumple los requisitos municipales.').subscribe({
-      next: rejected => this.message = `Reserva de ${rejected.spaceName} rechazada.`,
-      error: (error: Error) => this.message = error.message
+  /** Aprueba la solicitud. Devuelve false si no se puede aprobar. */
+  approve(reservation: Reservation): boolean {
+    const problem = this.approvalProblem(reservation);
+    if (problem) {
+      return this.show(problem, true);
+    }
+    this.reservationService.approve(reservation.id).subscribe({
+      next: approved => this.show(`Reserva de ${approved.spaceName} aprobada. Se avisó al ciudadano.`),
+      error: (error: Error) => this.show(error.message, true)
     });
+    return true;
+  }
+
+  startReject(reservation: Reservation): string {
+    this.rejectingId = reservation.id;
+    this.rejectNote = this.approvalProblem(reservation) ?? '';
+    return reservation.id;
+  }
+
+  cancelReject(): boolean {
+    this.rejectingId = null;
+    this.rejectNote = '';
+    return true;
+  }
+
+  /** Rechaza con el motivo escrito. Devuelve false si falta el motivo. */
+  confirmReject(reservation: Reservation): boolean {
+    if (!this.rejectNote.trim()) {
+      return this.show('Escribe el motivo del rechazo: el ciudadano lo verá en su aviso.', true);
+    }
+    this.reservationService.reject(reservation.id, this.rejectNote).subscribe({
+      next: rejected => {
+        this.cancelReject();
+        this.show(`Reserva de ${rejected.spaceName} rechazada. Se avisó al ciudadano.`);
+      },
+      error: (error: Error) => this.show(error.message, true)
+    });
+    return true;
+  }
+
+  byId(index: number, reservation: Reservation): string {
+    return reservation.id;
+  }
+
+  private show(text: string, isError = false): boolean {
+    this.message = text;
+    this.isError = isError;
+    return !isError;
   }
 }

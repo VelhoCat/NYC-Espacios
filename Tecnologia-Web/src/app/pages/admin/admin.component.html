@@ -9,37 +9,66 @@
   <h1>Administración de reservas</h1>
   <p class="subtitulo">Solicitudes de la ciudadanía a la espera de resolución</p>
 
-  <p class="aviso" *ngIf="message">{{ message }}</p>
+  <p class="aviso" [class.aviso--error]="isError" *ngIf="message" role="status">{{ message }}</p>
 
-  <h2>Pendientes ({{ pending.length }})</h2>
-
-  <p class="vacio" *ngIf="pending.length === 0">
-    No hay solicitudes pendientes por ahora.
-  </p>
-
-  <table *ngIf="pending.length > 0">
-    <tr>
-      <th>Espacio</th>
-      <th>Fecha</th>
-      <th>Horario</th>
-      <th>Asistentes</th>
-      <th>Propósito</th>
-      <th>Costo</th>
-      <th>Acciones</th>
-    </tr>
-    <tr *ngFor="let reservation of pending">
-      <td>{{ reservation.spaceName }}</td>
+  <ng-template #requestRow let-reservation>
+    <tr [class.fila--bloqueada]="!!approvalProblem(reservation)">
+      <td>
+        {{ reservation.spaceName }}
+        <span class="marca-especial" *ngIf="reservation.special">Especial</span>
+      </td>
       <td>{{ reservation.date }}</td>
       <td>{{ reservation.startTime }} – {{ reservation.endTime }}</td>
       <td>{{ reservation.attendees }}</td>
-      <td>{{ reservation.purpose || '—' }}</td>
-      <td>{{ reservation.totalCost !== undefined ? ('$' + reservation.totalCost) : '—' }}</td>
       <td>
-        <button class="btn-aprobar" (click)="approve(reservation)">Aprobar</button>
-        <button class="btn-rechazar" (click)="reject(reservation)">Rechazar</button>
+        {{ reservation.purpose || '—' }}
+        <p class="justificacion" *ngIf="reservation.specialReason">
+          <b>Justificación:</b> {{ reservation.specialReason }}
+        </p>
+      </td>
+      <td>{{ reservation.totalCost !== undefined ? ('$' + reservation.totalCost) : '—' }}</td>
+      <td class="acciones">
+        <p class="problema" *ngIf="approvalProblem(reservation) as problem">⚠ {{ problem }}</p>
+        <ng-container *ngIf="rejectingId !== reservation.id">
+          <button class="btn-aprobar" (click)="approve(reservation)"
+                  [disabled]="!!approvalProblem(reservation)"
+                  [title]="approvalProblem(reservation) || 'Aprobar y emitir comprobante'">Aprobar</button>
+          <button class="btn-rechazar" (click)="startReject(reservation)">Rechazar</button>
+        </ng-container>
+        <form class="rechazo" *ngIf="rejectingId === reservation.id" (ngSubmit)="confirmReject(reservation)">
+          <label [for]="'motivo-' + reservation.id">Motivo del rechazo (lo verá el ciudadano)</label>
+          <textarea [id]="'motivo-' + reservation.id" name="motivo" [(ngModel)]="rejectNote" rows="2"
+                    maxlength="300" required></textarea>
+          <div>
+            <button type="submit" class="btn-rechazar">Confirmar rechazo</button>
+            <button type="button" class="btn-secundario" (click)="cancelReject()">Volver</button>
+          </div>
+        </form>
       </td>
     </tr>
-  </table>
+  </ng-template>
+
+  <!-- HU-18: reservas especiales primero, porque requieren revisar la justificación -->
+  <ng-container *ngFor="let group of [
+      { title: 'Reservas especiales', list: pendingSpecial },
+      { title: 'Solicitudes normales', list: pendingStandard }]">
+    <h2>{{ group.title }} ({{ group.list.length }})</h2>
+    <p class="vacio" *ngIf="group.list.length === 0">No hay solicitudes de este tipo por ahora.</p>
+    <table *ngIf="group.list.length > 0">
+      <tr>
+        <th>Espacio</th>
+        <th>Fecha</th>
+        <th>Horario</th>
+        <th>Asistentes</th>
+        <th>Propósito</th>
+        <th>Costo</th>
+        <th>Acciones</th>
+      </tr>
+      <ng-container *ngFor="let reservation of group.list; trackBy: byId">
+        <ng-container *ngTemplateOutlet="requestRow; context: { $implicit: reservation }"></ng-container>
+      </ng-container>
+    </table>
+  </ng-container>
 
   <h2>Historial</h2>
 
@@ -55,8 +84,11 @@
       <th>Estado</th>
       <th>Nota</th>
     </tr>
-    <tr *ngFor="let reservation of resolved">
-      <td>{{ reservation.spaceName }}</td>
+    <tr *ngFor="let reservation of resolved; trackBy: byId">
+      <td>
+        {{ reservation.spaceName }}
+        <span class="marca-especial" *ngIf="reservation.special">Especial</span>
+      </td>
       <td>{{ reservation.date }}</td>
       <td>{{ reservation.startTime }} – {{ reservation.endTime }}</td>
       <td>

@@ -1,18 +1,29 @@
-<article class="tarjeta">
-  <img [src]="space.photoUrl || 'assets/space-default.svg'" [alt]="space.name">
+<article class="tarjeta" [class.tarjeta--seleccionada]="selected">
+  <img class="tarjeta__imagen" [src]="photo" [alt]="'Imagen de ' + space.name" (error)="usePhotoFallback()">
 
-  <div class="cuerpo">
-    <span class="chip-tipo">{{ typeLabel }}</span>
+  <div class="tarjeta__cuerpo">
+    <div class="tarjeta__etiquetas" *ngIf="tags.length > 0" aria-label="Etiquetas del espacio">
+      <span *ngFor="let tag of tags" [class.etiqueta--gratis]="tag === 'Gratis'">{{ tag }}</span>
+    </div>
+    <span class="tarjeta__tipo">{{ typeLabel }}</span>
     <h3>{{ space.name }}</h3>
-    <p class="meta">📍 {{ location }}</p>
-    <p class="meta">
-      Hasta {{ space.capacity }} personas · Inicios {{ space.openingTime }}–{{ space.closingTime }}
-      · {{ space.isCovered ? 'Cubierto' : 'Al aire libre' }}
+    <p>{{ location }}</p>
+    <p *ngIf="space.description">{{ space.description }}</p>
+    <p class="tarjeta__capacidad">
+      Hasta {{ space.capacity }} personas · {{ space.isCovered ? 'Cubierto' : 'Al aire libre' }}
     </p>
 
-    <div class="pie">
-      <b class="precio">{{ price }}</b>
-      <button type="button" class="boton-reservar" (click)="onReserve()">Reservar</button>
+    <!-- margin-top:auto empuja los datos y el botón al fondo:
+         así todos los botones quedan a la misma altura aunque el texto mida distinto -->
+    <div class="tarjeta__datos">
+      <span>Horario {{ space.openingTime }}–{{ space.closingTime }}</span>
+      <span class="nivel-precio">{{ priceLevel }}</span>
+      <span>{{ price }}</span>
     </div>
+    <button type="button" class="boton-reservar" [class.boton-reservar--activo]="selected"
+            [attr.aria-expanded]="selected" aria-controls="reserva-en-linea"
+            (click)="onReserve()">
+      {{ selected ? 'Cerrar horario' : 'Ver horario y reservar' }}
+    </button>
   </div>
 </article>

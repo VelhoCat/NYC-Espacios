@@ -6,9 +6,10 @@ import { Subscription } from 'rxjs';
 
 import { WEEK_DAYS, DISTRICTS, Space, SERVICES } from '../../../models/space.model';
 import { emptySpaceForm, SpaceFormData } from '../../../models/forms/space-form-data';
-import { PRICE_LEVEL_LABEL, priceLevelFromRate, PRICE_LEVELS } from '../../../models/price-level.enum';
+import { PRICE_LEVEL_LABEL, PriceLevel, priceLevelFromRate, PRICE_LEVELS } from '../../../models/price-level.enum';
 import { SPACE_TYPE_LABEL, SPACE_TYPES } from '../../../models/space-type.enum';
 import { SpaceService } from '../../../services/space.service';
+import { ReservationService } from '../../../services/reservation.service';
 
 
 /**
@@ -45,7 +46,8 @@ export class SpaceFormComponent implements OnInit, OnDestroy {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private spaceService: SpaceService
+    private spaceService: SpaceService,
+    private reservationService: ReservationService
   ) { }
 
   ngOnInit(): void {
@@ -64,7 +66,7 @@ export class SpaceFormComponent implements OnInit, OnDestroy {
     this.sub?.unsubscribe();
   }
 
-  private loadForEdit(id: number): void {
+  private loadForEdit(id: number): number {
     this.spaceService.getById(id).subscribe({
       next: space => {
         this.editingId = space.id;
@@ -75,6 +77,7 @@ export class SpaceFormComponent implements OnInit, OnDestroy {
         this.editingId = null;
       }
     });
+    return id;
   }
 
   private toFormData(space: Space): SpaceFormData {
@@ -107,8 +110,9 @@ export class SpaceFormComponent implements OnInit, OnDestroy {
     return PRICE_LEVEL_LABEL[priceLevelFromRate(this.form.hourlyRate)];
   }
 
-  recalculatePriceLevel(): void {
+  recalculatePriceLevel(): PriceLevel {
     this.form.priceLevel = priceLevelFromRate(this.form.hourlyRate);
+    return this.form.priceLevel;
   }
 
   get daysSummary(): string {
@@ -124,20 +128,23 @@ export class SpaceFormComponent implements OnInit, OnDestroy {
     return this.form.availableDays.includes(value);
   }
 
-  toggleDay(value: number): void {
+  /** Agrega o quita un día. Devuelve los días resultantes (ordenados numéricamente). */
+  toggleDay(value: number): number[] {
     this.form.availableDays = this.isDaySelected(value)
       ? this.form.availableDays.filter(d => d !== value)
-      : [...this.form.availableDays, value].sort();
+      : [...this.form.availableDays, value].sort((a, b) => a - b);
+    return this.form.availableDays;
   }
 
   isServiceSelected(s: string): boolean {
     return this.form.services.includes(s);
   }
 
-  toggleService(s: string): void {
+  toggleService(s: string): string[] {
     this.form.services = this.isServiceSelected(s)
       ? this.form.services.filter(x => x !== s)
       : [...this.form.services, s];
+    return this.form.services;
   }
 
   // ───── Fotografía ─────
@@ -145,66 +152,70 @@ export class SpaceFormComponent implements OnInit, OnDestroy {
   /** Tamaño máximo de la fotografía: localStorage tiene ~5 MB en total. */
   private readonly MAX_PHOTO_SIZE = 1_000_000;
 
-  onPhotoSelected(event: Event): void {
+  /** Lee la foto elegida. Devuelve false si el archivo no es válido. */
+  onPhotoSelected(event: Event): boolean {
     this.error = '';
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) {
-      return;
+      return false;
     }
 
     if (!file.type.startsWith('image/')) {
       this.error = 'El archivo debe ser una imagen (jpg, png, webp...)';
       input.value = '';
-      return;
+      return false;
     }
     if (file.size > this.MAX_PHOTO_SIZE) {
       this.error = 'La imagen no puede superar 1 MB';
       input.value = '';
-      return;
+      return false;
     }
 
     const reader = new FileReader();
     reader.onload = () => this.form.photoUrl = reader.result as string;
     reader.readAsDataURL(file);
+    return true;
   }
 
-  removePhoto(): void {
+  removePhoto(): boolean {
     this.form.photoUrl = '';
+    return true;
   }
 
   // ───── Acciones ─────
 
-  clear(): void {
+  clear(): SpaceFormData {
     this.form = emptySpaceForm();
     this.success = '';
     this.error = '';
+    return this.form;
   }
 
-  cancelEdit(): void {
-    this.router.navigate(['/admin/espacios']);
+  cancelEdit(): Promise<boolean> {
+    return this.router.navigate(['/admin/espacios']);
   }
 
-  /** Crea o actualiza según haya o no un espacio en edición. */
-  saveSpace(): void {
+  /** Crea o actualiza según haya o no un espacio en edición. Devuelve false si el formulario tiene errores. */
+  saveSpace(): boolean {
     this.success = '';
     this.error = '';
 
     if (!this.form.name.trim()) {
       this.error = 'El nombre es obligatorio';
-      return;
+      return false;
     }
     if (this.form.capacity < 1) {
       this.error = 'La capacidad debe ser mayor que cero';
-      return;
+      return false;
     }
     if (this.form.availableDays.length === 0) {
       this.error = 'Debes elegir al menos un día disponible';
-      return;
+      return false;
     }
     if (this.form.closingTime <= this.form.openingTime) {
       this.error = 'La última hora de inicio debe ser posterior a la apertura';
-      return;
+      return false;
     }
 
     this.recalculatePriceLevel();
@@ -224,13 +235,19 @@ export class SpaceFormComponent implements OnInit, OnDestroy {
           this.saving = false;
           return;
         }
+        // Si cambiaron días u horario, las reservas futuras que ya no calzan se cancelan con aviso.
+        const affected = this.reservationService.handleSpaceChange(space.id, 'updated', space);
         this.saving = false;
-        this.router.navigate(['/admin/espacios']);
+        const notice = affected.length > 0
+          ? `Espacio "${space.name}" actualizado. ${affected.length} reserva(s) futura(s) quedaron fuera del nuevo horario: se cancelaron y se avisó a cada ciudadano.`
+          : `Espacio "${space.name}" actualizado.`;
+        this.router.navigate(['/admin/espacios'], { state: { notice } });
       },
       error: (e: Error) => {
         this.error = e.message;
         this.saving = false;
       }
     });
+    return true;
   }
 }

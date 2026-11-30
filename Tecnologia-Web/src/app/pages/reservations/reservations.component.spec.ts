@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CommonModule } from '@angular/common';
 import { RouterTestingModule } from '@angular/router/testing';
 
+import { SpacesSubnavComponent } from '../../components/spaces-subnav/spaces-subnav.component';
 import { ReservationsComponent } from './reservations.component';
 import { Reservation } from '../../models/reservation';
 import { ReservationStatus } from '../../models/reservation-status';
@@ -12,7 +13,7 @@ describe('ReservasComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CommonModule, RouterTestingModule],
+      imports: [CommonModule, RouterTestingModule, SpacesSubnavComponent],
       declarations: [ ReservationsComponent ]
     })
     .compileComponents();
@@ -38,11 +39,12 @@ describe('ReservasComponent', () => {
       reservation('b', 'Plaza', '2026-11-02', '15:00', '16:30', ReservationStatus.Pending, 30),
       reservation('c', 'Salón', '2026-10-20', '18:00', '20:00', ReservationStatus.Confirmed, 80),
       reservation('d', 'Salón', '2026-11-05', '09:00', '10:00', ReservationStatus.Rejected, 40),
-      reservation('e', 'Cancha', '2026-11-06', '09:00', '10:00', ReservationStatus.Cancelled, 25)
+      reservation('e', 'Cancha', '2026-11-06', '09:00', '10:00', ReservationStatus.Cancelled, 25),
+      reservation('f', 'Cancha', '2026-10-21', '11:00', '12:00', ReservationStatus.Ignored, 25)
     ], now);
 
-    expect(stats.total).toBe(5);
-    expect(stats.upcoming).toBe(2);              // a y b (c ya terminó; d y e no son válidas)
+    expect(stats.total).toBe(6);
+    expect(stats.upcoming).toBe(2);              // a y b (c ya terminó; d, e y f no son válidas)
     expect(stats.nextDate).toBe('2026-10-28');
     expect(stats.daysUntilNext).toBe(2);
     expect(stats.hoursBooked).toBe(5.5);         // 2 + 1.5 + 2
@@ -50,5 +52,6 @@ describe('ReservasComponent', () => {
     expect(stats.favoriteSpace).toBe('Plaza');
     expect(stats.approvalRate).toBe(67);         // 2 confirmadas de 3 resueltas
     expect(stats.byStatus.find(s => s.status === ReservationStatus.Pending)?.count).toBe(1);
+    expect(stats.byStatus.find(s => s.status === ReservationStatus.Ignored)?.count).toBe(1);   // sin respuesta
   });
 });

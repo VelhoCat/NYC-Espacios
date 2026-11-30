@@ -58,22 +58,22 @@ export class SpaceDetailComponent implements OnInit, OnDestroy {
    * Enlace con horario precargado: si la URL trae ?fecha=...&hora=...&horas=...,
    * el bloque llega preseleccionado y se salta directo al paso 2.
    */
-  private preloadBlockFromUrl(): void {
+  private preloadBlockFromUrl(): boolean {
     const date = this.route.snapshot.queryParamMap.get('fecha');
     const hour = this.route.snapshot.queryParamMap.get('hora');
     if (!date || !hour) {
-      return;
+      return false;
     }
     // URL mal armada: se ignora y el usuario se queda en el paso 1 (grilla).
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      return;
+      return false;
     }
 
     const hoursParam = Number(this.route.snapshot.queryParamMap.get('horas') ?? 1);
     const validStart = /^(?:[01]\d|2[0-3]):00$/.test(hour);
     if (!validStart || !Number.isInteger(hoursParam) || hoursParam < 1 || hoursParam > 4) {
       this.notify('El horario del enlace no es válido. Elige un bloque disponible.', 'advertencia');
-      return;
+      return false;
     }
 
     const startHour = Number(hour.slice(0, 2));
@@ -98,11 +98,12 @@ export class SpaceDetailComponent implements OnInit, OnDestroy {
         conflict ?? 'Ese horario no está disponible. Elige un bloque libre dentro del horario del espacio.',
         'advertencia'
       );
-      return;
+      return false;
     }
 
     this.block = { date, startTime: hour, endTime };
     this.step = 2;
+    return true;
   }
 
   ngOnDestroy(): void {
@@ -120,13 +121,15 @@ export class SpaceDetailComponent implements OnInit, OnDestroy {
   }
 
   /** Paso 1 → 2: rango confirmado en la grilla semanal (1 a 4 horas seguidas). */
-  selectBlock(block: TimeBlock): void {
+  selectBlock(block: TimeBlock): boolean {
     this.block = block;
     this.step = 2;
+    return true;
   }
 
-  changeSchedule(): void {
+  changeSchedule(): boolean {
     this.step = 1;
+    return true;
   }
 
   /** Horas que dura el rango elegido. */
@@ -169,27 +172,28 @@ export class SpaceDetailComponent implements OnInit, OnDestroy {
     return ranges;
   }
 
-  selectAttendees(value: number): void {
+  selectAttendees(value: number): boolean {
     this.attendees = value;
+    return true;
   }
 
   readableDate(date: string): string {
     return date.split('-').reverse().join('/');
   }
 
-  submitReservation(): void {
+  submitReservation(): boolean {
     if (!this.space || !this.block) {
-      return;
+      return false;
     }
     if (this.attendees < 1 || this.attendees > this.space.capacity) {
       this.notify('Selecciona el rango de asistentes.', 'advertencia');
-      return;
+      return false;
     }
 
     const user = this.auth.getCurrentUser();
     if (user === null) {
       this.notify('Debes iniciar sesión para reservar.', 'error');
-      return;
+      return false;
     }
 
     this.sending = true;
@@ -219,12 +223,13 @@ export class SpaceDetailComponent implements OnInit, OnDestroy {
         this.notify(e.message, 'error');
       }
     });
+    return true;
   }
 
   private notify(
     text: string,
     type: 'exito' | 'error' | 'advertencia' = 'error'
-  ): void {
+  ): boolean {
     this.message = text;
     this.messageType = type;
     this.messageVisible = true;
@@ -236,12 +241,14 @@ export class SpaceDetailComponent implements OnInit, OnDestroy {
     this.messageTimeout = setTimeout(() => {
       this.messageVisible = false;
     }, 6000);
+    return true;
   }
 
-  closeMessage(): void {
+  closeMessage(): boolean {
     this.messageVisible = false;
     if (this.messageTimeout) {
       clearTimeout(this.messageTimeout);
     }
+    return true;
   }
 }

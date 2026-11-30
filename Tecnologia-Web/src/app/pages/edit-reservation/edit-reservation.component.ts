@@ -89,14 +89,16 @@ export class EditReservationComponent implements OnInit, OnDestroy {
     return this.spaces.filter(space => space.enabled !== false || space.id === this.reservation?.spaceId);
   }
 
-  onSpaceChange(): void {
+  onSpaceChange(): boolean {
     this.selectedBlock = null;
     this.errorMessage = '';
+    return true;
   }
 
-  selectBlock(block: TimeBlock): void {
+  selectBlock(block: TimeBlock): boolean {
     this.selectedBlock = block;
     this.errorMessage = '';
+    return true;
   }
 
   get hasOverlap(): boolean {
@@ -131,18 +133,18 @@ export class EditReservationComponent implements OnInit, OnDestroy {
     }).format(new Date(`${value}T12:00:00`));
   }
 
-  save(): void {
-    if (!this.reservation || !this.selectedSpace || !this.selectedBlock) { return; }
+  save(): boolean {
+    if (!this.reservation || !this.selectedSpace || !this.selectedBlock) { return false; }
     this.errorMessage = '';
     const user = this.auth.getCurrentUser();
     if (!user) {
       this.errorMessage = 'Debes iniciar sesión para modificar una reserva.';
-      return;
+      return false;
     }
 
     if (this.hasOverlap) {
       this.errorMessage = 'El espacio ya está reservado en ese horario.';
-      return;
+      return false;
     }
 
     const changes: UpdateReservationDto = {
@@ -164,6 +166,7 @@ export class EditReservationComponent implements OnInit, OnDestroy {
           this.errorMessage = error.message;
         }
       });
+    return true;
   }
 
   private toMinutes(hour: string): number {

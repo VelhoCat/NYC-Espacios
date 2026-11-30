@@ -63,7 +63,11 @@
       </div>
 
       <div class="confirmar" *ngIf="deletingId === e.id">
-        <span>¿Eliminar "{{ e.name }}" del catálogo? Esta acción no se puede deshacer.</span>
+        <span>¿Eliminar "{{ e.name }}" del catálogo? Esta acción no se puede deshacer.
+          <b *ngIf="upcomingReservations(e.id) as count">
+            Se cancelarán {{ count }} reserva(s) futura(s) y se avisará a cada ciudadano.
+          </b>
+        </span>
         <button type="button" class="boton boton--peligro boton--chico"
                 (click)="confirmDelete()">Sí, eliminar</button>
         <button type="button" class="boton boton--contorno boton--chico"

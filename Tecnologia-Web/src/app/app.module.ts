@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { WeeklyScheduleComponent } from './components/weekly-schedule/weekly-schedule.component';
+import { SpacesSubnavComponent } from './components/spaces-subnav/spaces-subnav.component';
 import { SpaceCardComponent } from './components/space-card/space-card.component';
 
 import { AppRoutingModule } from './app-routing.module';
@@ -9,6 +10,7 @@ import { AppComponent } from './app.component';
 
 import { NavbarComponent } from './components/navbar/navbar.component';
 import { CatalogComponent } from './pages/catalog/catalog.component';
+import { MyReportsComponent } from './pages/my-reports/my-reports.component';
 import { HomeComponent } from './pages/home/home.component';
 import { ReservationsComponent } from './pages/reservations/reservations.component';
 import { AdminComponent } from './pages/admin/admin.component';
@@ -25,6 +27,7 @@ import { ProfileComponent } from './pages/profile/profile.component';
     NavbarComponent,
     HomeComponent,
     CatalogComponent,
+    MyReportsComponent,
     ReservationsComponent,
     AdminComponent,
     LoginComponent,
@@ -40,7 +43,8 @@ import { ProfileComponent } from './pages/profile/profile.component';
     AppRoutingModule,
     FormsModule,
     WeeklyScheduleComponent,
-    SpaceCardComponent
+    SpaceCardComponent,
+    SpacesSubnavComponent
   ],
 
   providers: [],

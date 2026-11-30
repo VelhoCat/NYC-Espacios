@@ -147,9 +147,14 @@ export class SpaceService {
     return of(updated).pipe(delay(LATENCY));
   }
 
-  remove(id: number): Observable<void> {
+  /** Elimina el espacio y devuelve el espacio eliminado. */
+  remove(id: number): Observable<Space> {
+    const current = this.spaces$.value.find(e => e.id === id);
+    if (!current) {
+      return throwError(() => new Error('Espacio no encontrado'));
+    }
     this.save(this.spaces$.value.filter(e => e.id !== id));
-    return of(void 0).pipe(delay(LATENCY));
+    return of(current).pipe(delay(LATENCY));
   }
 
   private nextId(): number {
@@ -157,8 +162,9 @@ export class SpaceService {
     return ids.length ? Math.max(...ids) + 1 : 1;
   }
 
-  private save(list: Space[]): void {
+  private save(list: Space[]): boolean {
     this.storage.write(STORAGE_KEY, list);
     this.spaces$.next(list);
+    return true;
   }
 }

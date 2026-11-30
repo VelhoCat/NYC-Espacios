@@ -1,5 +1,7 @@
 .pagina-reservas {
-  padding: 0 0 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 20px 56px;
 }
 
 /* Mismo estilo que el título "Espacios Públicos" de Inicio */
@@ -8,7 +10,7 @@
   padding-bottom: 8px;
   border-bottom: 4px solid var(--rojo, #D83933);
   color: var(--rojo, #D83933);
-  font-size: 1.55rem;
+  font-size: 1.9rem;
 }
 
 .volver { color: #1a4480; text-decoration: none; }
@@ -38,6 +40,7 @@
 .estado--en-uso { background: #d7ecff; color: #124a73; }
 .estado--cancelada { background: #eee; color: #555; }
 .estado--rechazada { background: #fde5e3; color: #b50909; }
+.estado--ignorada { background: #eee9f6; color: #5a4a8c; }
 
 .filtro-reservas { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
 .filtro-reservas label { color: #112f4e; font-weight: 700; }
@@ -132,7 +135,25 @@
 .segmento--en-uso { background: #1675b8; }
 .segmento--cancelada { background: #8a96a1; }
 .segmento--rechazada { background: #b50909; }
+.segmento--ignorada { background: #8f7fc0; }
 
 @media (max-width: 760px) {
   .resumen__tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.marca-especial {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #ede4f7;
+  color: #4b2a7a;
+  font-size: .72rem;
+  font-weight: 700;
+}
+.nota-admin {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid #b50909;
+  background: #fbefec;
+  color: #5c1a14;
+  font-size: .85rem;
 }

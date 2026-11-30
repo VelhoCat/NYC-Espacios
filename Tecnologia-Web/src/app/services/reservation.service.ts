@@ -5,12 +5,26 @@ import { Space } from '../models/space.model';
 import { ReservationStatus } from '../models/reservation-status';
 import { UpdateReservationDto } from '../models/update-reservation-dto';
 import { Reservation } from '../models/reservation';
+import { ADMIN_RECIPIENT } from '../models/app-notification';
 import { ReservationPolicyService, isWithinBookingHorizon } from './reservation-policy.service';
 import { SpaceService } from './space.service';
+import { NotificationService } from './notification.service';
+import { reservationEnd, reservationStart } from './reservation-time';
 
 const RESERVATIONS_KEY = 'reservations';
 const DEMO_EVENTS_UPDATED_KEY = 'reservationsDemoEventsV1';
 export const DEMO_USER_ID = 'u1';
+
+/** Duración máxima de una reserva normal; las especiales se limitan al horario del espacio. */
+export const MAX_HOURS_STANDARD = 4;
+/** Largo mínimo de la justificación de una reserva especial. */
+export const MIN_SPECIAL_REASON_LENGTH = 20;
+
+/** Qué le pasó a un espacio desde administración. */
+export type SpaceChange = 'updated' | 'disabled' | 'deleted';
+
+/** Dónde ve el ciudadano sus reservas. */
+const MY_RESERVATIONS_LINK = { link: '/reservas' };
 
 export interface NewReservation {
   spaceId: number;
@@ -21,7 +35,13 @@ export interface NewReservation {
   attendees: number;
   purpose?: string;
   hourlyRate: number;
+  /** Reserva especial sin tope propio de duración, sujeta al horario y aprobación. */
+  special?: boolean;
+  specialReason?: string;
 }
+
+/** Nota que ve el ciudadano cuando su solicitud quedó sin respuesta. */
+const IGNORED_NOTE = 'Administración no respondió la solicitud antes de que comenzara su horario.';
 
 /** HU-07 a HU-10: operaciones posteriores a la creación de una reserva. */
 @Injectable({ providedIn: 'root' })
@@ -31,7 +51,8 @@ export class ReservationService {
 
   constructor(
     private policy: ReservationPolicyService,
-    @Optional() private spaceService?: SpaceService
+    @Optional() private spaceService?: SpaceService,
+    @Optional() private notifications?: NotificationService
   ) {
     const now = new Date();
     let saved = localStorage.getItem(RESERVATIONS_KEY) === null
@@ -50,7 +71,8 @@ export class ReservationService {
       saved = [...saved, this.createExtraDemoReservation()];
     }
     localStorage.setItem(DEMO_EVENTS_UPDATED_KEY, 'true');
-    this.save(this.notExpired(saved));
+    this.save(this.notExpired(saved.map(reservation => this.withIgnoredStatus(reservation))));
+    this.expireUnansweredRequests(now);
     window.setInterval(() => this.purgeExpired(), 60_000);
   }
 
@@ -90,10 +112,18 @@ export class ReservationService {
       return throwError(() => new Error('La cantidad de asistentes no es válida.'));
     }
 
-    // Política: de 1 a 4 horas consecutivas por reserva.
+    // La reserva normal dura hasta 4 horas; la especial puede abarcar todo el horario del espacio.
+    const specialReason = data.specialReason?.trim() ?? '';
+    if (data.special && specialReason.length < MIN_SPECIAL_REASON_LENGTH) {
+      return throwError(() => new Error(
+        `Una reserva especial necesita una justificación de al menos ${MIN_SPECIAL_REASON_LENGTH} caracteres.`
+      ));
+    }
     const durationMinutes = this.toMinutes(data.endTime) - this.toMinutes(data.startTime);
-    if (durationMinutes > 240) {
-      return throwError(() => new Error('Una reserva puede durar como máximo 4 horas consecutivas.'));
+    if (!data.special && durationMinutes > MAX_HOURS_STANDARD * 60) {
+      return throwError(() => new Error(
+        `Una reserva normal puede durar como máximo ${MAX_HOURS_STANDARD} horas consecutivas. Para eventos más largos usa una reserva especial.`
+      ));
     }
 
     const start = new Date(`${data.date}T${data.startTime}:00`);
@@ -118,6 +148,8 @@ export class ReservationService {
 
     const reservation: Reservation = {
       ...data,
+      special: data.special || undefined,
+      specialReason: data.special ? specialReason : undefined,
       id: `res-${Date.now()}`,
       status: ReservationStatus.Pending,
       userId,
@@ -126,6 +158,12 @@ export class ReservationService {
     };
 
     this.save([reservation, ...this.reservations$.value]);
+    this.notifications?.push({
+      recipient: ADMIN_RECIPIENT,
+      title: reservation.special ? 'Nueva solicitud de reserva especial' : 'Nueva solicitud de reserva',
+      message: `${reservation.spaceName} · ${reservation.date} · ${reservation.startTime}–${reservation.endTime}`,
+      link: '/admin'
+    });
     return of(reservation).pipe(delay(180));
   }
 
@@ -236,8 +274,8 @@ export class ReservationService {
     }
 
     const durationMinutes = this.toMinutes(changes.endTime) - this.toMinutes(changes.startTime);
-    if (durationMinutes > 240) {
-      return throwError(() => new Error('Una reserva puede durar como máximo 4 horas consecutivas.'));
+    if (!current.special && durationMinutes > MAX_HOURS_STANDARD * 60) {
+      return throwError(() => new Error(`Una reserva normal puede durar como máximo ${MAX_HOURS_STANDARD} horas consecutivas.`));
     }
 
     const proposal: Reservation = {
@@ -309,6 +347,7 @@ export class ReservationService {
     const cancelled: Reservation = {
       ...current,
       status: ReservationStatus.Cancelled,
+      cancelledBy: 'citizen',
       updatedAt: now,
       cancelledAt: now
     };
@@ -324,9 +363,39 @@ export class ReservationService {
     return this.changeStatusAsAdmin(id, ReservationStatus.Confirmed, note);
   }
 
-  /** Administración: rechaza una reserva pendiente. */
-  reject(id: string, note?: string): Observable<Reservation> {
-    return this.changeStatusAsAdmin(id, ReservationStatus.Rejected, note);
+  /** Administración: rechaza una reserva pendiente. El motivo es obligatorio (se le muestra al ciudadano). */
+  reject(id: string, note: string): Observable<Reservation> {
+    if (!note.trim()) {
+      return throwError(() => new Error('Escribe el motivo del rechazo para informar al ciudadano.'));
+    }
+    return this.changeStatusAsAdmin(id, ReservationStatus.Rejected, note.trim());
+  }
+
+  /**
+   * Revisa si una solicitud pendiente todavía se puede aprobar: que no haya comenzado
+   * y que el espacio siga existiendo, habilitado y abierto en ese día y horario.
+   * Devuelve el motivo si no se puede, o null si está todo bien.
+   */
+  approvalProblem(reservation: Reservation, now = new Date()): string | null {
+    if (reservationStart(reservation).getTime() <= now.getTime()) {
+      return 'La solicitud ya venció: su horario comenzó sin haber sido aprobada.';
+    }
+    if (!this.spaceService) {
+      return null;
+    }
+    const space = this.spaceService.getSnapshot(reservation.spaceId);
+    if (!space) {
+      return 'El espacio de esta solicitud ya no existe.';
+    }
+    if (space.enabled === false) {
+      return 'El espacio está deshabilitado; no se pueden aprobar nuevas reservas.';
+    }
+    const scheduleError = this.validateSpaceSchedule(
+      space, reservation.date, reservation.startTime, reservation.endTime
+    );
+    return scheduleError
+      ? `El espacio cambió sus días u horarios y la solicitud ya no calza: ${scheduleError}`
+      : null;
   }
 
   private changeStatusAsAdmin(
@@ -340,6 +409,12 @@ export class ReservationService {
     }
     if (current.status !== ReservationStatus.Pending) {
       return throwError(() => new Error('Solo se pueden resolver reservas pendientes.'));
+    }
+    if (status === ReservationStatus.Confirmed) {
+      const problem = this.approvalProblem(current);
+      if (problem) {
+        return throwError(() => new Error(problem));
+      }
     }
 
     const updated: Reservation = {
@@ -355,7 +430,125 @@ export class ReservationService {
     this.save(this.reservations$.value.map(reservation =>
       reservation.id === id ? updated : reservation
     ));
+    const approved = status === ReservationStatus.Confirmed;
+    this.notifications?.push({
+      recipient: updated.userId,
+      title: approved ? 'Tu reserva fue aprobada' : 'Tu reserva fue rechazada',
+      message: approved
+        ? `${updated.spaceName} · ${updated.date} · ${updated.startTime}–${updated.endTime}. Comprobante ${updated.receipt}.`
+        : `${updated.spaceName} · ${updated.date}. Motivo: ${note}`,
+      ...MY_RESERVATIONS_LINK
+    });
     return of(updated).pipe(delay(180));
+  }
+
+  /**
+   * Administración cambió un espacio (editó sus días/horario, lo deshabilitó o lo eliminó).
+   * Las reservas futuras pendientes o confirmadas que ya no se pueden cumplir se cancelan
+   * por la municipalidad y se le avisa al ciudadano. Las que están en uso se respetan
+   * hasta su término, pero también se avisa. Devuelve las reservas afectadas.
+   */
+  handleSpaceChange(spaceId: number, change: SpaceChange, space?: Space, now = new Date()): Reservation[] {
+    const affected: Reservation[] = [];
+    const nowIso = now.toISOString();
+    const reasonFor = (reservation: Reservation): string | null => {
+      if (change === 'deleted') { return 'el espacio fue eliminado del catálogo'; }
+      if (change === 'disabled') { return 'el espacio fue deshabilitado'; }
+      const scheduleError = space
+        ? this.validateSpaceSchedule(space, reservation.date, reservation.startTime, reservation.endTime)
+        : null;
+      return scheduleError ? 'el espacio cambió sus días u horarios y tu horario ya no está disponible' : null;
+    };
+
+    const updatedList = this.reservations$.value.map(reservation => {
+      if (reservation.spaceId !== spaceId || !this.isActive(reservation)) {
+        return reservation;
+      }
+      const reason = reasonFor(reservation);
+      if (!reason) {
+        return reservation;
+      }
+      const started = reservationStart(reservation).getTime() <= now.getTime();
+      if (started) {
+        // Está en uso (o ya terminó): no se corta, pero se informa.
+        if (!this.hasEnded(reservation, now)) {
+          this.notifications?.push({
+            recipient: reservation.userId,
+            title: 'Cambio en un espacio que estás usando',
+            message: `${reservation.spaceName}: ${reason}. Tu reserva en curso se respeta hasta las ${reservation.endTime}.`,
+            ...MY_RESERVATIONS_LINK
+          });
+        }
+        return reservation;
+      }
+      const cancelled: Reservation = {
+        ...reservation,
+        status: ReservationStatus.Cancelled,
+        cancelledBy: 'municipality',
+        adminNote: `${reason.charAt(0).toUpperCase()}${reason.slice(1)}.`,
+        updatedAt: nowIso,
+        cancelledAt: nowIso
+      };
+      affected.push(cancelled);
+      this.notifications?.push({
+        recipient: reservation.userId,
+        title: 'Tu reserva fue cancelada por la municipalidad',
+        message: `${reservation.spaceName} · ${reservation.date} · ${reservation.startTime}–${reservation.endTime}: ${reason}. Puedes elegir otro espacio u horario.`,
+        ...MY_RESERVATIONS_LINK
+      });
+      return cancelled;
+    });
+
+    if (affected.length > 0) {
+      this.save(updatedList);
+    }
+    return affected;
+  }
+
+  /** Reservas pendientes o confirmadas de un espacio que aún no comienzan. */
+  countUpcomingActive(spaceId: number, now = new Date()): number {
+    return this.reservations$.value.filter(reservation =>
+      reservation.spaceId === spaceId && this.isActive(reservation) &&
+      reservationStart(reservation).getTime() > now.getTime()
+    ).length;
+  }
+
+  /**
+   * Solicitudes pendientes cuyo horario ya comenzó sin respuesta: quedan como "Ignorada"
+   * (ni aprobadas ni rechazadas) para que no sigan "pendientes" para siempre. Devuelve cuántas cambiaron.
+   */
+  expireUnansweredRequests(now = new Date()): number {
+    let expired = 0;
+    const list = this.reservations$.value.map(reservation => {
+      if (reservation.status !== ReservationStatus.Pending ||
+          reservationStart(reservation).getTime() > now.getTime()) {
+        return reservation;
+      }
+      expired++;
+      this.notifications?.push({
+        recipient: reservation.userId,
+        title: 'Tu solicitud venció sin respuesta',
+        message: `${reservation.spaceName} · ${reservation.date} · ${reservation.startTime}: administración no alcanzó a revisarla a tiempo.`,
+        ...MY_RESERVATIONS_LINK
+      });
+      return {
+        ...reservation,
+        status: ReservationStatus.Ignored,
+        adminNote: IGNORED_NOTE,
+        updatedAt: now.toISOString()
+      };
+    });
+    if (expired > 0) {
+      this.save(list);
+    }
+    return expired;
+  }
+
+  /** Datos guardados antes de existir "Ignorada": las rechazadas por vencimiento pasan a ese estado. */
+  private withIgnoredStatus(reservation: Reservation): Reservation {
+    return reservation.status === ReservationStatus.Rejected && reservation.adminNote?.startsWith('La solicitud venció')
+      ? { ...reservation, status: ReservationStatus.Ignored, adminNote: IGNORED_NOTE }
+      : reservation;
   }
 
   /** Administración: publica (o reemplaza) el reporte cuando la reserva ya terminó. */
@@ -406,7 +599,7 @@ export class ReservationService {
       this.hasEnded(reservation, now) && !this.isExpired(reservation, now);
   }
 
-  removeFromHistory(id: string, userId: string): Observable<void> {
+  removeFromHistory(id: string, userId: string): Observable<Reservation> {
     const current = this.findOwn(id, userId);
     if (!current) {
       return throwError(() => new Error('Reserva no encontrada o sin autorización.'));
@@ -415,7 +608,7 @@ export class ReservationService {
       return throwError(() => new Error('Solo puedes eliminar del historial una reserva cuyo horario ya terminó.'));
     }
     this.save(this.reservations$.value.filter(reservation => reservation.id !== id));
-    return of(void 0).pipe(delay(180));
+    return of(current).pipe(delay(180));
   }
 
   private findOwn(id: string, userId: string): Reservation | undefined {
@@ -449,17 +642,21 @@ export class ReservationService {
     return now.getTime() >= end.getTime() + 3 * 24 * 60 * 60 * 1000;
   }
 
-  private purgeExpired(): void {
+  /** Quita del historial lo que ya cumplió sus 3 días y vence solicitudes sin respuesta. */
+  private purgeExpired(): number {
+    this.expireUnansweredRequests();
     const currentList = this.reservations$.value;
     const kept = this.notExpired(currentList);
     if (kept.length !== currentList.length) {
       this.save(kept);
     }
+    return currentList.length - kept.length;
   }
 
-  private save(reservations: Reservation[]): void {
+  private save(reservations: Reservation[]): Reservation[] {
     localStorage.setItem(RESERVATIONS_KEY, JSON.stringify(reservations));
     this.reservations$.next(reservations);
+    return reservations;
   }
 
   private calculateCost(rate: number, start: string, end: string): number {

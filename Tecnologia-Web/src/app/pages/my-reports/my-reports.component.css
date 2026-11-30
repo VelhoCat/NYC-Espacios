@@ -1,0 +1,64 @@
+.mis-reportes { max-width: 1100px; margin: 0 auto; padding: 28px 20px 56px; }
+.boton { text-decoration: none; }
+.titulo-seccion {
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 4px solid var(--rojo, #D83933);
+  color: var(--rojo, #D83933);
+  font-size: 1.9rem;
+}
+.introduccion { margin: 0 0 18px; color: #565c65; }
+.mensaje { margin: 0 0 14px; padding: 10px 14px; border-left: 4px solid #008817; background: #ecf3ec; }
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.filtro {
+  padding: 7px 14px;
+  border: 1px solid var(--navy, #112F4E);
+  border-radius: 999px;
+  background: white;
+  color: var(--navy, #112F4E);
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.filtro span { margin-left: 4px; opacity: .7; }
+.filtro--activo { background: var(--navy, #112F4E); color: white; }
+.vacio { padding: 28px 20px; border: 1px solid #dfe1e2; border-radius: 9px; color: #565c65; text-align: center; }
+.vacio h3 { margin: 0 0 6px; color: var(--navy, #112F4E); }
+.reporte {
+  margin-bottom: 12px;
+  padding: 16px 18px;
+  border: 1px solid #dfe1e2;
+  border-left: 4px solid #98a2ab;
+  border-radius: 9px;
+  background: white;
+}
+.reporte--pendiente { border-left-color: #e5a000; }
+.reporte__cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.reporte h3 { margin: 0 0 4px; color: var(--navy, #112F4E); font-size: 1.05rem; }
+.reporte small { color: #565c65; }
+.reporte p { margin: 10px 0 0; color: #3d4551; }
+.respuesta { padding: 10px 12px; background: #f4f7fa; }
+.reporte__pie { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.reporte__pie small { margin-right: auto; }
+.confirmar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.estado { padding: 4px 10px; border-radius: 999px; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.estado--pending { background: #fff3cd; color: #7a5c00; }
+.estado--accepted { background: #d9f2e5; color: #14532d; }
+.estado--rejected { background: #eee; color: #555; }
+.boton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--navy, #112F4E);
+  border-radius: 5px;
+  background: var(--navy, #112F4E);
+  color: white;
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.boton--secundario { background: white; color: var(--navy, #112F4E); }
+.boton--peligro { border-color: #b50909; background: white; color: #b50909; }

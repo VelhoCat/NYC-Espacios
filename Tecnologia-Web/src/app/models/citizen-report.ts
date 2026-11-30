@@ -14,4 +14,9 @@ export interface CitizenReport {
   status: CitizenReportStatus;
   resolvedAt?: string;
   resolutionDetail?: string;
+  /** El ciudadano lo quitó de "Mis reportes" (administración lo sigue viendo). */
+  hiddenForUser?: boolean;
 }
+
+/** Días que un reporte resuelto sigue visible en "Mis reportes" antes de ocultarse solo. */
+export const REPORT_RETENTION_DAYS = 30;

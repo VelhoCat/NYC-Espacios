@@ -1,10 +1,13 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Injectable, Optional } from '@angular/core';
+import { BehaviorSubject, Observable, map } from 'rxjs';
 
-import { CitizenReport, CitizenReportStatus } from '../models/citizen-report';
+import { ADMIN_RECIPIENT } from '../models/app-notification';
+import { CitizenReport, CitizenReportStatus, REPORT_RETENTION_DAYS } from '../models/citizen-report';
 import { Reservation } from '../models/reservation';
 import { ReservationStatus } from '../models/reservation-status';
 import { User } from '../models/user';
+import { NotificationService } from './notification.service';
+import { reservationEnd, reservationStart } from './reservation-time';
 
 const CITIZEN_REPORTS_KEY = 'citizenReports';
 
@@ -25,8 +28,52 @@ function isCitizenReport(value: unknown): value is CitizenReport {
 export class CitizenReportService {
   private readonly reports$ = new BehaviorSubject<CitizenReport[]>(this.read());
 
+  constructor(@Optional() private notifications?: NotificationService) { }
+
+  /** Todos los reportes (vista de administración). */
   list(): Observable<CitizenReport[]> {
     return this.reports$.asObservable();
+  }
+
+  /**
+   * "Mis reportes" del ciudadano: sin los que eliminó ni los resueltos hace más de
+   * REPORT_RETENTION_DAYS días (así no se acumulan).
+   */
+  listForUser(userId: string, now = new Date()): Observable<CitizenReport[]> {
+    return this.reports$.pipe(map(reports => reports
+      .filter(report => report.userId === userId && this.isVisibleForUser(report, now))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))));
+  }
+
+  isVisibleForUser(report: CitizenReport, now = new Date()): boolean {
+    if (report.hiddenForUser) {
+      return false;
+    }
+    if (report.status === 'pending' || !report.resolvedAt) {
+      return true;
+    }
+    const limit = new Date(report.resolvedAt).getTime() + REPORT_RETENTION_DAYS * 86_400_000;
+    return now.getTime() < limit;
+  }
+
+  /**
+   * El ciudadano elimina un reporte de su lista.
+   * - Pendiente: se retira (administración ya no lo verá).
+   * - Resuelto: se oculta solo para el ciudadano; administración conserva el registro.
+   * Devuelve el reporte afectado.
+   */
+  removeForUser(id: string, userId: string): CitizenReport {
+    const report = this.reports$.value.find(item => item.id === id && item.userId === userId);
+    if (!report) {
+      throw new Error('No se encontró el reporte o no te pertenece.');
+    }
+    if (report.status === 'pending') {
+      this.save(this.reports$.value.filter(item => item.id !== id));
+      return report;
+    }
+    const hidden = { ...report, hiddenForUser: true };
+    this.save(this.reports$.value.map(item => item.id === id ? hidden : item));
+    return hidden;
   }
 
   resolve(id: string, status: Exclude<CitizenReportStatus, 'pending'>, detail: string): CitizenReport {
@@ -43,6 +90,12 @@ export class CitizenReportService {
     }
     const updated = { ...report, status, resolutionDetail: cleanDetail, resolvedAt: new Date().toISOString() };
     this.save(this.reports$.value.map(item => item.id === id ? updated : item));
+    this.notifications?.push({
+      recipient: report.userId,
+      title: status === 'accepted' ? 'Tu reporte fue aceptado' : 'Tu reporte fue rechazado',
+      message: `"${report.subject}" (${report.spaceName}). Respuesta: ${cleanDetail}`,
+      link: '/reportes'
+    });
     return updated;
   }
 
@@ -50,8 +103,8 @@ export class CitizenReportService {
     if (reservation.status !== ReservationStatus.Confirmed) {
       return false;
     }
-    const start = new Date(`${reservation.date}T${reservation.startTime}:00`);
-    const end = new Date(`${reservation.endDate ?? reservation.date}T${reservation.endTime}:00`);
+    const start = reservationStart(reservation);
+    const end = reservationEnd(reservation);
     if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
       return false;
     }
@@ -91,6 +144,12 @@ export class CitizenReportService {
       status: 'pending'
     };
     this.save([report, ...this.reports$.value]);
+    this.notifications?.push({
+      recipient: ADMIN_RECIPIENT,
+      title: 'Nuevo reporte ciudadano',
+      message: `${report.subject} · ${report.spaceName}`,
+      link: '/admin/reportes'
+    });
     return report;
   }
 
@@ -107,8 +166,9 @@ export class CitizenReportService {
     return reports.map(report => ({ ...report, status: report.status ?? 'pending' }));
   }
 
-  private save(reports: CitizenReport[]): void {
+  private save(reports: CitizenReport[]): CitizenReport[] {
     localStorage.setItem(CITIZEN_REPORTS_KEY, JSON.stringify(reports));
     this.reports$.next(reports);
+    return reports;
   }
 }
