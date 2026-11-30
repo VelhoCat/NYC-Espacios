@@ -95,6 +95,16 @@ button {
   color: white;
 }
 
+.fila-rechazo { background: #fff8e6; }
+.fila-rechazo td { padding: 12px 16px; }
+.formulario-rechazo { display: grid; gap: 8px; max-width: 720px; }
+.formulario-rechazo label { font-size: .85em; font-weight: 700; }
+.formulario-rechazo textarea { box-sizing: border-box; width: 100%; min-height: 72px; padding: 9px; border: 1px solid #aab5c0; border-radius: 5px; font: inherit; resize: vertical; }
+.formulario-rechazo textarea:focus-visible { outline: 3px solid var(--cian, #00BDE3); outline-offset: 1px; }
+.error-rechazo { margin: 0; color: #a21d1a; font-size: .85em; font-weight: 700; }
+.formulario-rechazo div { display: flex; gap: 6px; }
+.btn-secundario { border: 1px solid var(--navy, #112F4E); background: white; color: var(--navy, #112F4E); }
+
 .estado {
   display: inline-block;
   font-size: 0.85em;
