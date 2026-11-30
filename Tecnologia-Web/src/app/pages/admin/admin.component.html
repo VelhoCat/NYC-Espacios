@@ -27,7 +27,8 @@
       <th>Costo</th>
       <th>Acciones</th>
     </tr>
-    <tr *ngFor="let reservation of pending">
+    <ng-container *ngFor="let reservation of pending">
+    <tr>
       <td>{{ reservation.spaceName }}</td>
       <td>{{ reservation.date }}</td>
       <td>{{ reservation.startTime }} – {{ reservation.endTime }}</td>
@@ -35,10 +36,26 @@
       <td>{{ reservation.purpose || '—' }}</td>
       <td>{{ reservation.totalCost !== undefined ? ('$' + reservation.totalCost) : '—' }}</td>
       <td>
-        <button class="btn-aprobar" (click)="approve(reservation)">Aprobar</button>
-        <button class="btn-rechazar" (click)="reject(reservation)">Rechazar</button>
+        <button type="button" class="btn-aprobar" (click)="approve(reservation)">Aprobar</button>
+        <button type="button" class="btn-rechazar" (click)="startReject(reservation)"
+                *ngIf="rejectingId !== reservation.id">Rechazar</button>
       </td>
     </tr>
+    <tr *ngIf="rejectingId === reservation.id" class="fila-rechazo">
+      <td colspan="7">
+        <form class="rechazo" (ngSubmit)="confirmReject(reservation)" novalidate>
+          <label [for]="'motivo-' + reservation.id">Motivo del rechazo (lo verá el ciudadano)</label>
+          <textarea [id]="'motivo-' + reservation.id" name="motivo" [(ngModel)]="rejectNote"
+                    (ngModelChange)="rejectError = ''" rows="3" maxlength="300" required></textarea>
+          <p class="rechazo__error" *ngIf="rejectError" role="alert">{{ rejectError }}</p>
+          <div>
+            <button type="submit" class="btn-rechazar">Confirmar rechazo</button>
+            <button type="button" class="btn-secundario" (click)="cancelReject()">Volver</button>
+          </div>
+        </form>
+      </td>
+    </tr>
+    </ng-container>
   </table>
 
   <h2>Historial</h2>

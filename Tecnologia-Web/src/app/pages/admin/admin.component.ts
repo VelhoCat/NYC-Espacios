@@ -15,6 +15,9 @@ export class AdminComponent implements OnInit, OnDestroy {
   reservations: Reservation[] = [];
   message = '';
   now = new Date();
+  rejectingId: string | null = null;
+  rejectNote = '';
+  rejectError = '';
   readonly statusConfig = STATUS_CONFIG;
 
   private subscription?: Subscription;
@@ -58,10 +61,36 @@ export class AdminComponent implements OnInit, OnDestroy {
     });
   }
 
-  reject(reservation: Reservation): void {
-    this.reservationService.reject(reservation.id, 'No cumple los requisitos municipales.').subscribe({
-      next: rejected => this.message = `Reserva de ${rejected.spaceName} rechazada.`,
-      error: (error: Error) => this.message = error.message
+  startReject(reservation: Reservation): string {
+    this.rejectingId = reservation.id;
+    this.rejectNote = '';
+    this.rejectError = '';
+    return reservation.id;
+  }
+
+  cancelReject(): boolean {
+    this.rejectingId = null;
+    this.rejectNote = '';
+    this.rejectError = '';
+    return true;
+  }
+
+  confirmReject(reservation: Reservation): boolean {
+    if (!this.rejectNote.trim()) {
+      this.rejectError = 'Escribe el motivo del rechazo: el ciudadano lo verá en su aviso.';
+      return false;
+    }
+    this.rejectError = '';
+    this.reservationService.reject(reservation.id, this.rejectNote.trim()).subscribe({
+      next: rejected => {
+        this.cancelReject();
+        this.message = `Reserva de ${rejected.spaceName} rechazada. Se avisó al ciudadano.`;
+      },
+      error: (error: Error) => {
+        this.rejectError = error.message;
+        this.message = error.message;
+      }
     });
+    return true;
   }
 }
