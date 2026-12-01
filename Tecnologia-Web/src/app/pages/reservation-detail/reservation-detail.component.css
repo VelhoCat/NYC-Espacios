@@ -21,6 +21,7 @@
 .estado--en-uso { background: #d7ecff; color: #124a73; }
 .estado--cancelada { background: #f0f0f0; color: #565c65; }
 .estado--rechazada { background: #f4e3db; color: #b50909; }
+.estado--ignorada { background: #eee9f6; color: #5a4a8c; }
 .no-encontrada { padding: 48px 20px; border: 1px solid #dfe1e2; border-radius: 9px; text-align: center; }
 .no-encontrada .boton { margin-top: 14px; }
 @media (max-width: 560px) { .detalle dl { grid-template-columns: 1fr; } .detalle header { flex-direction: column; } }

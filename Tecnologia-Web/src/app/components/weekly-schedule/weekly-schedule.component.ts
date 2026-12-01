@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import {
-  Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output
+  Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges
 } from '@angular/core';
 import { Subscription } from 'rxjs';
 
@@ -32,8 +32,8 @@ interface ScheduleRow {
 const DAY_NAMES = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'];
 const MONTH_NAMES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
-/** Máximo de bloques consecutivos por reserva (política municipal). */
-const MAX_BLOCKS = 4;
+/** Máximo de bloques consecutivos por reserva normal (política municipal). */
+const DEFAULT_MAX_BLOCKS = 4;
 
 /** Separación mínima (horas) entre reservas propias del mismo espacio y día. */
 const SEPARATION_HOURS = 4;
@@ -60,6 +60,8 @@ export class WeeklyScheduleComponent implements OnInit, OnChanges, OnDestroy {
   @Input() advanceHours = 0;
   /** Reserva que se está editando: no debe bloquear su propio horario. */
   @Input() excludedReservationId?: string;
+  /** Bloques consecutivos permitidos: 4 en una reserva normal, 8 en una especial (HU-17). */
+  @Input() maxBlocks = DEFAULT_MAX_BLOCKS;
 
   @Output() blockSelected = new EventEmitter<TimeBlock>();
 
@@ -88,8 +90,12 @@ export class WeeklyScheduleComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  ngOnChanges(): void {
-    this.clearSelection();
+  ngOnChanges(changes: SimpleChanges): void {
+    // Cambiar solo el máximo de bloques no borra la selección, salvo que ya lo supere.
+    const onlyMaxChanged = Object.keys(changes).every(key => key === 'maxBlocks');
+    if (!onlyMaxChanged || this.selectedHours.length > this.maxBlocks) {
+      this.clearSelection();
+    }
     this.buildWeek();
   }
 
@@ -97,13 +103,14 @@ export class WeeklyScheduleComponent implements OnInit, OnChanges, OnDestroy {
     this.sub?.unsubscribe();
   }
 
-  changeWeek(step: number): void {
+  changeWeek(step: number): boolean {
     if (step > 0 && !this.canNextWeek) {
-      return;
+      return false;
     }
     this.weekOffset = Math.max(0, this.weekOffset + step);
     this.clearSelection();
     this.buildWeek();
+    return true;
   }
 
   get canNextWeek(): boolean {
@@ -123,9 +130,9 @@ export class WeeklyScheduleComponent implements OnInit, OnChanges, OnDestroy {
    * - clic en el bloque anterior/siguiente al rango: lo extiende (máx. 4);
    * - clic en un extremo del rango: lo quita; en el medio: reinicia ahí.
    */
-  pick(cell: BlockCell): void {
+  pick(cell: BlockCell): boolean {
     if (!this.selectable || cell.busy || cell.disabled) {
-      return;
+      return false;
     }
     this.notice = '';
 
@@ -133,7 +140,7 @@ export class WeeklyScheduleComponent implements OnInit, OnChanges, OnDestroy {
     if (this.selectedDate !== cell.date) {
       this.selectedDate = cell.date;
       this.selectedHours = [cell.startTime];
-      return;
+      return true;
     }
 
     const hours = [...this.selectedHours];
@@ -150,7 +157,7 @@ export class WeeklyScheduleComponent implements OnInit, OnChanges, OnDestroy {
       } else {
         this.selectedHours = [cell.startTime];   // quitar el medio la rompería
       }
-      return;
+      return true;
     }
 
     const hour = Number(cell.startTime.split(':')[0]);
@@ -158,31 +165,33 @@ export class WeeklyScheduleComponent implements OnInit, OnChanges, OnDestroy {
     const last = Number(hours[hours.length - 1].split(':')[0]);
 
     if (hour === last + 1 || hour === first - 1) {
-      if (hours.length >= MAX_BLOCKS) {
-        this.notice = `Máximo ${MAX_BLOCKS} horas consecutivas por reserva.`;
-        return;
+      if (hours.length >= this.maxBlocks) {
+        this.notice = `Máximo ${this.maxBlocks} horas consecutivas por reserva.`;
+        return false;
       }
       this.selectedHours = hour === last + 1
         ? [...hours, cell.startTime]
         : [cell.startTime, ...hours];
-      return;
+      return true;
     }
 
     // No es consecutivo (dejaría un salto): la selección parte de nuevo ahí.
     this.notice = 'Los bloques deben ser consecutivos; la selección partió de nuevo.';
     this.selectedHours = [cell.startTime];
+    return true;
   }
 
-  clearSelection(): void {
+  clearSelection(): boolean {
     this.selectedDate = null;
     this.selectedHours = [];
     this.notice = '';
+    return true;
   }
 
   /** Emite el rango elegido como una sola reserva (inicio y fin). */
-  confirmSelection(): void {
+  confirmSelection(): boolean {
     if (this.selectedDate === null || this.selectedHours.length === 0) {
-      return;
+      return false;
     }
     const startTime = this.selectedHours[0];
     const endHour = Number(this.selectedHours[this.selectedHours.length - 1].split(':')[0]) + 1;
@@ -192,6 +201,7 @@ export class WeeklyScheduleComponent implements OnInit, OnChanges, OnDestroy {
       startTime,
       endTime: String(endHour).padStart(2, '0') + ':00'
     });
+    return true;
   }
 
   isSelected(cell: BlockCell): boolean {
@@ -217,9 +227,9 @@ export class WeeklyScheduleComponent implements OnInit, OnChanges, OnDestroy {
 
   // ───── Construcción de la grilla ─────
 
-  private buildWeek(): void {
+  private buildWeek(): boolean {
     if (!this.space) {
-      return;
+      return false;
     }
 
     const monday = this.mondayOfWeek();
@@ -240,6 +250,7 @@ export class WeeklyScheduleComponent implements OnInit, OnChanges, OnDestroy {
     this.weekLabel =
       `${monday.getDate()} ${MONTH_NAMES[monday.getMonth()]} ${monday.getFullYear()} – ` +
       `${friday.getDate()} ${MONTH_NAMES[friday.getMonth()]} ${friday.getFullYear()}`;
+    return true;
   }
 
   /** Lunes de la semana mostrada; los fines de semana saltan a la siguiente. */

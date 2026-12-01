@@ -37,7 +37,7 @@
 
         <app-weekly-schedule *ngIf="selectedSpace" [space]="selectedSpace"
           [selectable]="true" [advanceHours]="24"
-          [excludedReservationId]="reservation.id"
+          [excludedReservationId]="reservation.id" [maxBlocks]="reservation.special ? 8 : 4"
           (blockSelected)="selectBlock($event)">
         </app-weekly-schedule>
 

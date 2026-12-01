@@ -42,8 +42,8 @@
           <div><dt>Reportes</dt><dd>{{ reports.length }}</dd></div>
         </dl>
         <div class="actividad__acciones">
-          <a routerLink="/inicio" [queryParams]="{ seccion: 'espacios' }" class="boton">Reservar un espacio</a>
-          <a routerLink="/inicio" [queryParams]="{ seccion: 'reservas' }" class="enlace-gestionar">Ir a Mis reservas</a>
+          <a routerLink="/inicio" fragment="espacios-publicos" class="boton">Reservar un espacio</a>
+          <a routerLink="/reservas" class="enlace-gestionar">Ir a Mis reservas</a>
         </div>
       </section>
     </div>
@@ -53,7 +53,7 @@
 
       <p *ngIf="reservations.length === 0" class="vacio">
         Aún no tienes reservas asociadas a tu cuenta.
-        <a routerLink="/inicio" [queryParams]="{ seccion: 'espacios' }">Explorar Espacios Públicos</a>
+        <a routerLink="/inicio" fragment="espacios-publicos">Explorar Espacios Públicos</a>
       </p>
 
       <article class="reserva-perfil" *ngFor="let reservation of reservations">
@@ -97,7 +97,9 @@
       </article>
 
       <div class="reportes-enviados" *ngIf="reports.length > 0">
-        <h2>Mis reportes ({{ reports.length }})</h2>
+        <h2>Mis reportes ({{ reports.length }})
+          <a routerLink="/reportes" class="ver-todos">Gestionar</a>
+        </h2>
         <article class="reporte-enviado" *ngFor="let report of reports">
           <div class="reporte-enviado__encabezado">
             <h4>{{ report.subject }}</h4>

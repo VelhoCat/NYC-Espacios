@@ -118,3 +118,32 @@ button {
 .estado--en-uso { background: #d7ecff; color: #124a73; }
 .estado--cancelada { background: #eceef1; color: #5c6a79; }
 .estado--rechazada { background: #fbe1e0; color: #D83933; }
+.estado--ignorada { background: #eee9f6; color: #5a4a8c; }
+
+.aviso--error { border-left-color: #b50909; background: #fbefec; color: #5c1a14; }
+.marca-especial {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ede4f7;
+  color: #4b2a7a;
+  font-size: .72rem;
+  font-weight: 700;
+}
+.justificacion { margin: 6px 0 0; color: #3d4551; font-size: .82rem; }
+.fila--bloqueada { background: #fff8e6; }
+.problema { margin: 0 0 6px; color: #7a5200; font-size: .8rem; }
+.acciones button:disabled { opacity: .45; cursor: not-allowed; }
+.rechazo { display: grid; gap: 6px; min-width: 220px; }
+.rechazo label { font-size: .8rem; font-weight: 700; }
+.rechazo textarea { font: inherit; font-size: .85rem; }
+.rechazo div { display: flex; gap: 6px; }
+.btn-secundario {
+  padding: 6px 10px;
+  border: 1px solid var(--navy, #112F4E);
+  border-radius: 5px;
+  background: white;
+  color: var(--navy, #112F4E);
+  cursor: pointer;
+}

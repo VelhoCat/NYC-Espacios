@@ -7,6 +7,7 @@ import { Reservation } from '../../models/reservation';
 import { ReservationService } from '../../services/reservation.service';
 import { AuthService } from '../../services/auth.service';
 import { ReservationPolicyService } from '../../services/reservation-policy.service';
+import { displayStatus } from '../../services/reservation-time';
 
 @Component({
   selector: 'app-reservation-detail',
@@ -55,13 +56,7 @@ export class ReservationDetailComponent implements OnInit, OnDestroy {
   }
 
   displayStatus(reservation: Reservation): ReservationStatus {
-    if (reservation.status !== ReservationStatus.Confirmed) { return reservation.status; }
-    const start = new Date(`${reservation.date}T${reservation.startTime}:00`);
-    const end = new Date(`${reservation.endDate ?? reservation.date}T${reservation.endTime}:00`);
-    return !Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) &&
-      this.now.getTime() >= start.getTime() && this.now.getTime() < end.getTime()
-      ? ReservationStatus.InUse
-      : ReservationStatus.Confirmed;
+    return displayStatus(reservation, this.now);
   }
 
   get canModify(): boolean {

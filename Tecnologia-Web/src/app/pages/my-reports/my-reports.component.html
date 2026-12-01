@@ -1,0 +1,59 @@
+<main class="mis-reportes">
+  <app-spaces-subnav></app-spaces-subnav>
+  <h1 class="titulo-seccion">Mis reportes</h1>
+  <p class="introduccion">
+    Reportes que enviaste sobre el uso de tus reservas y la respuesta de administración.
+    Los reportes resueltos se ocultan solos después de {{ retentionDays }} días; también puedes eliminarlos antes.
+  </p>
+
+  <p class="mensaje" *ngIf="message" role="status">{{ message }}</p>
+
+  <div class="filtros" role="group" aria-label="Filtrar reportes por estado" *ngIf="reports.length > 0">
+    <button type="button" *ngFor="let f of filters" class="filtro"
+            [class.filtro--activo]="filter === f.value" [attr.aria-pressed]="filter === f.value"
+            (click)="setFilter(f.value)">
+      {{ f.label }} <span>{{ count(f.value) }}</span>
+    </button>
+  </div>
+
+  <div class="vacio" *ngIf="reports.length === 0">
+    <h3>No tienes reportes</h3>
+    <p>Puedes reportar un problema mientras usas un espacio o hasta tres días después, desde "Mis reservas".</p>
+    <a routerLink="/reservas" class="boton">Ir a Mis reservas</a>
+  </div>
+
+  <p class="vacio" *ngIf="reports.length > 0 && visibleReports.length === 0">
+    No hay reportes con ese estado.
+  </p>
+
+  <article class="reporte" *ngFor="let report of visibleReports; trackBy: byId"
+           [class.reporte--pendiente]="report.status === 'pending'">
+    <div class="reporte__cabecera">
+      <div>
+        <h3>{{ report.subject }}</h3>
+        <small>{{ report.spaceName }} · reserva del {{ readableDate(report.reservationDate) }}
+          · enviado {{ report.createdAt | date:'short' }}</small>
+      </div>
+      <span class="estado" [ngClass]="'estado--' + report.status">{{ statusLabel[report.status] }}</span>
+    </div>
+
+    <p>{{ report.description }}</p>
+    <p class="respuesta" *ngIf="report.resolutionDetail">
+      <b>Respuesta de administración:</b> {{ report.resolutionDetail }}
+    </p>
+
+    <div class="reporte__pie">
+      <small *ngIf="daysLeft(report) as days">Se ocultará en {{ days }} {{ days === 1 ? 'día' : 'días' }}.</small>
+      <ng-container *ngIf="confirmingId !== report.id">
+        <button type="button" class="boton boton--peligro" (click)="askRemove(report)">
+          {{ report.status === 'pending' ? 'Retirar reporte' : 'Eliminar de mi lista' }}
+        </button>
+      </ng-container>
+      <div class="confirmar" *ngIf="confirmingId === report.id" role="group" aria-label="Confirmar eliminación">
+        <span>{{ report.status === 'pending' ? '¿Retirar este reporte? Administración ya no lo verá.' : '¿Eliminar de tu lista?' }}</span>
+        <button type="button" class="boton boton--peligro" (click)="remove(report)">Sí, eliminar</button>
+        <button type="button" class="boton boton--secundario" (click)="cancelRemove()">No</button>
+      </div>
+    </div>
+  </article>
+</main>

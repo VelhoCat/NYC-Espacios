@@ -1,83 +1,64 @@
 /* El host es el elemento que vive dentro del carrusel del padre. */
 :host {
-  flex: 0 0 min(340px, 85%);
   display: flex;
+  flex: 0 0 min(340px, 84vw);
   scroll-snap-align: start;
 }
 
 .tarjeta {
+  display: flex;
   flex: 1;
-  border: 1px solid var(--navy, #112F4E);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--borde, #d9d9d9);
+  border-top: 4px solid var(--cian, #00BDE3);
+  border-radius: 8px;
   background: white;
-  display: flex;
-  flex-direction: column;
+  box-shadow: 0 1px 4px #112f4e12;
 }
-
-.tarjeta img {
-  width: 100%;
-  height: 130px;
-  object-fit: cover;
-  display: block;
+.tarjeta--seleccionada {
+  border-color: var(--navy, #112F4E);
+  border-top-color: var(--rojo, #D83933);
+  box-shadow: 0 3px 12px #112f4e24;
 }
-
-.cuerpo {
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.chip-tipo {
-  align-self: flex-start;
-  background: var(--celeste, #D2EBF1);
-  color: var(--navy, #112F4E);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  padding: 2px 10px;
+.tarjeta__imagen { display: block; width: 100%; height: 160px; object-fit: cover; background: #e7eef3; }
+.tarjeta__cuerpo { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 18px; }
+.tarjeta__etiquetas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+.tarjeta__etiquetas span { padding: 4px 9px; border-radius: 99px; background: #fff2d4; color: #785300; font-size: .75rem; font-weight: 700; }
+.tarjeta__etiquetas span.etiqueta--gratis { background: #e5f5e9; color: #17652a; }
+.tarjeta__tipo {
   margin-bottom: 8px;
+  color: #52677a;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
 }
-
-h3 {
-  font-size: 16px;
-  color: var(--navy, #112F4E);
-  margin: 0 0 6px;
-  min-height: 40px;
-}
-
-.meta {
-  font-size: 13.5px;
-  color: #565C65;
-  line-height: 1.45;
-  margin: 0 0 4px;
-}
-
-.pie {
-  margin-top: auto;
-  padding-top: 12px;
+h3 { margin: 0 0 7px; color: var(--navy, #112F4E); font-size: 1rem; }
+p { margin: 0 0 12px; color: #565c65; font-size: .85rem; line-height: 1.4; }
+.tarjeta__capacidad { color: #52677a; }
+.tarjeta__datos {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  margin: auto 0 14px;
+  color: var(--navy, #112F4E);
+  font-size: .85rem;
+  font-weight: 700;
 }
-
-.precio { color: var(--navy, #112F4E); font-size: 15px; }
-
+.nivel-precio { padding: 4px 9px; border-radius: 99px; background: #e7f6f8; }
 .boton-reservar {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--navy, #112F4E);
+  border-radius: 5px;
   background: var(--navy, #112F4E);
   color: white;
-  border: none;
-  font-family: inherit;
+  font: inherit;
   font-weight: 700;
-  font-size: 14px;
-  padding: 9px 18px;
-  border-radius: 4px;
   cursor: pointer;
 }
-
-.boton-reservar:hover { background: #1A4480; }
-.boton-reservar:focus-visible { outline: 4px solid var(--cian, #00BDE3); }
-
-@media (max-width: 700px) {
-  :host { flex-basis: min(300px, 88%); }
-}
+.boton-reservar--activo { background: white; color: var(--navy, #112F4E); }
+.boton-reservar:focus-visible { outline: 3px solid var(--cian, #00BDE3); outline-offset: 2px; }

@@ -1,9 +1,10 @@
-<section class="pagina-reservas" aria-labelledby="titulo-mis-reservas">
-  <h2 id="titulo-mis-reservas" class="titulo-seccion">Mis reservas</h2>
+<main class="pagina-reservas">
+  <app-spaces-subnav></app-spaces-subnav>
+  <h1 class="titulo-seccion">Mis reservas</h1>
   <p class="introduccion">
     Consulta tus reservas. Puedes modificar solicitudes pendientes y cancelar hasta dos horas antes del inicio.
   </p>
-  <p><button type="button" class="boton" (click)="newReservation.emit()">Nueva reserva</button></p>
+  <p><a routerLink="/inicio" fragment="espacios-publicos" class="boton">Nueva reserva</a></p>
 
   <div class="mensaje" [class.mensaje--error]="errorMessage" *ngIf="message">
     <span>{{ message }}</span>
@@ -16,15 +17,9 @@
     <span>📅</span>
     <h2>No tienes reservas</h2>
     <p>Selecciona un espacio para crear tu primera reserva.</p>
-    <button type="button" class="boton" (click)="newReservation.emit()">Ver espacios</button>
+    <a routerLink="/inicio" fragment="espacios-publicos" class="boton">Ver espacios</a>
   </section>
 
-  <section class="filtro-reservas" *ngIf="!loading && reservations.length > 0">
-    <label for="filtro-estado-reservas">Filtrar reservas por estado</label>
-    <select id="filtro-estado-reservas" [(ngModel)]="reservationFilter">
-      <option *ngFor="let filter of reservationFilters" [ngValue]="filter.value">{{ filter.label }}</option>
-    </select>
-  </section>
 
   <!-- Resumen: da contexto a la lista (cuánto reservas, qué está pendiente, cuánto has gastado) -->
   <section class="resumen" *ngIf="!loading && stats && stats.total > 0" aria-labelledby="titulo-resumen">
@@ -44,7 +39,7 @@
       <article class="dato">
         <span class="dato__etiqueta">Horas reservadas</span>
         <strong class="dato__valor">{{ stats.hoursBooked | number:'1.0-1' }} h</strong>
-        <span class="dato__detalle">En espera, confirmadas y en uso</span>
+        <span class="dato__detalle">Pendientes, confirmadas y en uso</span>
       </article>
       <article class="dato">
         <span class="dato__etiqueta">Gasto confirmado</span>
@@ -81,6 +76,13 @@
     </div>
   </section>
 
+  <section class="filtro-reservas" *ngIf="!loading && reservations.length > 0">
+    <label for="filtro-estado-reservas">Filtrar reservas por estado</label>
+    <select id="filtro-estado-reservas" [(ngModel)]="reservationFilter">
+      <option *ngFor="let filter of reservationFilters" [ngValue]="filter.value">{{ filter.label }}</option>
+    </select>
+  </section>
+
   <ng-template #reservationCard let-reservation>
     <article class="reserva" [class.reserva--historial]="isInHistory(reservation)">
       <div class="reserva__contenido">
@@ -89,6 +91,7 @@
           <span class="estado" [ngClass]="statusClass(reservation)">
             {{ statusLabel(reservation) }}
           </span>
+          <span class="marca-especial" *ngIf="reservation.special">Especial</span>
           <span class="marca-historial" *ngIf="isInHistory(reservation)">Historial</span>
         </div>
         <div class="datos">
@@ -101,6 +104,12 @@
           </span>
         </div>
         <p class="proposito" *ngIf="reservation.purpose">“{{ reservation.purpose }}”</p>
+        <p class="nota-admin" *ngIf="reservation.adminNote &&
+            (reservation.status === 'Rechazada' || reservation.status === 'Ignorada' || reservation.cancelledBy === 'municipality')">
+          <b>{{ reservation.cancelledBy === 'municipality' ? 'Aviso de la municipalidad:'
+                : reservation.status === 'Ignorada' ? 'Sin respuesta:' : 'Motivo del rechazo:' }}</b>
+          {{ reservation.adminNote }}
+        </p>
         <p class="reporte-reserva reporte-reserva--ciudadano" *ngIf="reportFor(reservation) as report">
           <b>Reporte enviado:</b> {{ report.subject }} · {{ report.createdAt | date:'short' }}
           <span class="estado-reporte">{{ report.status === 'accepted' ? 'Aceptado' : report.status === 'rejected' ? 'Rechazado' : 'En revisión' }}</span>
@@ -147,7 +156,7 @@
       </ng-container>
     </div>
   </section>
-</section>
+</main>
 
 <div class="modal-fondo" *ngIf="reservationToReport" (click)="closeReportForm()">
   <section class="modal modal--reporte" role="dialog" aria-modal="true"

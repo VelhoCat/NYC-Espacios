@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
 
 import { Space } from '../../models/space.model';
 import { PriceLevel } from '../../models/price-level.enum';
@@ -27,7 +26,7 @@ describe('TarjetaEspacioComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SpaceCardComponent, RouterTestingModule]
+      imports: [SpaceCardComponent]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SpaceCardComponent);
@@ -50,5 +49,11 @@ describe('TarjetaEspacioComponent', () => {
     fixture.nativeElement.querySelector('.boton-reservar').click();
 
     expect(chosen).toBe(SPACE);
+  });
+
+  it('cambia el texto del botón cuando su horario está abierto (@Input selected)', () => {
+    component.selected = true;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.boton-reservar').textContent).toContain('Cerrar horario');
   });
 });

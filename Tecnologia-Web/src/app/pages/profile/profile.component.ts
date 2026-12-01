@@ -77,39 +77,44 @@ export class ProfileComponent implements OnInit, OnDestroy {
       this.reservations = [...reservations].sort((a, b) =>
         `${b.date}${b.startTime}`.localeCompare(`${a.date}${a.startTime}`));
     }));
-    this.subs.add(this.reportService.list().subscribe(reports => {
-      this.reports = reports
-        .filter(report => report.userId === userId)
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    }));
+    // Mismos reportes que "Mis reportes": sin los eliminados ni los resueltos antiguos
+    this.subs.add(this.reportService.listForUser(userId).subscribe(reports => this.reports = reports));
   }
 
   ngOnDestroy(): void {
     this.subs.unsubscribe();
   }
 
-  saveProfile(): void {
+  /** Guarda nombre y contraseña. Devuelve si se guardó. */
+  saveProfile(): boolean {
     this.message = '';
     this.error = '';
     if (!this.user || !this.name.trim()) {
       this.error = 'Ingresa un nombre para guardar los cambios.';
-      return;
+      return false;
+    }
+    const passwordProblem = this.newPassword ? this.auth.passwordProblem(this.newPassword) : null;
+    if (passwordProblem) {
+      this.error = passwordProblem;
+      return false;
     }
 
     try {
       const updated = this.auth.updateProfile(this.name, this.newPassword);
       if (!updated) {
         this.error = 'No se pudo actualizar el perfil.';
-        return;
+        return false;
       }
       this.user = updated;
       this.name = updated.name;
       this.newPassword = '';
       this.message = 'Tus datos se actualizaron correctamente.';
+      return true;
     } catch (error) {
       this.error = error instanceof Error
         ? `No se pudo guardar el perfil: ${error.message}`
         : 'No se pudo guardar el perfil.';
+      return false;
     }
   }
 

@@ -5,6 +5,7 @@ import { Space } from '../models/space.model';
 import { ReservationStatus } from '../models/reservation-status';
 import { ReservationService, NewReservation } from './reservation.service';
 import { ReservationPolicyService } from './reservation-policy.service';
+import { SpaceService } from './space.service';
 
 const USER = 'usuario-prueba';
 /**
@@ -36,7 +37,12 @@ describe('CicloReservaService - políticas del motor de reservas', () => {
   beforeEach(() => {
     localStorage.removeItem('reservations');
     localStorage.removeItem('reservationsDemoEventsV1');
-    TestBed.configureTestingModule({});
+    // Espacio siempre abierto: así estas pruebas solo miden las reglas del motor.
+    // (Aprobar ahora revisa que el espacio exista y siga abierto en ese horario.)
+    const alwaysOpen = { getSnapshot: (id: number) => ({
+      id, enabled: true, availableDays: [1, 2, 3, 4, 5, 6, 7], openingTime: '00:00', closingTime: '23:00'
+    } as Space) };
+    TestBed.configureTestingModule({ providers: [{ provide: SpaceService, useValue: alwaysOpen }] });
     service = TestBed.inject(ReservationService);
   });
 

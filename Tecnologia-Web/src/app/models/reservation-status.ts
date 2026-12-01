@@ -3,7 +3,9 @@ export enum ReservationStatus {
   Confirmed = 'Confirmada',
   InUse = 'En uso',
   Cancelled = 'Cancelada',
-  Rejected = 'Rechazada'
+  Rejected = 'Rechazada',
+  /** Solicitud que administración no respondió antes de su horario (ni aprobada ni rechazada). */
+  Ignored = 'Ignorada'
 }
 
 export const STATUS_CONFIG: Record<ReservationStatus, { label: string; cssClass: string }> = {
@@ -11,5 +13,6 @@ export const STATUS_CONFIG: Record<ReservationStatus, { label: string; cssClass:
   [ReservationStatus.Confirmed]: { label: 'Confirmada', cssClass: 'estado--confirmada' },
   [ReservationStatus.InUse]: { label: 'En uso', cssClass: 'estado--en-uso' },
   [ReservationStatus.Cancelled]: { label: 'Cancelada', cssClass: 'estado--cancelada' },
-  [ReservationStatus.Rejected]: { label: 'Rechazada', cssClass: 'estado--rechazada' }
+  [ReservationStatus.Rejected]: { label: 'Rechazada', cssClass: 'estado--rechazada' },
+  [ReservationStatus.Ignored]: { label: 'Ignorada', cssClass: 'estado--ignorada' }
 };

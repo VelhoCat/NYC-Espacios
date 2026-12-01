@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 
@@ -9,6 +9,7 @@ import { ReservationService } from '../../services/reservation.service';
 import { AuthService } from '../../services/auth.service';
 import { ReservationPolicyService } from '../../services/reservation-policy.service';
 import { CitizenReportService } from '../../services/citizen-report.service';
+import { displayStatus, reservationHours } from '../../services/reservation-time';
 
 /** Segmento de la barra de estados (cuántas reservas hay en cada estado). */
 export interface StatusSlice {
@@ -34,19 +35,13 @@ export interface ReservationStats {
 
 type ReservationFilter = ReservationStatus | 'Todas';
 
-/**
- * Pestaña "Mis reservas" de Espacios Públicos. Se muestra dentro de Inicio (HomeComponent);
- * con @Output avisa al padre cuando el usuario quiere hacer una nueva reserva.
- */
+/** Página "Mis reservas" (/reservas): resumen, filtro, próximas reservas e historial. */
 @Component({
   selector: 'app-reservations',
   templateUrl: './reservations.component.html',
   styleUrls: ['./reservations.component.css']
 })
 export class ReservationsComponent implements OnInit, OnDestroy {
-
-  /** El usuario pidió crear una reserva: el padre cambia a la pestaña de espacios. */
-  @Output() newReservation = new EventEmitter<void>();
 
   reservations: Reservation[] = [];
   stats: ReservationStats | null = null;
@@ -62,13 +57,10 @@ export class ReservationsComponent implements OnInit, OnDestroy {
   now = new Date();
 
   readonly statusConfig = STATUS_CONFIG;
+  /** Mismas etiquetas que los estados de las tarjetas, para no confundir (antes decía "En espera"). */
   readonly reservationFilters: { value: ReservationFilter; label: string }[] = [
     { value: 'Todas', label: 'Todas' },
-    { value: ReservationStatus.InUse, label: 'En uso' },
-    { value: ReservationStatus.Confirmed, label: 'Confirmadas' },
-    { value: ReservationStatus.Pending, label: 'En espera' },
-    { value: ReservationStatus.Rejected, label: 'Rechazadas' },
-    { value: ReservationStatus.Cancelled, label: 'Canceladas' }
+    ...Object.values(ReservationStatus).map(status => ({ value: status, label: STATUS_CONFIG[status].label }))
   ];
   private readonly subs = new Subscription();
   private clock?: ReturnType<typeof setInterval>;
@@ -144,23 +136,18 @@ export class ReservationsComponent implements OnInit, OnDestroy {
   }
 
   displayStatus(reservation: Reservation, now = this.now): ReservationStatus {
-    if (reservation.status !== ReservationStatus.Confirmed) { return reservation.status; }
-    const start = new Date(`${reservation.date}T${reservation.startTime}:00`);
-    const end = new Date(`${reservation.endDate ?? reservation.date}T${reservation.endTime}:00`);
-    if (!Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) &&
-        now.getTime() >= start.getTime() && now.getTime() < end.getTime()) {
-      return ReservationStatus.InUse;
-    }
-    return ReservationStatus.Confirmed;
+    return displayStatus(reservation, now);
   }
 
-  removeFromHistory(reservation: Reservation): void {
+  /** Quita una reserva terminada del historial. Devuelve false si no hay sesión. */
+  removeFromHistory(reservation: Reservation): boolean {
     const user = this.auth.getCurrentUser();
-    if (!user) { return; }
+    if (!user) { return false; }
     this.reservationService.removeFromHistory(reservation.id, user.id).subscribe({
       next: () => this.showMessage('Reserva eliminada del historial.'),
       error: (error: Error) => this.showMessage(error.message, true)
     });
+    return true;
   }
 
   canReport(reservation: Reservation): boolean {
@@ -171,38 +158,39 @@ export class ReservationsComponent implements OnInit, OnDestroy {
     return this.citizenReports.find(report => report.reservationId === reservation.id);
   }
 
-  requestReport(reservation: Reservation): void {
+  /** Abre el formulario de reporte. Devuelve false si no se puede reportar. */
+  requestReport(reservation: Reservation): boolean {
     if (!this.canReport(reservation)) {
-      this.showMessage('Puedes reportar durante el uso de la reserva y hasta tres días después de que termine.', true);
-      return;
+      return this.showMessage('Puedes reportar durante el uso de la reserva y hasta tres días después de que termine.', true);
     }
     if (this.reportFor(reservation)) {
-      this.showMessage('Ya enviaste un reporte para esta reserva.', true);
-      return;
+      return this.showMessage('Ya enviaste un reporte para esta reserva.', true);
     }
     this.reservationToReport = reservation;
     this.reportSubject = '';
     this.reportDescription = '';
+    return true;
   }
 
-  closeReportForm(): void {
+  closeReportForm(): boolean {
     this.reservationToReport = null;
+    return true;
   }
 
-  submitCitizenReport(): void {
+  /** Envía el reporte. Devuelve si se envió. */
+  submitCitizenReport(): boolean {
     const user = this.auth.getCurrentUser();
     if (!user || !this.reservationToReport) {
-      this.showMessage('No se pudo identificar la reserva o tu sesión.', true);
-      return;
+      return this.showMessage('No se pudo identificar la reserva o tu sesión.', true);
     }
     try {
       this.citizenReportService.create(
         this.reservationToReport, user, this.reportSubject, this.reportDescription
       );
       this.closeReportForm();
-      this.showMessage('Reporte enviado a administración.');
+      return this.showMessage('Reporte enviado a administración. Puedes seguirlo en "Mis reportes".');
     } catch (error) {
-      this.showMessage(error instanceof Error ? error.message : 'No se pudo enviar el reporte.', true);
+      return this.showMessage(error instanceof Error ? error.message : 'No se pudo enviar el reporte.', true);
     }
   }
 
@@ -228,26 +216,28 @@ export class ReservationsComponent implements OnInit, OnDestroy {
     return undefined;
   }
 
-  requestCancellation(reservation: Reservation): void {
+  /** Pide confirmar la cancelación. Devuelve false si la política no lo permite. */
+  requestCancellation(reservation: Reservation): boolean {
     const result = this.policy.evaluateCancellation(reservation);
     if (!result.allowed) {
-      this.showMessage(result.reason ?? 'No se puede cancelar la reserva.', true);
-      return;
+      return this.showMessage(result.reason ?? 'No se puede cancelar la reserva.', true);
     }
     this.reservationToCancel = reservation;
+    return true;
   }
 
-  closeConfirmation(): void {
+  closeConfirmation(): boolean {
     this.reservationToCancel = null;
+    return true;
   }
 
-  confirmCancellation(): void {
-    if (!this.reservationToCancel) { return; }
+  /** Cancela la reserva elegida. Devuelve false si faltaba la reserva o la sesión. */
+  confirmCancellation(): boolean {
+    if (!this.reservationToCancel) { return false; }
 
     const user = this.auth.getCurrentUser();
     if (!user) {
-      this.showMessage('Debes iniciar sesión para cancelar una reserva.', true);
-      return;
+      return this.showMessage('Debes iniciar sesión para cancelar una reserva.', true);
     }
     this.reservationService.cancel(this.reservationToCancel.id, user.id)
       .subscribe({
@@ -257,10 +247,11 @@ export class ReservationsComponent implements OnInit, OnDestroy {
         },
         error: (error: Error) => this.showMessage(error.message, true)
       });
+    return true;
   }
 
   /**
-   * Calcula el resumen de reservas. Las canceladas y rechazadas cuentan en el total
+   * Calcula el resumen de reservas. Las canceladas, rechazadas e ignoradas cuentan en el total
    * y en la barra de estados, pero no suman horas ni gasto.
    */
   calculateStats(reservations: Reservation[], now = new Date()): ReservationStats {
@@ -336,10 +327,9 @@ export class ReservationsComponent implements OnInit, OnDestroy {
     return reservation.id;
   }
 
+  /** Usa endDate: antes una reserva de 23:00 a 00:00 contaba 0 horas. */
   private durationHours(reservation: Reservation): number {
-    const [startH, startM] = reservation.startTime.split(':').map(Number);
-    const [endH, endM] = reservation.endTime.split(':').map(Number);
-    return Math.max(0, (endH * 60 + endM - (startH * 60 + startM)) / 60);
+    return reservationHours(reservation);
   }
 
   private daysBetween(from: Date, date: string): number {
@@ -348,9 +338,11 @@ export class ReservationsComponent implements OnInit, OnDestroy {
     return Math.round((target.getTime() - start.getTime()) / 86_400_000);
   }
 
-  private showMessage(text: string, isError = false): void {
+  /** Muestra el mensaje y devuelve si fue un éxito (false = error). */
+  private showMessage(text: string, isError = false): boolean {
     this.message = text;
     this.errorMessage = isError;
+    return !isError;
   }
 
 }

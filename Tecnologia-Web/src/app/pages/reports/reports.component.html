@@ -90,6 +90,38 @@
     </article>
   </section>
 
+  <!-- HU-19: REPORTE DE USO POR ESPACIO -->
+  <section class="seccion" aria-labelledby="titulo-uso">
+    <div class="seccion__cabecera">
+      <h2 id="titulo-uso">Reporte de uso por espacio</h2>
+      <button type="button" class="btn-publicar" (click)="downloadUsageCsv()">Descargar CSV</button>
+    </div>
+    <p class="ayuda">Horas e ingresos consideran reservas pendientes y confirmadas. La ocupación compara las horas
+      reservadas con las horas que el espacio abre en cuatro semanas.</p>
+    <table class="tabla-reservas">
+      <thead>
+        <tr>
+          <th>Espacio</th><th>Solicitudes</th><th>Confirmadas</th><th>Canceladas</th>
+          <th>Horas</th><th>Ingresos</th><th>Ocupación</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let u of usageBySpace">
+          <td>{{ u.name }}</td>
+          <td>{{ u.requests }}</td>
+          <td>{{ u.confirmed }}</td>
+          <td>{{ u.cancelled }}</td>
+          <td>{{ u.hours | number:'1.0-1' }}</td>
+          <td>{{ u.revenue | currency:'USD':'symbol':'1.0-0' }}</td>
+          <td>
+            <span class="ocupacion"><span [style.width.%]="u.occupancyPercent"></span></span>
+            {{ u.occupancyPercent }}%
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
   <!-- LISTADO FILTRABLE -->
   <section class="seccion">
     <h2>Todas las reservas ({{ filteredReservations.length }})</h2>

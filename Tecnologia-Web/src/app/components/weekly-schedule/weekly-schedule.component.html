@@ -16,7 +16,7 @@
   </div>
 
   <p class="horario__ayuda" *ngIf="selectable">
-    Elige de <b>1 a 4 bloques consecutivos</b> del mismo día (sin dejar saltos)
+    Elige de <b>1 a {{ maxBlocks }} bloques consecutivos</b> del mismo día (sin dejar saltos)
     y luego confirma tu selección. Los bloques comienzan desde la apertura hasta la hora final indicada, inclusive.
     Cada bloque dura una hora.
     Puedes reservar hasta seis meses por adelantado.

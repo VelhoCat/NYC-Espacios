@@ -84,6 +84,13 @@
   border-color: var(--navy);
   color: var(--blanco);
 }
+/* Antes, al pasar el cursor sobre un día ya elegido, el texto quedaba azul sobre azul (invisible). */
+.pastilla--activa:hover {
+  background: #1a4480;
+  border-color: #1a4480;
+  color: var(--blanco);
+}
+.pastilla:focus-visible { outline: 3px solid var(--cian); outline-offset: 2px; }
 
 @media (max-width: 700px) {
   .grilla--3 { grid-template-columns: 1fr 1fr; }
