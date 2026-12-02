@@ -28,12 +28,20 @@
       <th>Acciones</th>
     </tr>
     <ng-container *ngFor="let reservation of pending">
-    <tr>
-      <td>{{ reservation.spaceName }}</td>
+    <tr [class.fila-especial]="reservation.special">
+      <td>
+        {{ reservation.spaceName }}
+        <span class="marca-especial" *ngIf="reservation.special">Reserva especial</span>
+      </td>
       <td>{{ reservation.date }}</td>
       <td>{{ reservation.startTime }} – {{ reservation.endTime }}</td>
       <td>{{ reservation.attendees }}</td>
-      <td>{{ reservation.purpose || '—' }}</td>
+      <td>
+        {{ reservation.purpose || '—' }}
+        <small class="justificacion" *ngIf="reservation.special && reservation.specialReason">
+          Justificación: {{ reservation.specialReason }}
+        </small>
+      </td>
       <td>{{ reservation.totalCost !== undefined ? ('$' + reservation.totalCost) : '—' }}</td>
       <td>
         <button type="button" class="btn-aprobar" (click)="approve(reservation)">Aprobar</button>

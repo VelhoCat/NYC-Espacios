@@ -9,9 +9,9 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 
 import { NavbarComponent } from './components/navbar/navbar.component';
-import { CatalogComponent } from './pages/catalog/catalog.component';
 import { MyReportsComponent } from './pages/my-reports/my-reports.component';
 import { HomeComponent } from './pages/home/home.component';
+import { ServicesComponent } from './pages/services/services.component';
 import { ReservationsComponent } from './pages/reservations/reservations.component';
 import { AdminComponent } from './pages/admin/admin.component';
 import { LoginComponent } from './pages/login/login.component';
@@ -25,8 +25,8 @@ import { ProfileComponent } from './pages/profile/profile.component';
   declarations: [
     AppComponent,
     NavbarComponent,
+    ServicesComponent,
     HomeComponent,
-    CatalogComponent,
     MyReportsComponent,
     ReservationsComponent,
     AdminComponent,

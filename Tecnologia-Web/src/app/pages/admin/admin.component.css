@@ -147,3 +147,18 @@ button {
   color: var(--navy, #112F4E);
   cursor: pointer;
 }
+
+/* Reservas especiales (HU-17): se destacan para revisar su justificación */
+.fila-especial td { background: #fffaf0; }
+.marca-especial {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #fff2d4;
+  color: #785300;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.justificacion { display: block; margin-top: 4px; color: #5c6a79; }

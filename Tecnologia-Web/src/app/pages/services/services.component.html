@@ -1,0 +1,48 @@
+<main class="servicios">
+  <section class="portada" aria-labelledby="titulo-portada">
+    <div class="portada__contenido">
+      <p class="portada__saludo" *ngIf="userName">Hola, {{ userName }}</p>
+      <h1 id="titulo-portada">Servicios municipales</h1>
+      <p>Los trámites de la Ciudad de Nueva York en un solo portal. Elige un apartado para comenzar.</p>
+    </div>
+  </section>
+
+  <div class="contenido">
+    <section aria-labelledby="titulo-apartados">
+      <h2 id="titulo-apartados" class="seccion-titulo">Apartados</h2>
+
+      <div class="apartados">
+        <article *ngFor="let service of services" class="apartado"
+                 [class.apartado--pronto]="!isAvailable(service)">
+          <span class="apartado__icono" aria-hidden="true">{{ service.icon }}</span>
+          <h3>{{ service.title }}</h3>
+          <p>{{ service.description }}</p>
+          <button *ngIf="isAvailable(service)" type="button" class="apartado__boton" (click)="open(service)">
+            Entrar <span aria-hidden="true">→</span>
+          </button>
+          <span *ngIf="!isAvailable(service)" class="apartado__pronto" aria-disabled="true">
+            {{ unavailableLabel(service) }}
+          </span>
+        </article>
+
+        <!-- La administración tiene su propio panel -->
+        <article *ngIf="isAdmin" class="apartado apartado--admin">
+          <span class="apartado__icono" aria-hidden="true">🛠️</span>
+          <h3>Administración</h3>
+          <p>Revisa solicitudes de reserva, gestiona los espacios y responde los reportes ciudadanos.</p>
+          <a routerLink="/admin" class="apartado__boton">Ir al panel <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section *ngIf="!isAdmin" class="atajos" aria-labelledby="titulo-atajos">
+      <h2 id="titulo-atajos">¿Cómo hago para…?</h2>
+      <nav class="atajos__enlaces" aria-label="Accesos rápidos">
+        <a routerLink="/inicio" fragment="espacios-publicos">Reservar un espacio público</a>
+        <a routerLink="/reservas">Revisar el estado de mis reservas</a>
+        <a routerLink="/reportes">Ver mis reportes</a>
+        <span class="deshabilitado" aria-disabled="true" title="Próximamente">Pagar mis contribuciones</span>
+      </nav>
+    </section>
+  </div>
+</main>
