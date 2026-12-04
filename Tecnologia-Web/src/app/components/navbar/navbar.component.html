@@ -1,27 +1,68 @@
-<!-- Una sola barra para todo el portal (antes Inicio tenía una distinta) -->
-<nav class="navbar navbar--inicio" *ngIf="auth.isLoggedIn()">
-  <a class="marca marca--inicio" routerLink="/inicio">NYC · Portal Municipal</a>
+<!-- Barra fija de todo el portal -->
+<nav class="navbar" *ngIf="auth.isLoggedIn()" aria-label="Portal Municipal">
+  <a class="marca" routerLink="/servicios">NYC · Portal Municipal</a>
 
-  <div class="enlaces enlaces--inicio">
-    <a routerLink="/inicio" [class.activo]="section === 'inicio'">Inicio</a>
-    <a *ngIf="!auth.isAdmin()" routerLink="/inicio" [queryParams]="{ seccion: 'espacios' }"
-       [class.activo]="section === 'espacios'">Espacios Públicos</a>
+  <div class="enlaces">
+    <a routerLink="/servicios" [class.activo]="section === 'servicios'"
+       [attr.aria-current]="section === 'servicios' ? 'page' : null">Servicios</a>
+    <a *ngIf="!auth.isAdmin()" href="/inicio" (click)="goToSpaces($event)"
+       [class.activo]="section === 'espacios'"
+       [attr.aria-current]="section === 'espacios' ? 'page' : null">Espacios Públicos</a>
     <span *ngIf="auth.isAdmin()" class="pronto" aria-disabled="true" title="Solo para ciudadanos">Espacios Públicos</span>
-    <span class="pronto" aria-disabled="true" title="Próximamente">Permisos y patentes</span>
-    <span class="pronto" aria-disabled="true" title="Próximamente">Pagos municipales</span>
-    <span class="pronto" aria-disabled="true" title="Próximamente">Reclamos</span>
-    <span class="pronto" aria-disabled="true" title="Próximamente">Biblioteca y cultura</span>
-    <a *ngIf="auth.isAdmin()" routerLink="/admin" routerLinkActive="activo">Administración</a>
+    <span *ngFor="let service of upcoming" class="pronto" aria-disabled="true"
+          title="Próximamente">{{ service.title }}</span>
+    <a *ngIf="auth.isAdmin()" routerLink="/admin" [class.activo]="section === 'admin'">Administración</a>
   </div>
 
-  <details class="menu-perfil" #menu>
-    <summary aria-label="Menú de usuario">
-      <span class="perfil__icono" aria-hidden="true">{{ auth.getCurrentUser()?.name?.charAt(0) }}</span>
-    </summary>
-    <div class="menu-perfil__contenido">
-      <strong>{{ auth.getCurrentUser()?.name }}</strong>
-      <a routerLink="/perfil" (click)="menu.open = false">Ver perfil</a>
-      <button type="button" (click)="menu.open = false; signOut()">Cerrar sesión</button>
+  <div class="acciones">
+    <!-- Campana de avisos -->
+    <div class="avisos">
+      <button type="button" class="avisos__campana" (click)="toggleBell()"
+              [attr.aria-expanded]="bellOpen" aria-controls="panel-avisos"
+              [attr.aria-label]="unreadCount > 0 ? 'Avisos, ' + unreadCount + ' sin leer' : 'Avisos'">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <span class="avisos__contador" *ngIf="unreadCount > 0" aria-hidden="true">
+          {{ unreadCount > 9 ? '9+' : unreadCount }}
+        </span>
+      </button>
+
+      <section id="panel-avisos" class="avisos__panel" *ngIf="bellOpen" aria-label="Avisos">
+        <header class="avisos__encabezado">
+          <strong>Avisos</strong>
+          <button type="button" class="avisos__marcar" (click)="markAllRead()" [disabled]="unreadCount === 0">
+            Marcar todo como leído
+          </button>
+        </header>
+
+        <p class="avisos__vacio" *ngIf="myNotifications.length === 0">No tienes avisos por ahora.</p>
+
+        <ul class="avisos__lista" *ngIf="myNotifications.length > 0">
+          <li *ngFor="let notification of myNotifications">
+            <button type="button" class="aviso" [class.aviso--nuevo]="!notification.read"
+                    (click)="openNotification(notification)">
+              <strong>{{ notification.title }}</strong>
+              <span>{{ notification.message }}</span>
+              <small>{{ timeAgo(notification.createdAt) }}</small>
+            </button>
+          </li>
+        </ul>
+      </section>
     </div>
-  </details>
+
+    <!-- Avatar con el menú del usuario -->
+    <details class="menu-perfil" #menu>
+      <summary aria-label="Menú de usuario">
+        <span class="perfil__icono" aria-hidden="true">{{ auth.getCurrentUser()?.name?.charAt(0) }}</span>
+      </summary>
+      <div class="menu-perfil__contenido">
+        <strong>{{ auth.getCurrentUser()?.name }}</strong>
+        <a routerLink="/perfil">Ver perfil</a>
+        <button type="button" (click)="signOut()">Cerrar sesión</button>
+      </div>
+    </details>
+  </div>
 </nav>

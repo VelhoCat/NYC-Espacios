@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { CanActivate, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
+/** Solo la administración entra al panel; cualquier otro usuario vuelve a la portada (Servicios). */
 @Injectable({ providedIn: 'root' })
 export class AdminGuard implements CanActivate {
 
@@ -11,7 +12,7 @@ export class AdminGuard implements CanActivate {
     if (this.auth.isAdmin()) {
       return true;
     }
-    this.router.navigate(['/espacios']);
+    this.router.navigate(['/servicios']);
     return false;
   }
 }

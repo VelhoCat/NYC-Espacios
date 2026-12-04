@@ -7,12 +7,13 @@
         <line x1="15" y1="12" x2="3" y2="12"></line>
       </svg>
     </div>
-    <h1>{{ registering ? 'Crear cuenta ciudadana' : 'Iniciar sesión' }}</h1>
-    <p>{{ registering ? 'Regístrate para reservar espacios públicos' : 'Accede con tu cuenta municipal' }}</p>
+    <h1>{{ title }}</h1>
+    <p>{{ subtitle }}</p>
   </div>
 
   <div class="card">
-    <form *ngIf="!registering" (ngSubmit)="logIn()">
+    <!-- Iniciar sesión -->
+    <form *ngIf="view === 'login'" (ngSubmit)="logIn()">
       <div class="form-group">
         <label for="correo">Correo electrónico</label>
         <input type="email" name="correo" id="correo" [(ngModel)]="email"
@@ -26,7 +27,8 @@
       <button type="submit" class="btn-submit">Ingresar</button>
     </form>
 
-    <form *ngIf="registering" (ngSubmit)="register()">
+    <!-- Registro, paso 1: datos de la cuenta -->
+    <form *ngIf="view === 'register'" (ngSubmit)="startRegistration()">
       <div class="form-group">
         <label for="nombre">Nombre completo</label>
         <input type="text" name="nombre" id="nombre" [(ngModel)]="name"
@@ -35,29 +37,60 @@
       <div class="form-group">
         <label for="correo-registro">Correo electrónico</label>
         <input type="email" name="correoRegistro" id="correo-registro" [(ngModel)]="email"
-               autocomplete="email" required />
+               (blur)="checkEmail()" (ngModelChange)="emailWarning = ''"
+               autocomplete="email" aria-describedby="aviso-correo" required />
+        <p id="aviso-correo" class="aviso-campo" *ngIf="emailWarning" role="alert">{{ emailWarning }}</p>
       </div>
       <div class="form-group">
         <label for="clave-registro">Contraseña</label>
         <input type="password" name="claveRegistro" id="clave-registro" [(ngModel)]="password"
                autocomplete="new-password" minlength="8" required />
+        <small class="ayuda-campo">Mínimo 8 caracteres, con letras y números.</small>
       </div>
       <div class="form-group">
         <label for="confirmar-clave">Confirmar contraseña</label>
         <input type="password" name="confirmarClave" id="confirmar-clave" [(ngModel)]="confirmPassword"
                autocomplete="new-password" required />
       </div>
-      <p class="registro-nota">Solo se crean cuentas ciudadanas. En esta versión, la cuenta se guarda en este navegador.</p>
-      <button type="submit" class="btn-submit">Crear cuenta</button>
+      <p class="registro-nota">Solo se crean cuentas ciudadanas. Te enviaremos un código para verificar tu correo.</p>
+      <button type="submit" class="btn-submit">Enviar código</button>
     </form>
+
+    <!-- Registro, paso 2: verificar el correo con el código -->
+    <div *ngIf="view === 'verify' && challenge" class="verificacion">
+      <p>Enviamos un código de 6 dígitos a <strong>{{ challenge.email }}</strong>.
+        La cuenta se crea cuando lo ingreses.</p>
+
+      <aside class="bandeja" aria-label="Bandeja de entrada simulada">
+        <p class="bandeja__titulo">📬 Bandeja de entrada (simulada)</p>
+        <p class="bandeja__de">De: Portal Municipal de Nueva York</p>
+        <p>Tu código de verificación es <strong class="bandeja__codigo">{{ challenge.code }}</strong>.
+          Vence a las {{ codeExpiresAt }}.</p>
+        <small>Este prototipo no envía correos reales: el mensaje aparece aquí.</small>
+      </aside>
+
+      <form (ngSubmit)="confirmCode()">
+        <div class="form-group">
+          <label for="codigo">Código de verificación</label>
+          <input type="text" name="codigo" id="codigo" [(ngModel)]="code" inputmode="numeric"
+                 maxlength="6" autocomplete="one-time-code" placeholder="000000" required />
+        </div>
+        <button type="submit" class="btn-submit">Verificar y crear cuenta</button>
+      </form>
+
+      <div class="verificacion__acciones">
+        <button type="button" (click)="resendCode()">Reenviar código</button>
+        <button type="button" (click)="backToForm()">Corregir mis datos</button>
+      </div>
+    </div>
 
     <p *ngIf="errorMessage" class="mensaje mensaje--error" role="alert">{{ errorMessage }}</p>
     <p *ngIf="successMessage" class="mensaje mensaje--exito" role="status">{{ successMessage }}</p>
 
     <div class="footer-link">
-      {{ registering ? '¿Ya tienes cuenta?' : '¿No tienes cuenta?' }}
+      {{ view === 'login' ? '¿No tienes cuenta?' : '¿Ya tienes cuenta?' }}
       <button type="button" (click)="toggleRegistration()">
-        {{ registering ? 'Iniciar sesión' : 'Crear una' }}
+        {{ view === 'login' ? 'Crear una' : 'Iniciar sesión' }}
       </button>
     </div>
   </div>

@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { LoginComponent } from './pages/login/login.component';
 import { HomeComponent } from './pages/home/home.component';
-import { CatalogComponent } from './pages/catalog/catalog.component';
+import { ServicesComponent } from './pages/services/services.component';
 import { ReservationsComponent } from './pages/reservations/reservations.component';
 import { MyReportsComponent } from './pages/my-reports/my-reports.component';
 import { AdminComponent } from './pages/admin/admin.component';
@@ -20,7 +20,10 @@ import { CitizenGuard } from './guards/citizen.guard';
 
 const routes: Routes = [
   { path: '', component: LoginComponent, canActivate: [PublicGuard] },
-  { path: 'inicio', component: HomeComponent, canActivate: [AuthGuard] },
+  // Portada del portal: después del login todos llegan a Servicios
+  { path: 'servicios', component: ServicesComponent, canActivate: [AuthGuard] },
+  // Apartado Espacios Públicos: catálogo, reserva en línea y eventos (solo ciudadanos)
+  { path: 'inicio', component: HomeComponent, canActivate: [AuthGuard, CitizenGuard] },
   { path: 'espacios', redirectTo: 'inicio', pathMatch: 'full' },
   { path: 'catalogo', redirectTo: 'inicio', pathMatch: 'full' },
   { path: 'espacio/:id', component: SpaceDetailComponent, canActivate: [AuthGuard, CitizenGuard] },
@@ -33,7 +36,9 @@ const routes: Routes = [
   { path: 'admin/crear-espacio', component: SpaceFormComponent, canActivate: [AuthGuard, AdminGuard] },
   { path: 'admin/crear-espacio/:id', component: SpaceFormComponent, canActivate: [AuthGuard, AdminGuard] },
   { path: 'admin/espacios', component: SpaceManagementComponent, canActivate: [AuthGuard, AdminGuard] },
-  { path: 'admin/reportes', component: ReportsComponent, canActivate: [AuthGuard, AdminGuard] }
+  { path: 'admin/reportes', component: ReportsComponent, canActivate: [AuthGuard, AdminGuard] },
+  // Cualquier ruta desconocida vuelve a la portada (y AuthGuard manda al login si no hay sesión)
+  { path: '**', redirectTo: 'servicios' }
 ];
 
 @NgModule({

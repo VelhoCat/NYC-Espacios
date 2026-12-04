@@ -1,0 +1,104 @@
+.servicios { padding-bottom: 56px; }
+
+/* Portada */
+.portada {
+  padding: 56px 20px 64px;
+  background: linear-gradient(120deg, var(--navy) 0%, #1a4480 100%);
+  color: white;
+}
+.portada__contenido { max-width: 1100px; margin: 0 auto; }
+.portada__saludo {
+  margin: 0 0 8px;
+  color: var(--celeste);
+  font-weight: 700;
+}
+.portada h1 {
+  margin: 0 0 12px;
+  color: white;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+}
+.portada p { max-width: 620px; margin: 0; color: #e3eef5; font-size: 1.05rem; }
+
+.contenido {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 20px 0;
+}
+.seccion-titulo {
+  margin: 0 0 20px;
+  padding-bottom: 8px;
+  border-bottom: 4px solid var(--rojo);
+  color: var(--rojo);
+  font-size: 1.55rem;
+}
+
+/* Tarjetas de apartados */
+.apartados {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 18px;
+}
+.apartado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 22px;
+  border: 1px solid var(--borde);
+  border-top: 4px solid var(--cian);
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 1px 4px #112f4e12;
+}
+.apartado__icono { font-size: 2rem; line-height: 1; }
+.apartado h3 { margin: 12px 0 6px; font-size: 1.15rem; }
+.apartado p { flex: 1; margin: 0 0 16px; color: #52677a; }
+.apartado__boton {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--navy);
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+}
+.apartado__boton:hover { background: #1a4480; }
+.apartado__boton:focus-visible { outline: 3px solid var(--cian); outline-offset: 2px; }
+
+/* Apartados aún no disponibles: se ven, pero no se pueden abrir */
+.apartado--pronto { border-top-color: #c6cdd4; background: var(--fondo-suave); }
+.apartado--pronto h3, .apartado--pronto .apartado__icono { opacity: .6; }
+.apartado__pronto {
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: #e6e8eb;
+  color: #5c6a79;
+  font-size: .85rem;
+  font-weight: 700;
+}
+.apartado--admin { border-top-color: var(--rojo); }
+
+/* ¿Cómo hago para…? */
+.atajos {
+  margin-top: 36px;
+  padding: 22px;
+  border-left: 4px solid var(--cian);
+  background: #e7f6f8;
+}
+.atajos h2 { margin: 0 0 14px; font-size: 1.2rem; }
+.atajos__enlaces {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.atajos__enlaces a, .atajos__enlaces span { color: var(--navy); font-weight: 700; }
+.atajos__enlaces a { text-underline-offset: 3px; }
+.atajos__enlaces .deshabilitado { color: #7490a7; cursor: not-allowed; }
+
+@media (max-width: 900px) {
+  .atajos__enlaces { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .portada { padding: 40px 16px 44px; }
+  .contenido { padding: 24px 16px 0; }
+  .atajos__enlaces { grid-template-columns: 1fr; }
+}

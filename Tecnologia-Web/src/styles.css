@@ -27,6 +27,8 @@ body {
   font-family: var(--fuente-texto);
   color: #1b1b1b;
   background: #ffffff;
+  /* Evita la barra horizontal mientras el contenido entra deslizándose */
+  overflow-x: clip;
 }
 
 h1, h2, h3 {
@@ -54,8 +56,48 @@ a {
 }
 .subnav-ciudadano a:hover { color: var(--navy); }
 .subnav-ciudadano a.subnav-ciudadano__activo {
-  border-bottom-color: var(--cian);
   color: var(--navy);
+}
+
+/* Las tres pestañas miden lo mismo: así la línea celeste se mueve de a una pestaña (translateX 100%) */
+.subnav-ciudadano__pestanas {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 540px);
+}
+.subnav-ciudadano__pestanas a { text-align: center; }
+.subnav-ciudadano__indicador {
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: calc(100% / 3);
+  height: 3px;
+  background: var(--cian);
+}
+.subnav-ciudadano__indicador--animado { transition: transform 350ms ease; }
+
+/* Al llegar desde otra pestaña el contenido entra desde ese lado */
+app-spaces-subnav {
+  scroll-margin-top: 64px;
+}
+app-spaces-subnav.subnav--desde-derecha ~ * { animation: entrar-desde-derecha 350ms ease; }
+app-spaces-subnav.subnav--desde-izquierda ~ * { animation: entrar-desde-izquierda 350ms ease; }
+
+@keyframes entrar-desde-derecha {
+  from { opacity: 0; transform: translateX(32px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes entrar-desde-izquierda {
+  from { opacity: 0; transform: translateX(-32px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .subnav-ciudadano__indicador--animado { transition: none; }
+  app-spaces-subnav.subnav--desde-derecha ~ *,
+  app-spaces-subnav.subnav--desde-izquierda ~ * { animation: none; }
 }
 
 button {

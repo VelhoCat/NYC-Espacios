@@ -1,227 +1,162 @@
+/* La barra queda fija arriba mientras se recorre la página (position: sticky en el host). */
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
 .navbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 20px;
+  min-height: 56px;
+  padding: 8px 20px;
   background: var(--navy, #112F4E);
+  box-shadow: 0 2px 8px #112f4e40;
   color: white;
-  padding: 10px 20px;
 }
 
 .marca {
-  font-family: 'Merriweather', Georgia, serif;
+  flex: 0 0 auto;
+  color: white;
+  font-family: var(--fuente-titulo, 'Merriweather', Georgia, serif);
+  font-size: 0.95rem;
   font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 .enlaces {
   display: flex;
-  gap: 16px;
-}
-
-.enlaces a {
-  color: #D2EBF1;
-  text-decoration: none;
-  padding: 6px 4px;
-  border-bottom: 2px solid transparent;
-}
-
-.enlaces a.activo {
-  color: white;
-  border-bottom-color: #00BDE3;
-}
-
-.sesion {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.usuario {
-  font-size: 0.9em;
-  color: #D2EBF1;
-}
-
-.navbar:not(.navbar--inicio) .sesion button {
-  background: #D83933;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 6px 12px;
-}
-
-.modificar-perfil {
-  display: inline-flex;
-  align-items: center;
-  min-height: 34px;
-  padding: 5px 10px;
-  border: 1px solid #D2EBF1;
-  border-radius: 6px;
-  color: #D2EBF1;
-  font-size: 0.9em;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.modificar-perfil:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.navbar--inicio {
-  min-height: 72px;
-  gap: 24px;
-  padding: 12px clamp(16px, 5vw, 64px);
-}
-
-.marca--inicio {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  color: #fff;
-  text-decoration: none;
-}
-
-.marca__icono {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  border-radius: 50%;
-  font-family: var(--fuente-texto, Arial, sans-serif);
-  font-weight: 700;
-  border: 1px solid #8bdcf0;
-  color: #8bdcf0;
-}
-
-.perfil {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.perfil__icono {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 50%;
-  font-weight: 700;
-  background: #d2ebf1;
-  color: var(--navy, #112F4E);
-}
-
-.navbar--inicio .sesion {
-  gap: 18px;
-}
-
-.admin-inicio {
-  color: #D2EBF1;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.admin-inicio:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.perfil__nombre {
-  max-width: 220px;
-  overflow: hidden;
-  color: #e3eef5;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.navbar--inicio .cerrar-sesion {
-  border: 1px solid #d2ebf1;
-  border-radius: 6px;
-  padding: 8px 12px;
-  background: transparent;
-  color: #D2EBF1;
-  font-weight: 600;
-}
-
-.modificar-perfil--inicio {
-  min-height: 38px;
-}
-
-.navbar--inicio .cerrar-sesion:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-@media (max-width: 600px) {
-  .navbar--inicio {
-    min-height: 64px;
-    gap: 12px;
-    padding: 10px 14px;
-  }
-
-  .marca--inicio {
-    gap: 8px;
-    font-size: 0.85rem;
-  }
-
-  .navbar--inicio .marca__icono,
-  .perfil__icono {
-    width: 34px;
-    height: 34px;
-  }
-
-  .navbar--inicio .sesion {
-    gap: 10px;
-  }
-
-  .navbar--inicio .perfil__nombre {
-    display: none;
-  }
-
-  .modificar-perfil--inicio {
-    font-size: 0.8rem;
-  }
-
-  .navbar--inicio .cerrar-sesion {
-    padding: 7px 9px;
-    font-size: 0.8rem;
-  }
-}
-
-/* Portada: estas reglas afectan únicamente a /inicio. */
-.navbar--inicio {
-  min-height: 46px;
-  padding: 8px 20px;
-  gap: 20px;
-}
-.navbar--inicio .marca--inicio {
-  flex: 0 0 auto;
-  font-size: 0.95rem;
-  white-space: nowrap;
-}
-.navbar--inicio .enlaces--inicio {
   flex: 1;
   justify-content: center;
   gap: 14px;
   min-width: 0;
 }
-.navbar--inicio .enlaces--inicio a,
-.navbar--inicio .enlaces--inicio .pronto {
+.enlaces a,
+.enlaces .pronto {
   padding: 6px 2px;
+  border-bottom: 2px solid transparent;
   color: #d2ebf1;
   font-size: 0.85rem;
   text-decoration: none;
   white-space: nowrap;
 }
-/* Funciones aún no disponibles: se ven, pero no se pueden seleccionar */
-.navbar--inicio .enlaces--inicio .pronto {
+.enlaces a:hover { color: white; }
+.enlaces a.activo {
+  border-bottom-color: var(--cian, #00BDE3);
+  color: white;
+}
+/* Apartados aún no disponibles: se ven, pero no se pueden seleccionar */
+.enlaces .pronto {
   color: #7490a7;
   cursor: not-allowed;
   user-select: none;
 }
-.navbar--inicio .enlaces--inicio a.activo {
-  color: white;
-  border-bottom: 2px solid var(--cian);
+
+.acciones {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 14px;
 }
+
+/* ── Campana de avisos ── */
+.avisos { position: relative; }
+.avisos__campana {
+  position: relative;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid #ffffff40;
+  border-radius: 50%;
+  background: transparent;
+  color: white;
+}
+.avisos__campana:hover { background: #ffffff1a; }
+.avisos__campana:focus-visible { outline: 3px solid var(--cian); outline-offset: 2px; }
+.avisos__contador {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: 99px;
+  background: var(--rojo, #D83933);
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+.avisos__panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 30;
+  width: min(360px, 90vw);
+  border: 1px solid var(--borde);
+  background: white;
+  box-shadow: 0 8px 22px #112f4e33;
+  color: var(--navy);
+}
+.avisos__encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--borde);
+}
+.avisos__marcar {
+  border: 0;
+  background: transparent;
+  color: #1a4480;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.avisos__marcar:disabled { color: #8a96a3; text-decoration: none; cursor: default; }
+.avisos__vacio { margin: 0; padding: 18px 14px; color: #5c6a79; }
+.avisos__lista {
+  max-height: 360px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.aviso {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  padding: 11px 14px 11px 18px;
+  border: 0;
+  border-bottom: 1px solid #eef1f4;
+  background: white;
+  color: var(--navy);
+  font: inherit;
+  text-align: left;
+}
+.aviso:hover { background: var(--fondo-suave); }
+.aviso strong { font-size: 0.9rem; }
+.aviso span { color: #3d4551; font-size: 0.85rem; }
+.aviso small { color: #6b7785; font-size: 0.75rem; }
+/* Aviso sin leer: fondo celeste y punto a la izquierda */
+.aviso--nuevo { position: relative; background: #eef8fb; }
+.aviso--nuevo::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  left: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cian);
+}
+
+/* ── Avatar y menú del usuario ── */
 .menu-perfil {
   position: relative;
   flex: 0 0 auto;
@@ -236,17 +171,22 @@
   outline: 3px solid var(--cian);
   outline-offset: 3px;
 }
-.navbar--inicio .perfil__icono {
-  width: 34px;
-  height: 34px;
+.perfil__icono {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
   border: 2px solid white;
+  border-radius: 50%;
   background: var(--cian);
+  color: var(--navy);
+  font-weight: 700;
 }
 .menu-perfil__contenido {
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
-  z-index: 20;
+  z-index: 30;
   min-width: 210px;
   padding: 10px;
   border: 1px solid var(--borde);
@@ -274,15 +214,15 @@
 .menu-perfil__contenido button:hover { background: var(--fondo-suave); }
 
 @media (max-width: 1050px) {
-  .navbar--inicio .enlaces--inicio {
+  .enlaces {
     justify-content: flex-start;
     overflow-x: auto;
   }
 }
 @media (max-width: 600px) {
-  .navbar--inicio { padding: 8px 12px; gap: 12px; }
-  .navbar--inicio .marca--inicio { font-size: 0.8rem; }
-  .navbar--inicio .enlaces--inicio { gap: 10px; }
-  .navbar--inicio .enlaces--inicio a,
-  .navbar--inicio .enlaces--inicio .pronto { font-size: 0.75rem; }
+  .navbar { gap: 12px; padding: 8px 12px; }
+  .marca { font-size: 0.8rem; }
+  .enlaces { gap: 10px; }
+  .enlaces a,
+  .enlaces .pronto { font-size: 0.75rem; }
 }
